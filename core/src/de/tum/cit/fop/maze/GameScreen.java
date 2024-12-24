@@ -5,6 +5,7 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.ScreenUtils;
 
 /**
@@ -35,15 +36,36 @@ public class GameScreen implements Screen {
         // Get the font from the game's skin
         font = game.getSkin().getFont("font");
     }
+    int playerx = 100;
+    int playery = 100;
 
 
     // Screen interface methods with necessary functionality
     @Override
     public void render(float delta) {
+
+
+
+
+
         // Check for escape key press to go back to the menu
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             game.goToMenu();
+
         }
+        if (Gdx.input.isKeyPressed(Input.Keys.DPAD_UP)) {
+            playery += 3;
+        }
+        if (Gdx.input.isKeyPressed(Input.Keys.DPAD_DOWN) & playery > 0) {
+            playery-=3;
+        }
+        if (Gdx.input.isKeyPressed(Input.Keys.DPAD_LEFT) & playerx > 0) {
+            playerx-=3;
+        }
+        if (Gdx.input.isKeyPressed(Input.Keys.DPAD_RIGHT)) {
+            playerx+=3;
+        }
+
 
         ScreenUtils.clear(0, 0, 0, 1); // Clear the screen
 
@@ -56,20 +78,27 @@ public class GameScreen implements Screen {
 
         // Set up and begin drawing with the sprite batch
         game.getSpriteBatch().setProjectionMatrix(camera.combined);
+        TextureRegion test = game.getWallRegion();
 
-        game.getSpriteBatch().begin(); // Important to call this before drawing anything
+        game.getSpriteBatch().begin();// Important to call this before drawing anything
+        game.getSpriteBatch().draw(game.getWallRegion(), 50,50, 255,255);
+
 
         // Render the text
         font.draw(game.getSpriteBatch(), "Press ESC to go to menu", textX, textY);
 
         // Draw the character next to the text :) / We can reuse sinusInput here
-        game.getSpriteBatch().draw(
-                game.getCharacterDownAnimation().getKeyFrame(sinusInput, true),
-                textX - 96,
-                textY - 64,
-                64,
-                128
-        );
+       // if (Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
+            game.getSpriteBatch().draw(
+                    game.getCharacterDownAnimation().getKeyFrame(sinusInput, true),
+                    playerx,
+                    playery,
+                    80,
+                    128
+            );
+      //  }
+
+
 
         game.getSpriteBatch().end(); // Important to call this after drawing everything
     }

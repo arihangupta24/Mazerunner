@@ -28,6 +28,7 @@ public class MazeRunnerGame extends Game {
 
     // Character animation downwards
     private Animation<TextureRegion> characterDownAnimation;
+    private TextureRegion wallRegion;
 
     /**
      * Constructor for MazeRunnerGame.
@@ -81,22 +82,38 @@ public class MazeRunnerGame extends Game {
     /**
      * Loads the character animation from the character.png file.
      */
-    private void loadCharacterAnimation() {
-        Texture walkSheet = new Texture(Gdx.files.internal("character.png"));
-
+    private void loadWallTexture(){
+        Texture wallSheet  = new Texture(Gdx.files.internal("basictiles.png"));
         int frameWidth = 16;
+        int frameHeight = 17;
+        wallRegion = new TextureRegion(wallSheet, 0, 0, frameWidth, frameHeight);
+    }
+
+
+    private void loadCharacterAnimation() {
+        Texture walkSheet = new Texture(Gdx.files.internal("john1.png"));
+
+        int frameWidth = 19;
         int frameHeight = 32;
         int animationFrames = 4;
+        int row = 18;
 
         // libGDX internal Array instead of ArrayList because of performance
         Array<TextureRegion> walkFrames = new Array<>(TextureRegion.class);
 
         // Add all frames to the animation
         for (int col = 0; col < animationFrames; col++) {
-            walkFrames.add(new TextureRegion(walkSheet, col * frameWidth, 0, frameWidth, frameHeight));
+            walkFrames.add(new TextureRegion(walkSheet, col * frameWidth+2,0, frameWidth, frameHeight));
         }
 
         characterDownAnimation = new Animation<>(0.1f, walkFrames);
+    }
+    private void loadHearts(){
+        Texture walkSheet = new Texture(Gdx.files.internal("heart.png"));
+        int frameWidth = 16;
+        int frameHeight = 32;
+        int animationFrames = 4;
+        int row = 18;
     }
 
     /**
@@ -117,6 +134,10 @@ public class MazeRunnerGame extends Game {
 
     public Animation<TextureRegion> getCharacterDownAnimation() {
         return characterDownAnimation;
+    }
+    public TextureRegion getWallRegion() {
+        loadWallTexture();
+        return wallRegion;
     }
 
     public SpriteBatch getSpriteBatch() {
