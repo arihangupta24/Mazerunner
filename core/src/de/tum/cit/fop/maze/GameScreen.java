@@ -18,7 +18,7 @@ public class GameScreen implements Screen {
     private final OrthographicCamera camera;
     private final BitmapFont font;
 
-    private float sinusInput = 0f;
+    public float sinusInput = 0f;
 
     /**
      * Constructor for GameScreen. Sets up the camera and font.
@@ -89,13 +89,12 @@ public class GameScreen implements Screen {
 
         // Draw the character next to the text :) / We can reuse sinusInput here
        // if (Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
-            game.getSpriteBatch().draw(
-                    game.getCharacterDownAnimation().getKeyFrame(sinusInput, true),
-                    playerx,
-                    playery,
-                    80,
-                    128
-            );
+        game.getSpriteBatch().draw(game.getPlayer().render(game.getSpriteBatch()).getKeyFrame(sinusInput),
+                game.getPlayer().playerX,
+                game.getPlayer().playerY,
+                game.getPlayer().Animheight,
+                game.getPlayer().Animwidth
+        );
       //  }
 
 

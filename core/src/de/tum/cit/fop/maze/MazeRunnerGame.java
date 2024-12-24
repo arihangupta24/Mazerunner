@@ -25,6 +25,7 @@ public class MazeRunnerGame extends Game {
 
     // UI Skin
     private Skin skin;
+    private Player player;
 
     // Character animation downwards
     private Animation<TextureRegion> characterDownAnimation;
@@ -37,6 +38,8 @@ public class MazeRunnerGame extends Game {
      */
     public MazeRunnerGame(NativeFileChooser fileChooser) {
         super();
+
+
     }
 
     /**
@@ -47,6 +50,8 @@ public class MazeRunnerGame extends Game {
         spriteBatch = new SpriteBatch(); // Create SpriteBatch
         skin = new Skin(Gdx.files.internal("craft/craftacular-ui.json")); // Load UI skin
         this.loadCharacterAnimation(); // Load character animation
+
+        player = new Player(3*64, 2*64, 19, 32, "John2.png");
 
         // Play some background music
         // Background sound
@@ -142,5 +147,9 @@ public class MazeRunnerGame extends Game {
 
     public SpriteBatch getSpriteBatch() {
         return spriteBatch;
+    }
+
+    public Player getPlayer() {
+        return player;
     }
 }
