@@ -31,7 +31,7 @@ public class GameScreen implements Screen {
         // Create and configure the camera for the game view
         camera = new OrthographicCamera();
         camera.setToOrtho(false);
-        camera.zoom = 0.75f;
+        camera.zoom = 0.6f;
 
         // Get the font from the game's skin
         font = game.getSkin().getFont("font");
@@ -85,17 +85,18 @@ public class GameScreen implements Screen {
 
 
         // Render the text
-        font.draw(game.getSpriteBatch(), "Press ESC to go to menu", textX, textY);
+      //  font.draw(game.getSpriteBatch(), "Press ESC to go to menu", textX, textY);
 
-        // Draw the character next to the text :) / We can reuse sinusInput here
-       // if (Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
-        game.getSpriteBatch().draw(game.getPlayer().render(game.getSpriteBatch()).getKeyFrame(sinusInput),
-                game.getPlayer().playerX,
-                game.getPlayer().playerY,
-                game.getPlayer().Animheight,
-                game.getPlayer().Animwidth
+      //Render the player (unoptimized)
+        /*
+        game.getSpriteBatch().draw(game.getPlayer().getCurrentAnimation(delta).getKeyFrame(sinusInput),
+        game.getPlayer().getPosition().x,
+        game.getPlayer().getPosition().y,
+    64,
+    128
         );
-      //  }
+    */
+        game.getPlayer().render(game.getSpriteBatch(), delta);
 
 
 

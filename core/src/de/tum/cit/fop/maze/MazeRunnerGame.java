@@ -51,7 +51,9 @@ public class MazeRunnerGame extends Game {
         skin = new Skin(Gdx.files.internal("craft/craftacular-ui.json")); // Load UI skin
         this.loadCharacterAnimation(); // Load character animation
 
-        player = new Player(3*64, 2*64, 19, 32, "John2.png");
+        //player = new Player(3*64, 2*64, 19, 32, "John2.png");
+        player = new Player();
+        player.loadWalkAnimations();
 
         // Play some background music
         // Background sound

@@ -1,67 +1,73 @@
 package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Game;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.utils.Array;
 
 /**
- * Represents the player character in the Maze Runner game.
+ * Generic class used for representing all characters, wether players or enemies, into the Maze Runner game.
  */
-public abstract class Character {
-
-    protected int playerX; // The character's x-coordinate in the maze
-    protected int playerY; // The character's y-coordinate in the maze
-    protected int speed; // The movement speed of the character
-
-
-    protected int Animheight;
-    protected int Animwidth;
-    protected Animation<TextureRegion> downAnimation;
-    protected Animation<TextureRegion> upAnimation;
-    protected Animation<TextureRegion> leftAnimation;
-    protected Animation<TextureRegion> rightAnimation;
-    protected Animation<TextureRegion> idleAnimation;
-
-    protected float animationTimer; // Timer for animation state updates
-    protected boolean isRunning; // Indicates if the character is running
-    protected Texture charsheet;
-
-    protected int lives; // Number of lives the character has
+public class Character {
 
     /**
-     * Constructor to initialize the character's animations and position.
+     * Player position and initial behaviour
+     */
+    protected Vector2 position; //x and y position handled using the libGDX Vector2 variable
+    protected int speed; // The movement speed of the character
+    protected int lives; // Number of lives the character has
+
+
+    /**
+     * Animation features
+     */
+    protected int animHeight;
+    protected int animWidth;
+    protected int animFrames;
+    protected Animation<TextureRegion> moveDownAnimation;
+    protected Animation<TextureRegion> moveUpAnimation;
+    protected Animation<TextureRegion> moveLeftAnimation;
+    protected Animation<TextureRegion> moveRightAnimation;
+    protected Animation<TextureRegion> idleAnimation;
+    protected Animation<TextureRegion> currentAnimation;
+    protected Texture charsheet;
+
+    protected float animationTimer;   // Timer for animation state updates
+
+    /**
+     * Constructor to initialize the character's position, animations and behaviour.
      *
      * @param startX The starting x-coordinate.
+     * @param lives the amount of lives for the character
      * @param startY The starting y-coordinate.
-     * @param sheetfile The image Texture where our animation will be contained
+     * @param sheetfile The image Texture where our animation will be contained --> charsheet contains the texture of said file
+     * @param animHeight The height of each frame of animation
+     * @param animWidth The width of each frame of animation
+     * @param animFrames The amount of frames each animation has
      */
-    public Character(int startX, int startY, String sheetfile, int animheight, int animwidth, int lives, String charsheet) {
+    public Character(int startX, int startY, String sheetfile, int animHeight, int animWidth, int lives, int animFrames) {
 
         //Character behaviour variables
-        this.playerX = startX * 64;
-        this.playerY = startY * 64;
-        this.speed = 4;// Default walking speed
+        this.position = new Vector2(startX, startY);
+        this.speed = 3*64;// Default walking speed
         this.lives = lives;
 
         //Character animation relevant stuff
         this.charsheet = new Texture(Gdx.files.internal(sheetfile));
-        this.Animheight = animheight;
-        this.Animwidth = animwidth;
+        this.animHeight = animHeight;
+        this.animWidth = animWidth;
+        this.animFrames = animFrames;
         this.animationTimer = 0f;
-        this.isRunning = false;
-
     }
 
     /**
      * Updates the character's animation timer.
      *
-     * @param deltaTime The time elapsed since the last frame.
+     * @param deltaTime The time elapsed since the last frame. Grabbed from the GameScreen classes.
      */
     public void update(float deltaTime) {
         // Update animation timer
@@ -69,32 +75,86 @@ public abstract class Character {
     }
 
     /**
-     * Renders the character at its current position.
+     * Properly loads and defines all types of walking animation for the selected character
+     * Definition of animations as seen in the project's sample code
      *
      *
      */
+    protected void loadWalkAnimations() {
+
+        Array<TextureRegion> upFrames = new Array<>();
+        Array<TextureRegion> downFrames = new Array<>();
+        Array<TextureRegion> leftFrames = new Array<>();
+        Array<TextureRegion> rightFrames = new Array<>();
+
+        for (int col = 0; col < animFrames; col++) {
+            downFrames.add(new TextureRegion(charsheet, col * animWidth, 0, animWidth, animHeight));
+            rightFrames.add(new TextureRegion(charsheet, col * animWidth, animHeight, animWidth, animHeight));
+            upFrames.add(new TextureRegion(charsheet, col * animWidth, 2*animHeight, animWidth, animHeight));
+            leftFrames.add(new TextureRegion(charsheet, col * animWidth, 3*animHeight, animWidth, animHeight));
+        }
+
+        this.moveDownAnimation = new Animation<>(0.1f, downFrames);
+        this.moveRightAnimation = new Animation<>(0.1f, rightFrames);
+        this.moveUpAnimation = new Animation<>(0.1f, upFrames);
+        this.moveLeftAnimation = new Animation<>(0.1f, leftFrames);
+        currentAnimation = moveDownAnimation;
+    }
 
 
+    /**
+     *
+     * @param delta
+     * @param direction selects which direction the player needs to go
+     */
+
+    public void move(float delta, char direction) {
+        float deltaX = 0;
+        float deltaY = 0;
+
+        // Check for movement keys and set appropriate animation
+        if(direction == 'u') {
+            deltaY += speed * delta;
+            currentAnimation = moveUpAnimation; // upward animation
+        } else if (direction == 'd') {
+            deltaY -= speed * delta;
+            currentAnimation = moveDownAnimation; // downward animation
+        }
+
+        else if (direction == 'l') {
+            deltaX -= speed * delta;
+            currentAnimation = moveLeftAnimation; // leftward animation
+        } else if (direction == 'r') {
+            deltaX += speed * delta;
+            currentAnimation = moveRightAnimation; // rightward animation
+        }
+
+        if (deltaX != 0 || deltaY != 0) {
+            animationTimer += delta; // Update animation only when moving
+        }
+
+        // Update the character's position
+        position.add(deltaX, deltaY);
+    }
+
+    /**
+     * Important definition for subclasses of character
+     * Each subclass  has a move(float: delta) method that defines how the direction of moevement is determined
+     * @param delta same as before
+     */
+    public void move(float delta) {}
+
+    public void render(SpriteBatch spriteBatch, float delta) {
+        move(delta);
+        TextureRegion currentFrame = currentAnimation.getKeyFrame(animationTimer, true);
+        spriteBatch.draw(currentFrame, position.x, position.y, 64, 128);
+    }
     /**
      * Moves the character by the specified amount.
      *
      * @param deltaX The change in x-coordinate.
      * @param deltaY The change in y-coordinate.
-     * @param isRunning Whether the character is running.
      */
-    public void move(int deltaX, int deltaY, boolean isRunning) {
-        this.isRunning = isRunning;
-        int multiplier = isRunning ? 2 : 1;
-        this.playerX += deltaX * speed * multiplier;
-        this.playerY += deltaY * speed * multiplier;
-    }
-
-    /**
-     * Stops the character's movement.
-     */
-    public void stop() {
-        this.isRunning = false;
-    }
 
     /**
      * Decreases the character's lives by 1.
@@ -103,6 +163,7 @@ public abstract class Character {
         if (lives > 0) {
             lives--;
         }
+
     }
 
     /**
@@ -116,12 +177,12 @@ public abstract class Character {
 
     // Getters and setters
 
-    public int getPlayerX() {
-        return playerX;
+    public float getPlayerX() {
+        return position.x;
     }
 
-    public int getPlayerY() {
-        return playerY;
+    public float getPlayerY() {
+        return position.y;
     }
 
     public int getLives() {
@@ -130,6 +191,17 @@ public abstract class Character {
 
     public void setLives(int lives) {
         this.lives = lives;
+    }
+    public Vector2 getPosition() {
+        return position;
+    }
+    public Animation<TextureRegion> getCurrentAnimation(float delta) {
+        Animation<TextureRegion> tempAnimation = currentAnimation;
+        update(delta);
+        return currentAnimation;
+    }
+    public void setSpeed(int speed) {
+        this.speed = speed;
     }
 }
 
