@@ -49,8 +49,6 @@ public class MazeRunnerGame extends Game {
     public void create() {
         spriteBatch = new SpriteBatch(); // Create SpriteBatch
         skin = new Skin(Gdx.files.internal("craft/craftacular-ui.json")); // Load UI skin
-        this.loadCharacterAnimation(); // Load character animation
-
         //player = new Player(3*64, 2*64, 19, 32, "John2.png");
         player = new Player();
         player.loadWalkAnimations();
@@ -97,24 +95,6 @@ public class MazeRunnerGame extends Game {
     }
 
 
-    private void loadCharacterAnimation() {
-        Texture walkSheet = new Texture(Gdx.files.internal("john1.png"));
-
-        int frameWidth = 19;
-        int frameHeight = 32;
-        int animationFrames = 4;
-        int row = 18;
-
-        // libGDX internal Array instead of ArrayList because of performance
-        Array<TextureRegion> walkFrames = new Array<>(TextureRegion.class);
-
-        // Add all frames to the animation
-        for (int col = 0; col < animationFrames; col++) {
-            walkFrames.add(new TextureRegion(walkSheet, col * frameWidth+2,0, frameWidth, frameHeight));
-        }
-
-        characterDownAnimation = new Animation<>(0.1f, walkFrames);
-    }
     private void loadHearts(){
         Texture walkSheet = new Texture(Gdx.files.internal("heart.png"));
         int frameWidth = 16;

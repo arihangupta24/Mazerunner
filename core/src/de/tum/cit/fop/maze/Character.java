@@ -10,7 +10,10 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 
 /**
- * Generic class used for representing all characters, wether players or enemies, into the Maze Runner game.
+ * Generic class used for representing all characters, whether it is the player or the enemies, into the Maze Runner game.
+ * @author Ansar Ahmad, Luca Aquilani
+ * @since Version 1.0
+ * All 1.x versions cover the development of the character class and its subclasses
  */
 public class Character {
 
@@ -142,8 +145,13 @@ public class Character {
      * Each subclass  has a move(float: delta) method that defines how the direction of moevement is determined
      * @param delta same as before
      */
+
     public void move(float delta) {}
 
+    /**
+     *
+     * @param spriteBatch the window in which our character will be drawn
+     */
     public void render(SpriteBatch spriteBatch, float delta) {
         move(delta);
         TextureRegion currentFrame = currentAnimation.getKeyFrame(animationTimer, true);
@@ -175,7 +183,9 @@ public class Character {
         return lives <= 0;
     }
 
-    // Getters and setters
+    /**
+     *  The following are Getters and setters that may or may not be of use
+      */
 
     public float getPlayerX() {
         return position.x;
