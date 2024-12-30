@@ -52,6 +52,7 @@ public class MazeRunnerGame extends Game {
         //player = new Player(3*64, 2*64, 19, 32, "John2.png");
         player = new Player();
         player.loadWalkAnimations();
+        player.loadAttackAnimations();
 
         // Play some background music
         // Background sound

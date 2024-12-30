@@ -37,6 +37,7 @@ public class Character {
     protected Animation<TextureRegion> moveRightAnimation;
     protected Animation<TextureRegion> idleAnimation;
     protected Animation<TextureRegion> currentAnimation;
+    protected int attackClock;
     protected Texture charsheet;
 
     protected float animationTimer;   // Timer for animation state updates
@@ -65,6 +66,7 @@ public class Character {
         this.animWidth = animWidth;
         this.animFrames = animFrames;
         this.animationTimer = 0f;
+        this.attackClock = 30;
     }
 
     /**
@@ -132,7 +134,7 @@ public class Character {
             currentAnimation = moveRightAnimation; // rightward animation
         }
 
-        if (deltaX != 0 || deltaY != 0) {
+        if (deltaX != 0 || deltaY != 0 || attackClock !=30) {
             animationTimer += delta; // Update animation only when moving
         }
 
@@ -146,14 +148,15 @@ public class Character {
      * @param delta same as before
      */
 
-    public void move(float delta) {}
+    public char move(float delta) {
+        return 'i';
+    }
 
     /**
      *
      * @param spriteBatch the window in which our character will be drawn
      */
     public void render(SpriteBatch spriteBatch, float delta) {
-        move(delta);
         TextureRegion currentFrame = currentAnimation.getKeyFrame(animationTimer, true);
         spriteBatch.draw(currentFrame, position.x, position.y, 64, 128);
     }
@@ -172,6 +175,9 @@ public class Character {
             lives--;
         }
 
+    }
+    public void gainLife(){
+        lives++;
     }
 
     /**
