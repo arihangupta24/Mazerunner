@@ -6,6 +6,7 @@ import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.ScreenUtils;
 
 /**
@@ -17,6 +18,7 @@ public class GameScreen implements Screen {
     private final MazeRunnerGame game;
     private final OrthographicCamera camera;
     private final BitmapFont font;
+    private final Rectangle hitboxTest;
 
     public float sinusInput = 0f;
 
@@ -35,9 +37,8 @@ public class GameScreen implements Screen {
 
         // Get the font from the game's skin
         font = game.getSkin().getFont("font");
+        hitboxTest = new Rectangle(300, 100, 64, 64);
     }
-    int playerx = 100;
-    int playery = 100;
 
 
     // Screen interface methods with necessary functionality
@@ -53,18 +54,7 @@ public class GameScreen implements Screen {
             game.goToMenu();
 
         }
-        if (Gdx.input.isKeyPressed(Input.Keys.DPAD_UP)) {
-            playery += 3;
-        }
-        if (Gdx.input.isKeyPressed(Input.Keys.DPAD_DOWN) & playery > 0) {
-            playery-=3;
-        }
-        if (Gdx.input.isKeyPressed(Input.Keys.DPAD_LEFT) & playerx > 0) {
-            playerx-=3;
-        }
-        if (Gdx.input.isKeyPressed(Input.Keys.DPAD_RIGHT)) {
-            playerx+=3;
-        }
+
 
 
         ScreenUtils.clear(0, 0, 0, 1); // Clear the screen
@@ -81,7 +71,7 @@ public class GameScreen implements Screen {
         TextureRegion test = game.getWallRegion();
 
         game.getSpriteBatch().begin();// Important to call this before drawing anything
-        game.getSpriteBatch().draw(game.getWallRegion(), 50,50, 255,255);
+        game.getSpriteBatch().draw(game.getWallRegion(), 500,500, 255,255);
 
 
         // Render the text
@@ -96,7 +86,15 @@ public class GameScreen implements Screen {
     128
         );
     */
+
+        if(Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT)) game.getPlayer().move(delta, false);
         game.getPlayer().render(game.getSpriteBatch(), delta);
+        game.collisionCheck(delta);
+
+        if(!(game.getPlayer().getAttackHitbox().overlaps(hitboxTest))) {
+            game.getSpriteBatch().draw(game.getHeartRegion(0), 300, 100, 64, 64);
+        }
+
 
 
 

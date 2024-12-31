@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.utils.Array;
 import games.spooky.gdx.nativefilechooser.NativeFileChooser;
@@ -26,6 +27,10 @@ public class MazeRunnerGame extends Game {
     // UI Skin
     private Skin skin;
     private Player player;
+    private Rectangle bounds;
+    private Array<TextureRegion> hearts;
+    private TextureRegion fullhearts;
+    private TextureRegion emptyhearts;
 
     // Character animation downwards
     private Animation<TextureRegion> characterDownAnimation;
@@ -50,9 +55,11 @@ public class MazeRunnerGame extends Game {
         spriteBatch = new SpriteBatch(); // Create SpriteBatch
         skin = new Skin(Gdx.files.internal("craft/craftacular-ui.json")); // Load UI skin
         //player = new Player(3*64, 2*64, 19, 32, "John2.png");
+        hearts = new Array<>();
         player = new Player();
         player.loadWalkAnimations();
         player.loadAttackAnimations();
+        loadHearts();
 
         // Play some background music
         // Background sound
@@ -74,6 +81,8 @@ public class MazeRunnerGame extends Game {
         }
     }
 
+
+
     /**
      * Switches to the game screen.
      */
@@ -93,15 +102,29 @@ public class MazeRunnerGame extends Game {
         int frameWidth = 16;
         int frameHeight = 17;
         wallRegion = new TextureRegion(wallSheet, 0, 0, frameWidth, frameHeight);
+        bounds = new Rectangle(500, 500, 255, 255);
+    }
+
+    public void collisionCheck(float delta){
+        if(player.getHitbox().overlaps(bounds)){
+            player.move(delta, true);
+        }
     }
 
 
-    private void loadHearts(){
-        Texture walkSheet = new Texture(Gdx.files.internal("heart.png"));
-        int frameWidth = 16;
-        int frameHeight = 32;
-        int animationFrames = 4;
-        int row = 18;
+    private void loadHearts() {
+        fullhearts = new TextureRegion( new Texture(Gdx.files.internal("heart_full.png")));
+        emptyhearts = new TextureRegion( new Texture(Gdx.files.internal("heart_empty.png")));
+        healthCheck(0);
+    }
+
+    public void healthCheck(int delta){
+        player.healthChange(delta);
+        hearts.clear();
+        for(int i = 0; i < 6; i++){
+            if (i < player.getLives()) hearts.add(fullhearts);
+            else hearts.add(emptyhearts);
+        }
     }
 
     /**
@@ -134,5 +157,11 @@ public class MazeRunnerGame extends Game {
 
     public Player getPlayer() {
         return player;
+    }
+    public Rectangle getBounds() {
+        return bounds;
+    }
+    public TextureRegion getHeartRegion(int index) {
+        return hearts.get(index);
     }
 }
