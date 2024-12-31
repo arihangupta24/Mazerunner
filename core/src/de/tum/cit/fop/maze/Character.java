@@ -23,6 +23,8 @@ public class Character {
     protected Vector2 position; //x and y position handled using the libGDX Vector2 variable
     protected int speed; // The movement speed of the character
     protected int lives; // Number of lives the character has
+    protected boolean isAttacking = false;
+
 
 
     /**
@@ -66,7 +68,7 @@ public class Character {
         this.animWidth = animWidth;
         this.animFrames = animFrames;
         this.animationTimer = 0f;
-        this.attackClock = 30;
+        this.attackClock = 20;
     }
 
     /**
@@ -134,7 +136,7 @@ public class Character {
             currentAnimation = moveRightAnimation; // rightward animation
         }
 
-        if (deltaX != 0 || deltaY != 0 || attackClock !=30) {
+        if (deltaX != 0 || deltaY != 0 || isAttacking) {
             animationTimer += delta; // Update animation only when moving
         }
 
@@ -152,13 +154,15 @@ public class Character {
         return 'i';
     }
 
+
+    public void render(SpriteBatch spriteBatch, float delta){}
     /**
      *
      * @param spriteBatch the window in which our character will be drawn
      */
-    public void render(SpriteBatch spriteBatch, float delta) {
+    public void render(SpriteBatch spriteBatch, float delta, int width, int height) {
         TextureRegion currentFrame = currentAnimation.getKeyFrame(animationTimer, true);
-        spriteBatch.draw(currentFrame, position.x, position.y, 64, 128);
+        spriteBatch.draw(currentFrame, position.x, position.y, width, height);
     }
     /**
      * Moves the character by the specified amount.

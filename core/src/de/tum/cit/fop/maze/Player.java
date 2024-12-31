@@ -29,17 +29,18 @@ public class Player  extends Character{
     }
 
     public void loadAttackAnimations(){
-        int attackWidth = animWidth+7;
+        int attackWidth = animWidth+12;
+        int attackHeight = animHeight+3;
         Array<TextureRegion> upaFrames = new Array<>();
         Array<TextureRegion> downaFrames = new Array<>();
         Array<TextureRegion> leftaFrames = new Array<>();
         Array<TextureRegion> rightaFrames = new Array<>();
 
         for (int col = 0; col < animFrames; col++) {
-            downaFrames.add(new TextureRegion(charsheet, col * attackWidth, 4*animHeight, animWidth, animHeight));
-            upaFrames.add(new TextureRegion(charsheet, col * attackWidth, 5*animHeight, animWidth, animHeight));
-            rightaFrames.add(new TextureRegion(charsheet, col * attackWidth, 6*animHeight, animWidth, animHeight));
-            leftaFrames.add(new TextureRegion(charsheet, col * attackWidth, 7*animHeight, animWidth, animHeight));
+            downaFrames.add(new TextureRegion(charsheet, col * attackWidth, 4*animHeight, attackWidth, animHeight));
+            upaFrames.add(new TextureRegion(charsheet, col * attackWidth+1, 5*animHeight-1, attackWidth+1, animHeight-1));
+            rightaFrames.add(new TextureRegion(charsheet, col * attackWidth +7, 6*animHeight, attackWidth, animHeight));
+            leftaFrames.add(new TextureRegion(charsheet, col * attackWidth-3, 7*animHeight, attackWidth, animHeight));
         }
 
         this.downAttack = new Animation<>(0.2f, downaFrames);
@@ -66,43 +67,68 @@ public class Player  extends Character{
     }
 
 
-
     private Boolean attackCheck(){
-        if(Gdx.input.isKeyJustPressed(Input.Keys.E) && super.attackClock == 30){
+        if(Gdx.input.isKeyJustPressed(Input.Keys.E) && super.attackClock == 20){
             super.attackClock = 0;
             return true;
 
-        } else if (super.attackClock != 30) {
+        } else if (super.attackClock != 20) {
             super.attackClock++;
             return true;
         }
         return false;
     }
 
-    public void attack(float delta, char direction) {
-        if(direction == 'u'){
-            currentAnimation = upAttack;
-            prevDirection = direction;
-        }
-        else if(direction == 'd'){
-            currentAnimation = downAttack;
-            prevDirection = direction;
-        }
-        else if(direction == 'l'){
-            currentAnimation = leftAttack;
-            prevDirection = direction;
-        }
-        else if(direction == 'r'){
-            currentAnimation = rightAttack;
-            prevDirection = direction;
+    // Updated attack method to handle animation locking
+    public void attack(char direction) {
+        isAttacking = true; // Enter attack state
+
+        switch (direction) {
+            case 'u':
+                currentAnimation = upAttack;
+                break;
+            case 'd':
+                currentAnimation = downAttack;
+                break;
+            case 'l':
+                currentAnimation = leftAttack;
+                break;
+            case 'r':
+                currentAnimation = rightAttack;
+                break;
         }
     }
 
+    // Update render logic to prioritize attack animations
     @Override
     public void render(SpriteBatch spriteBatch, float delta) {
+        int width;
+        int height;
         char direction = move(delta);
-        if(direction == 'i') direction = prevDirection;
-        if(attackCheck()) attack(delta, direction);
-        super.render(spriteBatch, delta);
+
+        // Default to previous direction if idle
+        if (direction == 'i') direction = prevDirection;
+
+        // Handle attack state and prioritize attack animations
+        if (isAttacking) {
+            attack(direction); // Play attack animation
+            width = 96;
+            height = 128;
+            if (currentAnimation.isAnimationFinished(animationTimer)) {
+                isAttacking = false; // Exit attack state when animation ends
+            }
+        } else if (attackCheck()) {
+            attack(direction); // Trigger attack
+            width = 96;
+            height = 128;
+        } else {
+            // Normal movement logic
+            prevDirection = direction != 'i' ? direction : prevDirection;
+            width = 64;
+            height = 128;
+        }
+
+        super.render(spriteBatch, delta, width, height);
     }
+
 }
