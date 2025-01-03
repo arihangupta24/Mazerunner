@@ -84,18 +84,6 @@ public class GameScreen implements Screen {
         game.getSpriteBatch().draw(game.getWallRegion(), 50,50, 255,255);
 
 
-        // Render the text
-      //  font.draw(game.getSpriteBatch(), "Press ESC to go to menu", textX, textY);
-
-      //Render the player (unoptimized)
-        /*
-        game.getSpriteBatch().draw(game.getPlayer().getCurrentAnimation(delta).getKeyFrame(sinusInput),
-        game.getPlayer().getPosition().x,
-        game.getPlayer().getPosition().y,
-    64,
-    128
-        );
-    */
         game.getPlayer().render(game.getSpriteBatch(), delta);
         game.getEnemy().render(game.getSpriteBatch(), delta);
 
