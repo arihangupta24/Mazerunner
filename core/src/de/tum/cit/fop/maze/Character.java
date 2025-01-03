@@ -187,11 +187,11 @@ public class Character {
      *  The following are Getters and setters that may or may not be of use
       */
 
-    public float getPlayerX() {
+    public float getX() {
         return position.x;
     }
 
-    public float getPlayerY() {
+    public float getY() {
         return position.y;
     }
 

@@ -97,6 +97,8 @@ public class GameScreen implements Screen {
         );
     */
         game.getPlayer().render(game.getSpriteBatch(), delta);
+        game.getEnemy().render(game.getSpriteBatch(), delta);
+
 
 
 
