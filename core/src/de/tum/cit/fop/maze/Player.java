@@ -27,7 +27,7 @@ public class Player  extends Character{
     //Constructor
 
     public Player() {
-        super(500, 100, "John.png", 32, 19, 6, 4);
+        super(1000, 120, "John.png", 32, 19, 6, 4);
         attackHitbox = new Rectangle(0, 0, 32, 32);
     }
 
@@ -56,7 +56,7 @@ public class Player  extends Character{
 
 
     @Override
-    public char move(float delta, boolean undo) {
+    public void move(float delta) {
         char direction;
 
         // Check for movement keys and set appropriate animation
@@ -65,8 +65,8 @@ public class Player  extends Character{
         else if (Gdx.input.isKeyPressed(Input.Keys.LEFT)) direction = 'l';
         else if (Gdx.input.isKeyPressed(Input.Keys.RIGHT)) direction = 'r';
         else direction = 'i';
-        super.move(delta, direction, undo);
-        return direction;
+        currentDirection = direction;
+        super.move(delta, direction);
     }
 
 
@@ -86,11 +86,12 @@ public class Player  extends Character{
     }
 
     // Updated attack method to handle animation locking
-    public void attack(char direction) {
+    public void attack() {
+
         if (attackClock == 0) animationTimer = 0;
          // Enter attack state
 
-        switch (direction) {
+        switch (currentDirection) {
             case 'u':
                 currentAnimation = upAttack;
                 attackHitbox.setPosition(getPlayerX(), getPlayerY()+64);
@@ -116,26 +117,24 @@ public class Player  extends Character{
     // Update render logic to prioritize attack animations
     @Override
     public void render(SpriteBatch spriteBatch, float delta) {
+        if(currentDirection == 'i') currentDirection = prevDirection;
+        attackCheck();
         int width;
         int height;
-        char direction = move(delta, false);
-
         // Default to previous direction if idle
-        if (attackCheck() | (direction == 'i')) direction = prevDirection;
-
         // Handle attack state and prioritize attack animations
 
         if (isAttacking){
-            attack(direction); // Trigger attack
+            attack(); // Trigger attack
             width = 96;
             height = 128;
             if (currentAnimation.isAnimationFinished(delta)) {
-                attack(direction);
+                attack();
                 isAttacking = false;
             }
         } else {
             // Normal movement logic
-            prevDirection = direction != 'i' ? direction : prevDirection;
+            prevDirection = currentDirection != 'i' ? currentDirection : prevDirection;
             width = 64;
             height = 128;
         }

@@ -27,6 +27,8 @@ public class Character {
     protected boolean isAttacking = false;
     protected Rectangle hitbox;
     protected char prevDirection;
+    protected Vector2 nextPosition;
+    protected char currentDirection;
 
 
 
@@ -42,6 +44,7 @@ public class Character {
     protected Animation<TextureRegion> moveRightAnimation;
     protected Animation[] idleAnimations;
     protected Animation<TextureRegion> currentAnimation;
+    protected Animation<TextureRegion> nextAnimation;
     protected int attackClock;
     protected Texture charsheet;
 
@@ -62,9 +65,11 @@ public class Character {
 
         //Character behaviour variables
         this.position = new Vector2(startX, startY);
-        this.hitbox = new Rectangle(startX, startY, animWidth, animHeight);
+        this.nextPosition = new Vector2();
+        this.hitbox = new Rectangle(startX+10, startY+30, 32, 32);
         this.speed = 3*64;// Default walking speed
         this.lives = lives;
+        currentDirection = 'i';
 
         //Character animation relevant stuff
         this.charsheet = new Texture(Gdx.files.internal(sheetfile));
@@ -74,6 +79,7 @@ public class Character {
         this.idleAnimations = new Animation[4];
         this.animationTimer = 0f;
         this.attackClock = 0;
+
     }
 
     /**
@@ -117,6 +123,7 @@ public class Character {
         this.idleAnimations[3] = new Animation<>(0.1f, idleFrames.get(3));
 
         currentAnimation = idleAnimations[0];
+
     }
 
     /**
@@ -124,7 +131,7 @@ public class Character {
      * @param delta
      * @param direction selects which direction the player needs to go
      */
-    public void move(float delta, char direction, boolean undo) {
+    public void move(float delta, char direction) {
         float deltaX = 0;
         float deltaY = 0;
 
@@ -132,45 +139,50 @@ public class Character {
             if (direction == 'u') {
                 deltaY += speed * delta;
                 currentAnimation = moveUpAnimation; // upward animation
+                prevDirection = direction;
             } else if (direction == 'd') {
                 deltaY -= speed * delta;
                 currentAnimation = moveDownAnimation; // downward animation
+                prevDirection = direction;
             } else if (direction == 'l') {
                 deltaX -= speed * delta;
                 currentAnimation = moveLeftAnimation; // leftward animation
+                prevDirection = direction;
             } else if (direction == 'r') {
                 deltaX += speed * delta;
                 currentAnimation = moveRightAnimation; // rightward animation
+                prevDirection = direction;
             }
-        if (undo|direction == 'i') {
-            if(prevDirection == 'd') {
-                currentAnimation = idleAnimations[0];
-            }
-            else if(prevDirection == 'r') {
-                currentAnimation = idleAnimations[1];
-            }
-            else if(prevDirection == 'u') {
-                currentAnimation = idleAnimations[2];
-            }
-            else {
-                currentAnimation = idleAnimations[3];
-            }
+            else{
+                if(prevDirection == 'd') {
+                    currentAnimation= idleAnimations[0];
+
+                }
+                else if(prevDirection == 'r') {
+                    currentAnimation = idleAnimations[1];
+                }
+                else if(prevDirection == 'u') {
+                    currentAnimation = idleAnimations[2];
+                }
+                else if(prevDirection == 'l') {
+                    currentAnimation = idleAnimations[3];
+                }
+
         }
-
-
-        if (deltaX != 0 || deltaY != 0 || isAttacking) {
-            animationTimer += delta; // Update animation only when moving
-        }
-
         // Update the character's position
-        if (undo){
-            position.add(-deltaX, -deltaY);
-        }
-        else{
-            position.add(deltaX, deltaY);
-        }
-        hitbox.setPosition(position.x, position.y);
+        nextPosition.add(deltaX, deltaY);
 
+         hitbox.setPosition(position.x+nextPosition.x+10, position.y+nextPosition.y+30);
+
+    }
+
+    public void moveSuccess(boolean success) {
+        if (success) {
+          // currentAnimation = nextAnimation;
+           position.add(nextPosition);
+        }
+        else hitbox.setPosition(position.x+10, position.y+30);
+        nextPosition.setZero();
     }
 
     /**
@@ -179,8 +191,7 @@ public class Character {
      * @param delta same as before
      */
 
-    public char move(float delta, boolean f) {
-        return 'i';
+    public void move(float delta) {
     }
 
 
@@ -190,6 +201,10 @@ public class Character {
      * @param spriteBatch the window in which our character will be drawn
      */
     public void render(SpriteBatch spriteBatch, float delta, int width, int height) {
+        if(currentDirection != 'i'){
+            prevDirection = currentDirection;
+        }
+        update(delta);
         TextureRegion currentFrame = currentAnimation.getKeyFrame(animationTimer, true);
         spriteBatch.draw(currentFrame, position.x, position.y, width, height);
     }
@@ -241,6 +256,9 @@ public class Character {
     public Vector2 getPosition() {
         return position;
     }
+    public Vector2 getNextPosition(){
+        return nextPosition;
+    }
     public Rectangle getHitbox() {
         return hitbox;
     }
@@ -251,6 +269,9 @@ public class Character {
     }
     public void setSpeed(int speed) {
         this.speed = speed;
+    }
+    public void setPosition(int x, int y){
+        this.position.set(x,y);
     }
 }
 

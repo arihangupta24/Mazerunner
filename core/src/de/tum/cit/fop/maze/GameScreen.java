@@ -9,6 +9,8 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.ScreenUtils;
 
+import java.util.Map;
+
 /**
  * The GameScreen class is responsible for rendering the gameplay screen.
  * It handles the game logic and rendering of the game elements.
@@ -19,6 +21,7 @@ public class GameScreen implements Screen {
     private final OrthographicCamera camera;
     private final BitmapFont font;
     private final Rectangle hitboxTest;
+    private Map<Map.Entry<Integer, Integer>, Integer> levelData;
 
     public float sinusInput = 0f;
 
@@ -38,6 +41,9 @@ public class GameScreen implements Screen {
         // Get the font from the game's skin
         font = game.getSkin().getFont("font");
         hitboxTest = new Rectangle(300, 100, 64, 64);
+        levelData = LevelLoader.loadLevel("Maps/level-1.properties");
+        game.setMazeLayout(levelData);
+        game.loadAllMazeElements();
     }
 
 
@@ -59,41 +65,34 @@ public class GameScreen implements Screen {
 
         ScreenUtils.clear(0, 0, 0, 1); // Clear the screen
 
+        camera.position.set(game.getPlayer().getPlayerX() , game.getPlayer().getPlayerY(),0 );
         camera.update(); // Update the camera
 
         // Move text in a circular path to have an example of a moving object
         sinusInput += delta;
-        float textX = (float) (camera.position.x + Math.sin(sinusInput) * 100);
-        float textY = (float) (camera.position.y + Math.cos(sinusInput) * 100);
 
+
+
+        game.setMazeLayout(LevelLoader.loadLevel("Maps/level-1.properties"));
         // Set up and begin drawing with the sprite batch
         game.getSpriteBatch().setProjectionMatrix(camera.combined);
-        TextureRegion test = game.getWallRegion();
 
         game.getSpriteBatch().begin();// Important to call this before drawing anything
-        game.getSpriteBatch().draw(game.getWallRegion(), 500,500, 255,255);
 
+        game.getSpriteBatch().draw(game.getFloorRegion2(), 0, 0, 1000, 1000);
 
-        // Render the text
-      //  font.draw(game.getSpriteBatch(), "Press ESC to go to menu", textX, textY);
+        if(Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT)) game.getPlayer().move(delta);
 
-      //Render the player (unoptimized)
-        /*
-        game.getSpriteBatch().draw(game.getPlayer().getCurrentAnimation(delta).getKeyFrame(sinusInput),
-        game.getPlayer().getPosition().x,
-        game.getPlayer().getPosition().y,
-    64,
-    128
-        );
-    */
+        TextureRegion tileTexture = null;
 
-        if(Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT)) game.getPlayer().move(delta, false);
-        game.getPlayer().render(game.getSpriteBatch(), delta);
-        game.collisionCheck(delta);
+                boolean collisionDetected = false;
 
-        if(!(game.getPlayer().getAttackHitbox().overlaps(hitboxTest))) {
-            game.getSpriteBatch().draw(game.getHeartRegion(0), 300, 100, 64, 64);
-        }
+                game.allCollisionCheck();
+                game.renderAllElements(game.getSpriteBatch(), delta);
+
+                if (!(game.collisionCheck(game.getPlayer(), hitboxTest))) {
+                    game.getSpriteBatch().draw(game.getHeartRegion(0), 300, 100, 64, 64);
+                }
 
 
 

@@ -12,6 +12,10 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.utils.Array;
 import games.spooky.gdx.nativefilechooser.NativeFileChooser;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
 /**
  * The MazeRunnerGame class represents the core of the Maze Runner game.
  * It manages the screens and global resources like SpriteBatch and Skin.
@@ -23,6 +27,8 @@ public class MazeRunnerGame extends Game {
 
     // Sprite Batch for rendering
     private SpriteBatch spriteBatch;
+    private MazeObjects Wall;
+    private MazeObjects Floor;
 
     // UI Skin
     private Skin skin;
@@ -31,10 +37,16 @@ public class MazeRunnerGame extends Game {
     private Array<TextureRegion> hearts;
     private TextureRegion fullhearts;
     private TextureRegion emptyhearts;
+    private Map<Map.Entry<Integer,Integer>, Integer> mazeLayout;
+    private List<Character> characters;
+    private List<MazeObjects> objects;
+
 
     // Character animation downwards
-    private Animation<TextureRegion> characterDownAnimation;
     private TextureRegion wallRegion;
+    private TextureRegion floorRegion;
+    private TextureRegion floorRegion2;
+    private TextureRegion closedGateRegion;
 
     /**
      * Constructor for MazeRunnerGame.
@@ -59,7 +71,10 @@ public class MazeRunnerGame extends Game {
         player = new Player();
         player.loadWalkAnimations();
         player.loadAttackAnimations();
+        objects = new ArrayList<>();
+        characters = new ArrayList<>();
         loadHearts();
+        loadWallTextures();
 
         // Play some background music
         // Background sound
@@ -97,20 +112,91 @@ public class MazeRunnerGame extends Game {
     /**
      * Loads the character animation from the character.png file.
      */
-    private void loadWallTexture(){
-        Texture wallSheet  = new Texture(Gdx.files.internal("basictiles.png"));
-        int frameWidth = 16;
-        int frameHeight = 17;
-        wallRegion = new TextureRegion(wallSheet, 0, 0, frameWidth, frameHeight);
-        bounds = new Rectangle(500, 500, 255, 255);
+    private void loadWallTextures(){
+        wallRegion = new TextureRegion(new Texture(Gdx.files.internal("Jungle_walls.png")), 22*4, 44, 22, 22);
+        floorRegion = new TextureRegion(new Texture(Gdx.files.internal("Jungle_walls.png")), 22*5, 0, 22, 22);
+        floorRegion2 = new TextureRegion(new Texture(Gdx.files.internal("Jungle_walls.png")), 22*7, 22, 22, 22);
+        closedGateRegion = new TextureRegion(new Texture(Gdx.files.internal("Jungle_walls.png")), 0, 22*3, 22, 22);
     }
 
-    public void collisionCheck(float delta){
-        if(player.getHitbox().overlaps(bounds)){
-            player.move(delta, true);
+    public boolean collisionCheck(Character character, Rectangle wall){
+        if(character.getHitbox().overlaps(wall)){
+            return true;
+        }
+        return false;
+    }
+
+    public void loadAllMazeElements() {
+        for (Map.Entry<Map.Entry<Integer, Integer>, Integer> entry : mazeLayout.entrySet()) {
+            Map.Entry<Integer, Integer> position = entry.getKey();
+            int value = (int) entry.getValue();
+
+            int column = position.getKey()*64;
+            int row = position.getValue()*64;
+            switch (value) {
+                //Wall
+                case 0:
+                    objects.add(new MazeObjects(column, row, wallRegion));
+                    break;
+                //Entry Point
+                case 1:
+                    break;
+                //Exit
+                case 2:
+                    objects.add(new MazeObjects(column, row, closedGateRegion));
+                    break;
+                case 4:
+                    characters.add(new Enemy(player, column, row));
+                    break;
+                default:
+                    objects.add(new MazeObjects(column, row, floorRegion2));
+            }
+        }
+        characters.add(player);
+    }
+
+    public void allCollisionCheck(){
+        for(Character character : characters){
+            boolean check = true;
+            for(MazeObjects object : objects){
+                if((collisionCheck(character,object.getMazeRectangle()))) check = false;
+            }
+            character.moveSuccess(check);
+        }
+
+    }
+    public void renderAllElements(SpriteBatch batch, float delta) {
+        for(MazeObjects object : objects){
+            object.render(batch);
+        }
+        for(Character character : characters){
+            if(character instanceof Player){
+                ((Player) character).move(delta);
+                ((Player) character).render(batch, delta);
+
+            } else if (character instanceof  Enemy) {
+                ((Enemy) character).move(delta);
+                ((Enemy) character).render(batch, delta);
+            }
         }
     }
 
+    public void check() {
+        boolean collisionDetected;
+    for (Map.Entry<Map.Entry<Integer,Integer>, Integer> entry : mazeLayout.entrySet()){
+        Map.Entry<Integer, Integer> position = entry.getKey();
+        int value = (int) entry.getValue();
+
+        int column = position.getKey();
+        int row = position.getValue();
+
+            MazeObjects wallBounds = new MazeObjects(0, 0,wallRegion);
+            if (getPlayer().getHitbox().overlaps(wallBounds.getMazeRectangle())) {
+                collisionDetected = true;
+                break;
+            }
+        }
+    }
 
     private void loadHearts() {
         fullhearts = new TextureRegion( new Texture(Gdx.files.internal("heart_full.png")));
@@ -143,12 +229,13 @@ public class MazeRunnerGame extends Game {
         return skin;
     }
 
-    public Animation<TextureRegion> getCharacterDownAnimation() {
-        return characterDownAnimation;
+
+    public MazeObjects getJungleWall() {
+        return this.Wall;
     }
-    public TextureRegion getWallRegion() {
-        loadWallTexture();
-        return wallRegion;
+
+    public MazeObjects getJungleFloor() {
+        return Floor;
     }
 
     public SpriteBatch getSpriteBatch() {
@@ -163,5 +250,14 @@ public class MazeRunnerGame extends Game {
     }
     public TextureRegion getHeartRegion(int index) {
         return hearts.get(index);
+    }
+    public void setMazeLayout(Map<Map.Entry<Integer,Integer>, Integer> mazeLayout) {
+        this.mazeLayout = mazeLayout;
+    }
+    public TextureRegion getFloorRegion() {
+        return floorRegion;
+    }
+    public TextureRegion getFloorRegion2(){
+        return floorRegion2;
     }
 }
