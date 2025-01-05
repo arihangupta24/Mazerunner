@@ -256,6 +256,12 @@ public class Character {
     public Vector2 getPosition() {
         return position;
     }
+    public float getPlayerX(){
+        return position.x;
+    }
+    public float getPlayerY(){
+        return position.y;
+    }
     public Vector2 getNextPosition(){
         return nextPosition;
     }
