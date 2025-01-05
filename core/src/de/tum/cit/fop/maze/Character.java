@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 
@@ -23,6 +24,12 @@ public class Character {
     protected Vector2 position; //x and y position handled using the libGDX Vector2 variable
     protected int speed; // The movement speed of the character
     protected int lives; // Number of lives the character has
+    protected boolean isAttacking = false;
+    protected Rectangle hitbox;
+    protected char prevDirection;
+    protected Vector2 nextPosition;
+    protected char currentDirection;
+
 
 
     /**
@@ -35,8 +42,10 @@ public class Character {
     protected Animation<TextureRegion> moveUpAnimation;
     protected Animation<TextureRegion> moveLeftAnimation;
     protected Animation<TextureRegion> moveRightAnimation;
-    protected Animation<TextureRegion> idleAnimation;
+    protected Animation[] idleAnimations;
     protected Animation<TextureRegion> currentAnimation;
+    protected Animation<TextureRegion> nextAnimation;
+    protected int attackClock;
     protected Texture charsheet;
 
     protected float animationTimer;   // Timer for animation state updates
@@ -56,15 +65,21 @@ public class Character {
 
         //Character behaviour variables
         this.position = new Vector2(startX, startY);
+        this.nextPosition = new Vector2();
+        this.hitbox = new Rectangle(startX+10, startY+30, 32, 32);
         this.speed = 3*64;// Default walking speed
         this.lives = lives;
+        currentDirection = 'i';
 
         //Character animation relevant stuff
         this.charsheet = new Texture(Gdx.files.internal(sheetfile));
         this.animHeight = animHeight;
         this.animWidth = animWidth;
         this.animFrames = animFrames;
+        this.idleAnimations = new Animation[4];
         this.animationTimer = 0f;
+        this.attackClock = 0;
+
     }
 
     /**
@@ -89,55 +104,85 @@ public class Character {
         Array<TextureRegion> downFrames = new Array<>();
         Array<TextureRegion> leftFrames = new Array<>();
         Array<TextureRegion> rightFrames = new Array<>();
+        Array<TextureRegion> idleFrames = new Array<>();
 
         for (int col = 0; col < animFrames; col++) {
             downFrames.add(new TextureRegion(charsheet, col * animWidth, 0, animWidth, animHeight));
             rightFrames.add(new TextureRegion(charsheet, col * animWidth, animHeight, animWidth, animHeight));
             upFrames.add(new TextureRegion(charsheet, col * animWidth, 2*animHeight, animWidth, animHeight));
             leftFrames.add(new TextureRegion(charsheet, col * animWidth, 3*animHeight, animWidth, animHeight));
+            idleFrames.add(new TextureRegion(charsheet, 0, col*animHeight, animWidth, animHeight));
         }
-
         this.moveDownAnimation = new Animation<>(0.1f, downFrames);
         this.moveRightAnimation = new Animation<>(0.1f, rightFrames);
         this.moveUpAnimation = new Animation<>(0.1f, upFrames);
         this.moveLeftAnimation = new Animation<>(0.1f, leftFrames);
-        currentAnimation = moveDownAnimation;
-    }
+        this.idleAnimations[0] = new Animation<>(0.1f, idleFrames.get(0));
+        this.idleAnimations[1] = new Animation<>(0.1f, idleFrames.get(1));
+        this.idleAnimations[2] = new Animation<>(0.1f, idleFrames.get(2));
+        this.idleAnimations[3] = new Animation<>(0.1f, idleFrames.get(3));
 
+        currentAnimation = idleAnimations[0];
+
+    }
 
     /**
      *
      * @param delta
      * @param direction selects which direction the player needs to go
      */
-
     public void move(float delta, char direction) {
         float deltaX = 0;
         float deltaY = 0;
 
         // Check for movement keys and set appropriate animation
-        if(direction == 'u') {
-            deltaY += speed * delta;
-            currentAnimation = moveUpAnimation; // upward animation
-        } else if (direction == 'd') {
-            deltaY -= speed * delta;
-            currentAnimation = moveDownAnimation; // downward animation
-        }
+            if (direction == 'u') {
+                deltaY += speed * delta;
+                currentAnimation = moveUpAnimation; // upward animation
+                prevDirection = direction;
+            } else if (direction == 'd') {
+                deltaY -= speed * delta;
+                currentAnimation = moveDownAnimation; // downward animation
+                prevDirection = direction;
+            } else if (direction == 'l') {
+                deltaX -= speed * delta;
+                currentAnimation = moveLeftAnimation; // leftward animation
+                prevDirection = direction;
+            } else if (direction == 'r') {
+                deltaX += speed * delta;
+                currentAnimation = moveRightAnimation; // rightward animation
+                prevDirection = direction;
+            }
+            else{
+                if(prevDirection == 'd') {
+                    currentAnimation= idleAnimations[0];
 
-        else if (direction == 'l') {
-            deltaX -= speed * delta;
-            currentAnimation = moveLeftAnimation; // leftward animation
-        } else if (direction == 'r') {
-            deltaX += speed * delta;
-            currentAnimation = moveRightAnimation; // rightward animation
-        }
+                }
+                else if(prevDirection == 'r') {
+                    currentAnimation = idleAnimations[1];
+                }
+                else if(prevDirection == 'u') {
+                    currentAnimation = idleAnimations[2];
+                }
+                else if(prevDirection == 'l') {
+                    currentAnimation = idleAnimations[3];
+                }
 
-        if (deltaX != 0 || deltaY != 0) {
-            animationTimer += delta; // Update animation only when moving
         }
-
         // Update the character's position
-        position.add(deltaX, deltaY);
+        nextPosition.add(deltaX, deltaY);
+
+         hitbox.setPosition(position.x+nextPosition.x+10, position.y+nextPosition.y+30);
+
+    }
+
+    public void moveSuccess(boolean success) {
+        if (success) {
+          // currentAnimation = nextAnimation;
+           position.add(nextPosition);
+        }
+        else hitbox.setPosition(position.x+10, position.y+30);
+        nextPosition.setZero();
     }
 
     /**
@@ -146,16 +191,22 @@ public class Character {
      * @param delta same as before
      */
 
-    public void move(float delta) {}
+    public void move(float delta) {
+    }
 
+
+    public void render(SpriteBatch spriteBatch, float delta){}
     /**
      *
      * @param spriteBatch the window in which our character will be drawn
      */
-    public void render(SpriteBatch spriteBatch, float delta) {
-        move(delta);
+    public void render(SpriteBatch spriteBatch, float delta, int width, int height) {
+        if(currentDirection != 'i'){
+            prevDirection = currentDirection;
+        }
+        update(delta);
         TextureRegion currentFrame = currentAnimation.getKeyFrame(animationTimer, true);
-        spriteBatch.draw(currentFrame, position.x, position.y, 64, 128);
+        spriteBatch.draw(currentFrame, position.x, position.y, width, height);
     }
     /**
      * Moves the character by the specified amount.
@@ -167,12 +218,12 @@ public class Character {
     /**
      * Decreases the character's lives by 1.
      */
-    public void loseLife() {
-        if (lives > 0) {
-            lives--;
-        }
-
+    public void healthChange(int delta) {
+        this.lives = this.lives - delta;
+        if (lives > 6) lives = 6;
     }
+
+
 
     /**
      * Checks if the character is out of lives.
@@ -205,6 +256,12 @@ public class Character {
     public Vector2 getPosition() {
         return position;
     }
+    public Vector2 getNextPosition(){
+        return nextPosition;
+    }
+    public Rectangle getHitbox() {
+        return hitbox;
+    }
     public Animation<TextureRegion> getCurrentAnimation(float delta) {
         Animation<TextureRegion> tempAnimation = currentAnimation;
         update(delta);
@@ -212,6 +269,9 @@ public class Character {
     }
     public void setSpeed(int speed) {
         this.speed = speed;
+    }
+    public void setPosition(int x, int y){
+        this.position.set(x,y);
     }
 }
 
