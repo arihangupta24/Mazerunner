@@ -214,4 +214,3 @@ public class Character {
         this.speed = speed;
     }
 }
-

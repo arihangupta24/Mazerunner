@@ -31,7 +31,7 @@ public class GameScreen implements Screen {
         // Create and configure the camera for the game view
         camera = new OrthographicCamera();
         camera.setToOrtho(false);
-        camera.zoom = 0.6f;
+        camera.zoom = 1f;
 
         // Get the font from the game's skin
         font = game.getSkin().getFont("font");
@@ -43,10 +43,6 @@ public class GameScreen implements Screen {
     // Screen interface methods with necessary functionality
     @Override
     public void render(float delta) {
-
-
-
-
 
         // Check for escape key press to go back to the menu
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
@@ -81,13 +77,11 @@ public class GameScreen implements Screen {
         TextureRegion test = game.getWallRegion();
 
         game.getSpriteBatch().begin();// Important to call this before drawing anything
-        game.getSpriteBatch().draw(game.getWallRegion(), 50,50, 255,255);
+//        game.getSpriteBatch().draw(game.getWallRegion(), 50,50, 255,255);
 
 
         game.getPlayer().render(game.getSpriteBatch(), delta);
         game.getEnemy().render(game.getSpriteBatch(), delta);
-
-
 
 
         game.getSpriteBatch().end(); // Important to call this after drawing everything

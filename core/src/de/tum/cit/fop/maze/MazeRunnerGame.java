@@ -39,8 +39,6 @@ public class MazeRunnerGame extends Game {
      */
     public MazeRunnerGame(NativeFileChooser fileChooser) {
         super();
-
-
     }
 
     /**
@@ -60,7 +58,7 @@ public class MazeRunnerGame extends Game {
         // Background sound
         Music backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("background.mp3"));
         backgroundMusic.setLooping(true);
-        backgroundMusic.play();
+//        backgroundMusic.play();
 
         goToMenu(); // Navigate to the menu screen
     }
@@ -99,7 +97,7 @@ public class MazeRunnerGame extends Game {
 
 
     private void loadHearts(){
-        Texture walkSheet = new Texture(Gdx.files.internal("heart.png"));
+        Texture walkSheet = new Texture(Gdx.files.internal("heart_full_16x16.png"));
         int frameWidth = 16;
         int frameHeight = 32;
         int animationFrames = 4;
