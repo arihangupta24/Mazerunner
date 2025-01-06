@@ -28,7 +28,7 @@ public class Player  extends Character{
 
     public Player() {
         super(1000, 120, "John.png", 32, 19, 6, 4);
-        attackHitbox = new Rectangle(0, 0, 32, 32);
+        attackHitbox = new Rectangle(0, 0, 64, 64);
     }
 
     public void loadAttackAnimations(){
@@ -60,10 +60,10 @@ public class Player  extends Character{
         char direction;
 
         // Check for movement keys and set appropriate animation
-        if (Gdx.input.isKeyPressed(Input.Keys.UP)) direction = 'u';
-        else if (Gdx.input.isKeyPressed(Input.Keys.DOWN)) direction = 'd';
-        else if (Gdx.input.isKeyPressed(Input.Keys.LEFT)) direction = 'l';
-        else if (Gdx.input.isKeyPressed(Input.Keys.RIGHT)) direction = 'r';
+        if (Gdx.input.isKeyPressed(Input.Keys.UP)|Gdx.input.isKeyPressed(Input.Keys.W)) direction = 'u';
+        else if (Gdx.input.isKeyPressed(Input.Keys.DOWN)|Gdx.input.isKeyPressed(Input.Keys.S)) direction = 'd';
+        else if (Gdx.input.isKeyPressed(Input.Keys.LEFT)|Gdx.input.isKeyPressed(Input.Keys.A)) direction = 'l';
+        else if (Gdx.input.isKeyPressed(Input.Keys.RIGHT)|Gdx.input.isKeyPressed(Input.Keys.D)) direction = 'r';
         else direction = 'i';
         currentDirection = direction;
         super.move(delta, direction);
@@ -71,7 +71,7 @@ public class Player  extends Character{
 
 
     private boolean attackCheck(){
-        if(Gdx.input.isKeyJustPressed(Input.Keys.E) && super.attackClock == 0){
+        if((Gdx.input.isKeyJustPressed(Input.Keys.E)|Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) && (super.attackClock == 0)){
             super.attackClock = 20;
             isAttacking = true;
             return true;
@@ -80,8 +80,9 @@ public class Player  extends Character{
             super.attackClock--;
             return true;
         }
-        attackHitbox.setPosition(-1000,-1000); //launch that shi to the stratosphere
+        //launch that shi to the stratosphere
         isAttacking = false;
+        attackHitbox.setPosition(-1000,-1000);
         return false;
     }
 
@@ -94,24 +95,24 @@ public class Player  extends Character{
         switch (currentDirection) {
             case 'u':
                 currentAnimation = upAttack;
-                attackHitbox.setPosition(getPlayerX(), getPlayerY()+64);
+                attackHitbox.setPosition(getX(), getY()+32);
 
                 break;
             case 'd':
                 currentAnimation = downAttack;
-                attackHitbox.setPosition(getPlayerX(), getPlayerY());
+                attackHitbox.setPosition(getX(), getY());
                 break;
             case 'l':
                 currentAnimation = leftAttack;
-                attackHitbox.setPosition(getPlayerX()-32, getPlayerY());
+                attackHitbox.setPosition(getX()-20, getY()+16);
 
                 break;
             case 'r':
                 currentAnimation = rightAttack;
-                attackHitbox.setPosition(getPlayerX()+32, getPlayerY());
+                attackHitbox.setPosition(getX()+32, getY()+16);
                 break;
         }
-        update(15);
+        animationTimer += Gdx.graphics.getDeltaTime();
     }
 
     // Update render logic to prioritize attack animations

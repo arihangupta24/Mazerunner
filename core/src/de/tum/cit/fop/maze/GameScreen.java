@@ -36,7 +36,7 @@ public class GameScreen implements Screen {
         // Create and configure the camera for the game view
         camera = new OrthographicCamera();
         camera.setToOrtho(false);
-        camera.zoom = 2f;
+        camera.zoom = 0.4f;
 
         // Get the font from the game's skin
         font = game.getSkin().getFont("font");
@@ -65,7 +65,7 @@ public class GameScreen implements Screen {
 
         ScreenUtils.clear(0, 0, 0, 1); // Clear the screen
 
-        camera.position.set(game.getPlayer().getPlayerX() , game.getPlayer().getPlayerY(),0 );
+        camera.position.set(game.getPlayer().getX() , game.getPlayer().getY(),0 );
         camera.update(); // Update the camera
 
         // Move text in a circular path to have an example of a moving object
@@ -88,9 +88,12 @@ public class GameScreen implements Screen {
                 boolean collisionDetected = false;
 
                 game.allCollisionCheck();
+                game.attackCheck();
                 game.renderAllElements(game.getSpriteBatch(), delta);
+                // game.hitboxTesting(game.getSpriteBatch()); // activate if you want to test out hitboxes
 
-                if (!(game.collisionCheck(game.getPlayer(), hitboxTest))) {
+
+        if (!(game.collisionCheck(game.getPlayer(), hitboxTest))) {
                     game.getSpriteBatch().draw(game.getHeartRegion(0), 300, 100, 64, 64);
                 }
 

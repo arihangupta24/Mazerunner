@@ -1,7 +1,6 @@
 package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -26,6 +25,7 @@ public class Character {
     protected int lives; // Number of lives the character has
     protected boolean isAttacking = false;
     protected Rectangle hitbox;
+    protected int iFrames;
     protected char prevDirection;
     protected Vector2 nextPosition;
     protected char currentDirection;
@@ -79,6 +79,7 @@ public class Character {
         this.idleAnimations = new Animation[4];
         this.animationTimer = 0f;
         this.attackClock = 0;
+        this.iFrames = 0;
 
     }
 
@@ -113,6 +114,7 @@ public class Character {
             leftFrames.add(new TextureRegion(charsheet, col * animWidth, 3*animHeight, animWidth, animHeight));
             idleFrames.add(new TextureRegion(charsheet, 0, col*animHeight, animWidth, animHeight));
         }
+        if(animFrames < 4) idleFrames.add(new TextureRegion(charsheet, 0, 3*animHeight, animWidth, animHeight));
         this.moveDownAnimation = new Animation<>(0.1f, downFrames);
         this.moveRightAnimation = new Animation<>(0.1f, rightFrames);
         this.moveUpAnimation = new Animation<>(0.1f, upFrames);
@@ -185,6 +187,12 @@ public class Character {
         nextPosition.setZero();
     }
 
+    public void grantInvincibility(){
+        if(iFrames == 0){
+            iFrames = 60;
+        }
+    }
+
     /**
      * Important definition for subclasses of character
      * Each subclass  has a move(float: delta) method that defines how the direction of moevement is determined
@@ -201,12 +209,15 @@ public class Character {
      * @param spriteBatch the window in which our character will be drawn
      */
     public void render(SpriteBatch spriteBatch, float delta, int width, int height) {
-        if(currentDirection != 'i'){
-            prevDirection = currentDirection;
+        if(iFrames > 0) iFrames--;
+        if(!isDead() && iFrames % 3 == 0) {
+            if (currentDirection != 'i') {
+                prevDirection = currentDirection;
+            }
+            update(delta);
+            TextureRegion currentFrame = currentAnimation.getKeyFrame(animationTimer, true);
+            spriteBatch.draw(currentFrame, position.x, position.y, width, height);
         }
-        update(delta);
-        TextureRegion currentFrame = currentAnimation.getKeyFrame(animationTimer, true);
-        spriteBatch.draw(currentFrame, position.x, position.y, width, height);
     }
     /**
      * Moves the character by the specified amount.
@@ -216,10 +227,10 @@ public class Character {
      */
 
     /**
-     * Decreases the character's lives by 1.
+     * Decreases the character's lives by the defined delta.
      */
     public void healthChange(int delta) {
-        this.lives = this.lives - delta;
+        this.lives = this.lives + delta;
         if (lives > 6) lives = 6;
     }
 
@@ -256,17 +267,14 @@ public class Character {
     public Vector2 getPosition() {
         return position;
     }
-    public float getPlayerX(){
-        return position.x;
-    }
-    public float getPlayerY(){
-        return position.y;
-    }
     public Vector2 getNextPosition(){
         return nextPosition;
     }
     public Rectangle getHitbox() {
         return hitbox;
+    }
+    public int getiFrames(){
+        return iFrames;
     }
     public Animation<TextureRegion> getCurrentAnimation(float delta) {
         Animation<TextureRegion> tempAnimation = currentAnimation;
@@ -278,6 +286,9 @@ public class Character {
     }
     public void setPosition(int x, int y){
         this.position.set(x,y);
+    }
+    public void setIFrames(int iFrames) {
+        this.iFrames = iFrames;
     }
 }
 

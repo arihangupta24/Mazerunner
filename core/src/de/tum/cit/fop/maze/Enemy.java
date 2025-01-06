@@ -4,9 +4,11 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 
+
 /**
+
  The Enemy class represents an enemy character in the game.
- It follows the player by moving towards their position if nearby, otherwise moves randomly.
+ It follows the player by moving towards their position.
  @author Ansar Ahmad
  @since 1.2
  */
@@ -16,7 +18,7 @@ public class Enemy extends Character {
     private char currDirect;
 
     public Enemy(Player player , int startX, int startY) {
-        super(startX, startY, "character.png", 32, 16, 2, 4); // Ensure "character.png" exists in the assets folder
+        super(startX, startY, "Monkey_Enemy.png", 165, 160, 2, 4); // Ensure "character.png" exists in the assets folder
         this.player = player;
         loadWalkAnimations();
         moveTimer = 0;
@@ -54,7 +56,7 @@ public class Enemy extends Character {
 
     @Override
     public void render(SpriteBatch spriteBatch, float delta) {
-        super.render(spriteBatch, delta, 64, 120); // Use inherited render logic
+        super.render(spriteBatch, delta, 64, 64); // Use inherited render logic
 
     }
 
