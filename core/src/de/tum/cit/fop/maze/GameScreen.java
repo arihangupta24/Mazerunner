@@ -90,7 +90,7 @@ public class GameScreen implements Screen {
                 game.allCollisionCheck();
                 game.attackCheck();
                 game.renderAllElements(game.getSpriteBatch(), delta);
-                // game.hitboxTesting(game.getSpriteBatch()); // activate if you want to test out hitboxes
+                //game.hitboxTesting(game.getSpriteBatch()); // activate if you want to test out hitboxes
 
 
         if (!(game.collisionCheck(game.getPlayer(), hitboxTest))) {

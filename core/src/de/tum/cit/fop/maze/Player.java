@@ -95,16 +95,16 @@ public class Player  extends Character{
         switch (currentDirection) {
             case 'u':
                 currentAnimation = upAttack;
-                attackHitbox.setPosition(getX(), getY()+32);
+                attackHitbox.setPosition(getX(), getY()+50);
 
                 break;
             case 'd':
                 currentAnimation = downAttack;
-                attackHitbox.setPosition(getX(), getY());
+                attackHitbox.setPosition(getX(), getY()-10);
                 break;
             case 'l':
                 currentAnimation = leftAttack;
-                attackHitbox.setPosition(getX()-20, getY()+16);
+                attackHitbox.setPosition(getX()-40, getY()+16);
 
                 break;
             case 'r':

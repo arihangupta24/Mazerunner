@@ -167,10 +167,8 @@ public class MazeRunnerGame extends Game {
         }
         for(Character character : characters) {
             if (character instanceof Player) character = player; //updates the player in the array to be aligned with the Mazerunnergame player
-            if (!(character.isDead())) {
-                character.move(delta);
-                character.render(spriteBatch, delta);
-            }
+            character.move(delta);
+            character.render(spriteBatch, delta);
         }
     }
 
@@ -224,6 +222,12 @@ public class MazeRunnerGame extends Game {
                     if(enemy.getiFrames() == 0){
                         enemy.healthChange(-1);
                         enemy.grantInvincibility();
+                    }
+                }
+                if(collisionCheck(player, enemy.getHitbox())){
+                    if(player.getiFrames() == 0){
+                        player.healthChange(-1);
+                        player.grantInvincibility();
                     }
                 }
             }

@@ -218,6 +218,7 @@ public class Character {
             TextureRegion currentFrame = currentAnimation.getKeyFrame(animationTimer, true);
             spriteBatch.draw(currentFrame, position.x, position.y, width, height);
         }
+        else hitbox.setSize(0,0);
     }
     /**
      * Moves the character by the specified amount.
@@ -232,6 +233,8 @@ public class Character {
     public void healthChange(int delta) {
         this.lives = this.lives + delta;
         if (lives > 6) lives = 6;
+        if(lives <= 0) hitbox.setPosition(0,0);
+
     }
 
 
