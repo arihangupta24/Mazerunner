@@ -202,6 +202,8 @@ public class MazeRunnerGame extends Game {
         fullhearts = new TextureRegion( new Texture(Gdx.files.internal("heart_full.png")));
         emptyhearts = new TextureRegion( new Texture(Gdx.files.internal("heart_empty.png")));
         healthCheck(0);
+
+
     }
 
     public void healthCheck(int delta){

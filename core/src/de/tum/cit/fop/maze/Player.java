@@ -23,12 +23,24 @@ public class Player  extends Character{
     private Animation<TextureRegion> rightAttack;
     private Animation<TextureRegion> leftAttack;
     private Rectangle attackHitbox;
+    private int Lives;
+    private int initialLives;
 
     //Constructor
 
     public Player() {
         super(1000, 120, "John.png", 32, 19, 6, 4);
         attackHitbox = new Rectangle(0, 0, 32, 32);
+        this.lives = initialLives;
+    }
+
+    // incresing the amount of lives
+    public void totalLives(int amount){
+        this.Lives += amount;
+    }
+
+    public int getLives(){
+        return this.Lives;
     }
 
     public void loadAttackAnimations(){
