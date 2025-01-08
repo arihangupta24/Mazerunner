@@ -31,6 +31,7 @@ public class MazeRunnerGame extends Game {
     private ShapeRenderer rectRenderer;
     private MazeObjects Wall;
     private MazeObjects Floor;
+    private Trap trap;
 
     // UI Skin
     private Skin skin;
@@ -48,7 +49,10 @@ public class MazeRunnerGame extends Game {
     private TextureRegion wallRegion;
     private TextureRegion floorRegion;
     private TextureRegion floorRegion2;
+    private TextureRegion trapRegion;
     private TextureRegion closedGateRegion;
+
+    private Animation<TextureRegion>[] trapAnimation;
 
     /**
      * Constructor for MazeRunnerGame.
@@ -69,14 +73,17 @@ public class MazeRunnerGame extends Game {
         skin = new Skin(Gdx.files.internal("craft/craftacular-ui.json")); // Load UI skin
         hearts = new Array<>();
         player = new Player();
+
         player.loadWalkAnimations();
         player.loadAttackAnimations();
         objects = new ArrayList<>();
         characters = new ArrayList<>();
         rectRenderer = new ShapeRenderer();
 
+
         loadHearts();
         loadWallTextures();
+        loadAnimatedTextures();
 
         // Play some background music
         // Background sound
@@ -126,6 +133,17 @@ public class MazeRunnerGame extends Game {
         floorRegion = new TextureRegion(new Texture(Gdx.files.internal("Jungle_walls.png")), 22*5, 0, 22, 22);
         floorRegion2 = new TextureRegion(new Texture(Gdx.files.internal("Jungle_walls.png")), 22*7, 22, 22, 22);
         closedGateRegion = new TextureRegion(new Texture(Gdx.files.internal("Jungle_walls.png")), 0, 22*3, 22, 22);
+        trapRegion = new TextureRegion(new Texture(Gdx.files.internal("Spike_Traps.png")));
+    }
+    private void loadAnimatedTextures(){
+        Array<TextureRegion> animatedTextures = new Array<>();
+        int offset;
+        for(int i = 0; i < 8; i++){
+            if(i == 0) offset = 0;
+            else offset = 4;
+            animatedTextures.add(new TextureRegion(trapRegion, (i*32)+offset,0, 32, 32));
+        }
+        trapAnimation = new Animation[]{new Animation(0.1f, animatedTextures)};
     }
 
     //Loads all the maze following the matrix defined in level.properties
@@ -150,6 +168,9 @@ public class MazeRunnerGame extends Game {
                 case 2:
                     objects.add(new MazeObjects(column, row, closedGateRegion));
                     break;
+                case 3:
+                    objects.add(new Trap(column, row, trapRegion, trapAnimation));
+                    break;
                 case 4:
                     characters.add(new Enemy(player, column, row));
                     break;
@@ -163,6 +184,7 @@ public class MazeRunnerGame extends Game {
     //Renders all the elements created in loadAllMazeElements
     public void renderAllElements(SpriteBatch batch, float delta) {
         for(MazeObjects object : objects){
+            if(object instanceof Trap) ((Trap) object).trigger(delta);
             object.render(batch);
         }
         for(Character character : characters) {
@@ -176,11 +198,25 @@ public class MazeRunnerGame extends Game {
     //Hitbox and Player behaviour related methods
 
     //applies collisionCheck to every character in the maze
-    public void allCollisionCheck(){
+    public void allCollisionCheck(float delta){
         for(Character character : characters){
             boolean check = true;
             for(MazeObjects object : objects){
-                if((collisionCheck(character,object.getMazeRectangle()))) check = false;
+                if((collisionCheck(character,object.getMazeRectangle()))){
+                    if (object instanceof Trap && character instanceof Player) {
+                        Trap trap = (Trap) object;
+
+                        // Only activate the trap if it is not already triggered
+                        if (!trap.isTriggered()) {
+                            trap.activate();
+                        }
+
+                        // Check if the attack hitbox overlaps with the player
+                        if (collisionCheck(character, trap.getAttackRectangle())) {
+                            character.healthChange(-1); // Damage the player
+                        }
+                    } else check = false;
+                }
             }
             character.moveSuccess(check);
         }
@@ -219,16 +255,10 @@ public class MazeRunnerGame extends Game {
         for(Character enemy : characters){
             if (enemy instanceof Enemy){
                 if(collisionCheck(enemy, player.getAttackHitbox())){
-                    if(enemy.getiFrames() == 0){
                         enemy.healthChange(-1);
-                        enemy.grantInvincibility();
-                    }
                 }
                 if(collisionCheck(player, enemy.getHitbox())){
-                    if(player.getiFrames() == 0){
                         player.healthChange(-1);
-                        player.grantInvincibility();
-                    }
                 }
             }
         }

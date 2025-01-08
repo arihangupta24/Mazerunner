@@ -81,21 +81,18 @@ public class GameScreen implements Screen {
 
         game.getSpriteBatch().draw(game.getFloorRegion2(), 0, 0, 1000, 1000);
 
-        if(Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT)) game.getPlayer().move(delta);
+        if(Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT)){
+            game.getPlayer().move(delta);
+        }
 
         TextureRegion tileTexture = null;
 
                 boolean collisionDetected = false;
 
-                game.allCollisionCheck();
+                game.allCollisionCheck(delta);
                 game.attackCheck();
                 game.renderAllElements(game.getSpriteBatch(), delta);
                 //game.hitboxTesting(game.getSpriteBatch()); // activate if you want to test out hitboxes
-
-
-        if (!(game.collisionCheck(game.getPlayer(), hitboxTest))) {
-                    game.getSpriteBatch().draw(game.getHeartRegion(0), 300, 100, 64, 64);
-                }
 
 
 
