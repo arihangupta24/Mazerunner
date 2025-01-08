@@ -8,42 +8,43 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 
-/**
- * The Player class represents a player character in the Maze Runner game.It handles movement and rendering of the playable character.
- * It is a subclass of the generic Character class, optimized for the utilisation of user input
- *
- * @author Luca Aquilani
- * @since 1.1
- */
-
-
-public class Player  extends Character{
+public class Player extends Character {
     private Animation<TextureRegion> upAttack;
     private Animation<TextureRegion> downAttack;
     private Animation<TextureRegion> rightAttack;
     private Animation<TextureRegion> leftAttack;
     private Rectangle attackHitbox;
-
-    //Constructor
+    private int lives;
+    private int initialLives;
+    private boolean canMove = true;
 
     public Player() {
-        super(1000, 120, "John.png", 32, 19, 6, 4);
-        attackHitbox = new Rectangle(0, 0, 64, 64);
+        super(1000, 120, "player.png", 32, 19, 6, 4);
+        attackHitbox = new Rectangle(0, 0, 32, 32);
+        this.lives = initialLives;
     }
 
-    public void loadAttackAnimations(){
-        int attackWidth = animWidth+12;
-        int attackHeight = animHeight+3;
+    public void totalLives(int amount) {
+        this.lives += amount;
+    }
+
+    public int getLives() {
+        return this.lives;
+    }
+
+    public void loadAttackAnimations() {
+        int attackWidth = animWidth + 12;
+        int attackHeight = animHeight + 3;
         Array<TextureRegion> upaFrames = new Array<>();
         Array<TextureRegion> downaFrames = new Array<>();
         Array<TextureRegion> leftaFrames = new Array<>();
         Array<TextureRegion> rightaFrames = new Array<>();
 
         for (int col = 0; col < animFrames; col++) {
-            downaFrames.add(new TextureRegion(charsheet, col * attackWidth, 4*animHeight, attackWidth, animHeight));
-            upaFrames.add(new TextureRegion(charsheet, col * attackWidth, 5*animHeight, attackWidth, animHeight));
-            rightaFrames.add(new TextureRegion(charsheet, col * attackWidth +7, 6*animHeight, attackWidth, animHeight));
-            leftaFrames.add(new TextureRegion(charsheet, col * attackWidth-3, 7*animHeight, attackWidth, animHeight));
+            downaFrames.add(new TextureRegion(charsheet, col * attackWidth, 4 * animHeight, attackWidth, animHeight));
+            upaFrames.add(new TextureRegion(charsheet, col * attackWidth, 5 * animHeight, attackWidth, animHeight));
+            rightaFrames.add(new TextureRegion(charsheet, col * attackWidth + 7, 6 * animHeight, attackWidth, animHeight));
+            leftaFrames.add(new TextureRegion(charsheet, col * attackWidth - 3, 7 * animHeight, attackWidth, animHeight));
         }
 
         this.downAttack = new Animation<>(0.15f, downaFrames);
@@ -52,81 +53,77 @@ public class Player  extends Character{
         this.leftAttack = new Animation<>(0.15f, leftaFrames);
     }
 
-
-
-
     @Override
     public void move(float delta) {
+        if (!canMove) return;
+
         char direction;
 
-        // Check for movement keys and set appropriate animation
-        if (Gdx.input.isKeyPressed(Input.Keys.UP)|Gdx.input.isKeyPressed(Input.Keys.W)) direction = 'u';
-        else if (Gdx.input.isKeyPressed(Input.Keys.DOWN)|Gdx.input.isKeyPressed(Input.Keys.S)) direction = 'd';
-        else if (Gdx.input.isKeyPressed(Input.Keys.LEFT)|Gdx.input.isKeyPressed(Input.Keys.A)) direction = 'l';
-        else if (Gdx.input.isKeyPressed(Input.Keys.RIGHT)|Gdx.input.isKeyPressed(Input.Keys.D)) direction = 'r';
+        if (Gdx.input.isKeyPressed(Input.Keys.UP)) direction = 'u';
+        else if (Gdx.input.isKeyPressed(Input.Keys.DOWN)) direction = 'd';
+        else if (Gdx.input.isKeyPressed(Input.Keys.LEFT)) direction = 'l';
+        else if (Gdx.input.isKeyPressed(Input.Keys.RIGHT)) direction = 'r';
         else direction = 'i';
+
         currentDirection = direction;
         super.move(delta, direction);
     }
 
+    public void stopMovement() {
+        this.canMove = false;
+    }
 
-    private boolean attackCheck(){
-        if((Gdx.input.isKeyJustPressed(Input.Keys.E)|Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) && (super.attackClock == 0)){
+    public void startMovement() {
+        this.canMove = true;
+    }
+
+    private boolean attackCheck() {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.E) && super.attackClock == 0) {
             super.attackClock = 20;
             isAttacking = true;
             return true;
-
         } else if (super.attackClock != 0) {
             super.attackClock--;
             return true;
         }
-        //launch that shi to the stratosphere
+        attackHitbox.setPosition(-1000, -1000);
         isAttacking = false;
-        attackHitbox.setPosition(-1000,-1000);
         return false;
     }
 
-    // Updated attack method to handle animation locking
     public void attack() {
-
         if (attackClock == 0) animationTimer = 0;
-         // Enter attack state
 
         switch (currentDirection) {
             case 'u':
                 currentAnimation = upAttack;
-                attackHitbox.setPosition(getX(), getY()+32);
-
+                attackHitbox.setPosition(getPlayerX(), getPlayerY() + 64);
                 break;
             case 'd':
                 currentAnimation = downAttack;
-                attackHitbox.setPosition(getX(), getY());
+                attackHitbox.setPosition(getPlayerX(), getPlayerY());
                 break;
             case 'l':
                 currentAnimation = leftAttack;
-                attackHitbox.setPosition(getX()-20, getY()+16);
-
+                attackHitbox.setPosition(getPlayerX() - 32, getPlayerY());
                 break;
             case 'r':
                 currentAnimation = rightAttack;
-                attackHitbox.setPosition(getX()+32, getY()+16);
+                attackHitbox.setPosition(getPlayerX() + 32, getPlayerY());
                 break;
         }
-        animationTimer += Gdx.graphics.getDeltaTime();
+        update(15);
     }
 
-    // Update render logic to prioritize attack animations
     @Override
     public void render(SpriteBatch spriteBatch, float delta) {
-        if(currentDirection == 'i') currentDirection = prevDirection;
+        if (currentDirection == 'i') currentDirection = prevDirection;
         attackCheck();
         int width;
         int height;
-        // Default to previous direction if idle
-        // Handle attack state and prioritize attack animations
 
-        if (isAttacking){
-            attack(); // Trigger attack
+        if (isAttacking) {
+            attack();
             width = 96;
             height = 128;
             if (currentAnimation.isAnimationFinished(delta)) {
@@ -134,14 +131,14 @@ public class Player  extends Character{
                 isAttacking = false;
             }
         } else {
-            // Normal movement logic
             prevDirection = currentDirection != 'i' ? currentDirection : prevDirection;
             width = 64;
             height = 128;
         }
         super.render(spriteBatch, delta, width, height);
     }
-    public Rectangle getAttackHitbox(){
+
+    public Rectangle getAttackHitbox() {
         return attackHitbox;
     }
 }
