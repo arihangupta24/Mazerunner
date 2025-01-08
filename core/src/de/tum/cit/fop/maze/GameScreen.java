@@ -36,12 +36,12 @@ public class GameScreen implements Screen {
     private TextureRegion flashIcon;
     private TextureRegion flashBef;
 
-    private float barHeight = 80;  // Height of the floating bar
+//    private float barHeight = 80;  // Height of the floating bar
 
     public float sinusInput = 0f;
 
     // Timer for level completion
-    private float levelTime = 10f; // 2 minutes in seconds
+    private float levelTime = 120f; // 2 minutes in seconds
     private boolean timeUp = false; // Flag to control message display
     private float timeUpCounter = 0f; // Timer for showing the message
     private boolean showMainMenuButton = false; // Flag to control the button visibility
@@ -61,7 +61,7 @@ public class GameScreen implements Screen {
         guiCamera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
 
         camera.setToOrtho(false);
-        camera.zoom = 1.5f;
+        camera.zoom = 0.8f;
 
         font = game.getSkin().getFont("font");
         hitboxTest = new Rectangle(300, 100, 64, 64);
@@ -106,7 +106,7 @@ public class GameScreen implements Screen {
 
         ScreenUtils.clear(0, 0, 0, 1);
 
-        camera.position.set(game.getPlayer().getPlayerX(), game.getPlayer().getPlayerY(), 0);
+        camera.position.set(game.getPlayer().getX(), game.getPlayer().getY(), 0);
         camera.update();
 
         game.getSpriteBatch().setProjectionMatrix(camera.combined);
