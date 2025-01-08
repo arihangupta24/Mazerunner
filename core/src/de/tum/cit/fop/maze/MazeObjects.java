@@ -21,16 +21,20 @@ public class MazeObjects {
     }
 
     public TextureRegion getMazeTexture() {
+
         return mazeTexture;
     }
 
     public Rectangle getMazeRectangle() {
+
         return mazeRectangle;
     }
     public void setMazeRectangle(int x, int y){
+
         mazeRectangle.setPosition(x, y);
     }
     public void render(SpriteBatch batch) {
+
         batch.draw(mazeTexture, position.x, position.y, 64, 64);
     }
 }

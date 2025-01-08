@@ -28,14 +28,17 @@ public class LevelLoader {
             properties.load(file.reader());
 
             for (String key : properties.stringPropertyNames()) {
+                try {
                     String[] coords = key.split(",");
-                    for (int i = 0; i < coords.length; i++) {
-                        int tileX = Integer.parseInt(coords[0]);
-                        int tileY = Integer.parseInt(coords[1]);
-                        int tileType = Integer.parseInt(properties.getProperty(key));
-                        levelData.put(new AbstractMap.SimpleEntry<>(tileX, tileY), tileType);
-                    }
+                    int tileX = Integer.parseInt(coords[0]);
+                    int tileY = Integer.parseInt(coords[1]);
+                    int tileType = Integer.parseInt(properties.getProperty(key));
+                    levelData.put(new AbstractMap.SimpleEntry<>(tileX, tileY), tileType);
+                } catch (NumberFormatException | ArrayIndexOutOfBoundsException e) {
+                    System.err.println("Invalid level data for key: " + key);
+                }
             }
+
         } catch (Exception e) {
             e.printStackTrace();
         }

@@ -41,7 +41,9 @@ public class GameScreen implements Screen {
         // Get the font from the game's skin
         font = game.getSkin().getFont("font");
         hitboxTest = new Rectangle(300, 100, 64, 64);
-        levelData = LevelLoader.loadLevel("Maps/level-1.properties");
+
+        // Load level data
+        levelData = LevelLoader.loadLevel("maps/Level-2.properties");
         game.setMazeLayout(levelData);
         game.loadAllMazeElements();
     }
@@ -51,17 +53,10 @@ public class GameScreen implements Screen {
     @Override
     public void render(float delta) {
 
-
-
-
-
         // Check for escape key press to go back to the menu
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             game.goToMenu();
-
         }
-
-
 
         ScreenUtils.clear(0, 0, 0, 1); // Clear the screen
 
@@ -71,15 +66,19 @@ public class GameScreen implements Screen {
         // Move text in a circular path to have an example of a moving object
         sinusInput += delta;
 
-
-
-        game.setMazeLayout(LevelLoader.loadLevel("Maps/level-1.properties"));
+//        game.setMazeLayout(LevelLoader.loadLevel("Maps/level-2.properties"));
         // Set up and begin drawing with the sprite batch
         game.getSpriteBatch().setProjectionMatrix(camera.combined);
+        camera.zoom = 2f; // Zoom out
 
         game.getSpriteBatch().begin();// Important to call this before drawing anything
 
-        game.getSpriteBatch().draw(game.getFloorRegion2(), 0, 0, 1000, 1000);
+        for (int i = -100; i <100 ; i++) {
+            for (int j = -100; j <100; j++) {
+
+                game.getSpriteBatch().draw(game.getFloorRegion(), i*64, j*64, 64, 64);
+            }
+        }
 
         if(Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT)) game.getPlayer().move(delta);
 

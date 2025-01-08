@@ -78,13 +78,16 @@ public class MazeRunnerGame extends Game {
         loadHearts();
         loadWallTextures();
 
+        // Start with the splash screen
+        this.setScreen(new SplashScreen(this));
+
         // Play some background music
         // Background sound
         Music backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("background.mp3"));
         backgroundMusic.setLooping(true);
 
 
-        goToMenu(); // Navigate to the menu screen
+//        goToMenu(); // Navigate to the menu screen
     }
 
     /**
@@ -130,7 +133,10 @@ public class MazeRunnerGame extends Game {
 
     //Loads all the maze following the matrix defined in level.properties
     //Each element of the maze is either saved into the objects Array if static (wall, trap), or into the characters Array if dynamic (Player, Enemy)
+
     public void loadAllMazeElements() {
+        characters.clear();
+        objects.clear();
         for (Map.Entry<Map.Entry<Integer, Integer>, Integer> entry : mazeLayout.entrySet()) {
             Map.Entry<Integer, Integer> position = entry.getKey();
             int value = (int) entry.getValue();
