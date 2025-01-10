@@ -4,7 +4,6 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.OrthographicCamera;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
@@ -12,208 +11,94 @@ import com.badlogic.gdx.utils.ScreenUtils;
 
 import java.util.Map;
 
+/**
+ * The GameScreen class is responsible for rendering the gameplay screen.
+ * It handles the game logic and rendering of the game elements.
+ */
 public class GameScreen implements Screen {
 
     private final MazeRunnerGame game;
     private final OrthographicCamera camera;
-    private final OrthographicCamera guiCamera;
     private final BitmapFont font;
     private final Rectangle hitboxTest;
     private Map<Map.Entry<Integer, Integer>, Integer> levelData;
 
-    private Collectables keyItem;  // Declare the key item
-    private Collectables lifeItem; // Declare the life item
-    private boolean keyCollected = false;  // Track if the key has been collected
-    private boolean lifeCollected = false; // Track if the life has been collected
-
-    private int keys = 0;  // Persistent key count
-    private int lives = 1; // Persistent life count
-
-    private TextureRegion keyIcon;
-    private TextureRegion keyBef;
-    private TextureRegion lifeIcon;
-    private TextureRegion lifeBef;
-    private TextureRegion flashIcon;
-    private TextureRegion flashBef;
-
-//    private float barHeight = 80;  // Height of the floating bar
-
     public float sinusInput = 0f;
 
-    // Timer for level completion
-    private float levelTime = 120f; // 2 minutes in seconds
-    private boolean timeUp = false; // Flag to control message display
-    private float timeUpCounter = 0f; // Timer for showing the message
-    private boolean showMainMenuButton = false; // Flag to control the button visibility
-
-    //max health of player
-    public static int maxHealth = 100;
-
-    //power up initial
-    public int initialPower = 0;
-
-
+    /**
+     * Constructor for GameScreen. Sets up the camera and font.
+     *
+     * @param game The main game class, used to access global resources and methods.
+     */
     public GameScreen(MazeRunnerGame game) {
         this.game = game;
 
+        // Create and configure the camera for the game view
         camera = new OrthographicCamera();
-        guiCamera = new OrthographicCamera();
-        guiCamera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-
         camera.setToOrtho(false);
-        camera.zoom = 0.8f;
+        camera.zoom = 0.4f;
 
+        // Get the font from the game's skin
         font = game.getSkin().getFont("font");
         hitboxTest = new Rectangle(300, 100, 64, 64);
-        levelData = LevelLoader.loadLevel("Maps/level-4.properties");
+        levelData = LevelLoader.loadLevel("Maps/level-1.properties");
         game.setMazeLayout(levelData);
         game.loadAllMazeElements();
-
-        //rendering the key on maze
-        Texture keyTexture = new Texture("key.png");
-        TextureRegion keyRegion = new TextureRegion(keyTexture);
-        keyItem = new Collectables(100, 650, keyRegion, true);
-
-        //rendering the heart on maze
-        Texture lifeTexture = new Texture("heart_full.png");
-        TextureRegion lifeRegion = new TextureRegion(lifeTexture);
-        lifeItem = new Collectables(400, 650, lifeRegion, false, true);
-
-        //rendering key icon on the Bar below
-        Texture keyIconTexture = new Texture("key.png");
-        keyIcon = new TextureRegion(keyIconTexture);
-        Texture keyIconBef = new Texture("key_bef.png");
-        keyBef = new TextureRegion(keyIconBef);
-
-//        //rendering key icon on the Bar below
-//        Texture flashIconTexture = new Texture("flash.png");
-//        flashIcon = new TextureRegion(keyIconTexture);
-//        Texture flashIconBef = new Texture("flash.png");
-//        flashBef = new TextureRegion(keyIconBef);
-
-        //rendering the heart on Bar below
-        Texture lifeIconTexture = new Texture("heart_full.png");
-        lifeIcon = new TextureRegion(lifeIconTexture);
-        Texture lifeIconBef = new Texture("heart_empty.png");
-        lifeBef = new TextureRegion(lifeIconBef);
     }
 
+
+    // Screen interface methods with necessary functionality
     @Override
     public void render(float delta) {
+
+
+
+
+
+        // Check for escape key press to go back to the menu
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             game.goToMenu();
+
         }
 
-        ScreenUtils.clear(0, 0, 0, 1);
 
-        camera.position.set(game.getPlayer().getX(), game.getPlayer().getY(), 0);
-        camera.update();
 
+        ScreenUtils.clear(0, 0, 0, 1); // Clear the screen
+
+        camera.position.set(game.getPlayer().getX() , game.getPlayer().getY(),0 );
+        camera.update(); // Update the camera
+
+        // Move text in a circular path to have an example of a moving object
+        sinusInput += delta;
+
+
+
+        game.setMazeLayout(LevelLoader.loadLevel("Maps/level-1.properties"));
+        // Set up and begin drawing with the sprite batch
         game.getSpriteBatch().setProjectionMatrix(camera.combined);
 
-        game.getSpriteBatch().begin();
+        game.getSpriteBatch().begin();// Important to call this before drawing anything
 
         game.getSpriteBatch().draw(game.getFloorRegion2(), 0, 0, 1000, 1000);
 
-        game.allCollisionCheck();
-        game.renderAllElements(game.getSpriteBatch(), delta);
-
-        if (!keyCollected) {
-            keyItem.render(game.getSpriteBatch());
-        }
-
-        if (!lifeCollected) {
-            lifeItem.render(game.getSpriteBatch());
-        }
-
-        if (game.collisionCheck(game.getPlayer(), keyItem.getMazeRectangle()) && !keyCollected) {
-            keyCollected = true;
-            keys++;
-        }
-
-        if (game.collisionCheck(game.getPlayer(), lifeItem.getMazeRectangle()) && !lifeCollected) {
-            lifeCollected = true;
-            lives++;
-        }
-
-        if (Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT)) {
+        if(Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT)){
             game.getPlayer().move(delta);
         }
 
-        game.getSpriteBatch().end();
-        game.getSpriteBatch().setProjectionMatrix(guiCamera.combined);
-        game.getSpriteBatch().begin();
+        TextureRegion tileTexture = null;
+
+                boolean collisionDetected = false;
+
+                game.allCollisionCheck(delta);
+                game.attackCheck();
+                game.renderAllElements(game.getSpriteBatch(), delta);
+                //game.hitboxTesting(game.getSpriteBatch()); // activate if you want to test out hitboxes
 
 
-        //  Total time to complete the Level
-        if (!timeUp) {
-            levelTime -= delta;
-            if (levelTime <= 0) {
-                timeUp = true;
-                levelTime = 0; // Prevent negative time display
-                timeUpCounter = 5f; // Start the 5-second counter
-            }
-        } else {
-            // Stop player movement when time is up
-            game.getPlayer().stopMovement();
-            timeUpCounter -= delta;
-            if (timeUpCounter <= 0) {
-                showMainMenuButton = true;
-            }
-        }
-
-        // Display the "Time Up" message if time has run out
-        if (timeUp) {
-            font.draw(game.getSpriteBatch(), "Time's Up!", Gdx.graphics.getWidth() / 2 - 100, Gdx.graphics.getHeight() / 2);
-
-            if (showMainMenuButton) {
-                // Draw a simple button (for demo purposes, a rectangle)
-                font.draw(game.getSpriteBatch(), "Main Menu", Gdx.graphics.getWidth() / 2 - 70, Gdx.graphics.getHeight() / 2 - 50);
-
-                // Check if the user clicks the button
-                if (Gdx.input.justTouched()) {
-                    game.goToMenu();  // Go to main menu if clicked
-                    }
-                }
-            }
-        else {
-            // Display remaining time
-            font.draw(game.getSpriteBatch(), "Time: " + (int) levelTime, 10, Gdx.graphics.getHeight() - 100);
-        }
-
-        // Render Lives text and heart icons
-        font.draw(game.getSpriteBatch(), "Lives:", 10, Gdx.graphics.getHeight() - 10);
-        for (int i = 0; i < 3; i++) {
-            if (i < lives) {
-                game.getSpriteBatch().draw(lifeIcon, 120 + (i * 50), Gdx.graphics.getHeight() - 35, 30, 30);
-            } else {
-                game.getSpriteBatch().draw(lifeBef, 120 + (i * 50), Gdx.graphics.getHeight() - 35, 30, 30);
-            }
-        }
-
-        //render the health
-        font.draw(game.getSpriteBatch(), "Health: " + maxHealth, 10, Gdx.graphics.getHeight() - 140);
-
-        //render the flash
-        font.draw(game.getSpriteBatch(), "Power Up: " + initialPower, 10, Gdx.graphics.getHeight() - 180);
-
-        // Render the key count text
-        keys = keyCollected ? 1 : 0;
-
-        font.draw(game.getSpriteBatch(), "Key:", 10, Gdx.graphics.getHeight() - 55);
-        for (int i = 0; i < 1; i++) {
-            if (i < keys) {
-                game.getSpriteBatch().draw(keyIcon, 120 + (i * 50), Gdx.graphics.getHeight() - 90, 48, 48);
-            } else {
-                game.getSpriteBatch().draw(keyBef, 120 + (i * 50), Gdx.graphics.getHeight() - 90, 48, 48);
-            }
-        }
 
 
-        // Switch back to the game world rendering matrix
-        game.getSpriteBatch().end();
+        game.getSpriteBatch().end(); // Important to call this after drawing everything
     }
-
 
     @Override
     public void resize(int width, int height) {
@@ -230,6 +115,7 @@ public class GameScreen implements Screen {
 
     @Override
     public void show() {
+
     }
 
     @Override
@@ -239,4 +125,6 @@ public class GameScreen implements Screen {
     @Override
     public void dispose() {
     }
+
+    // Additional methods and logic can be added as needed for the game screen
 }

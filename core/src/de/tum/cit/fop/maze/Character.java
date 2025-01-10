@@ -218,6 +218,7 @@ public class Character {
             TextureRegion currentFrame = currentAnimation.getKeyFrame(animationTimer, true);
             spriteBatch.draw(currentFrame, position.x, position.y, width, height);
         }
+        else hitbox.setSize(0,0);
     }
     /**
      * Moves the character by the specified amount.
@@ -230,8 +231,15 @@ public class Character {
      * Decreases the character's lives by the defined delta.
      */
     public void healthChange(int delta) {
+        if (delta < 0 && iFrames == 0){
+            grantInvincibility();
+        } else if (delta < 0 && iFrames > 0) {
+            return;
+        }
         this.lives = this.lives + delta;
         if (lives > 6) lives = 6;
+        if(lives <= 0) hitbox.setPosition(0,0);
+
     }
 
 

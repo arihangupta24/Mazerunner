@@ -7,8 +7,10 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 
+import java.util.List;
+
 public class MazeObjects {
-    protected Animation<TextureRegion> OptionalAnimation;
+    protected Animation<TextureRegion>[] OptionalAnimations;
     protected TextureRegion mazeTexture;
     protected Rectangle mazeRectangle;
     protected Vector2 position;
@@ -19,6 +21,8 @@ public class MazeObjects {
         mazeRectangle = new Rectangle(x,y,64,64);
         position = new Vector2(x,y);
     }
+
+
 
     public TextureRegion getMazeTexture() {
 
@@ -33,6 +37,9 @@ public class MazeObjects {
 
         mazeRectangle.setPosition(x, y);
     }
+
+    public void loadOptionalAnimation() {}
+
     public void render(SpriteBatch batch) {
 
         batch.draw(mazeTexture, position.x, position.y, 64, 64);
