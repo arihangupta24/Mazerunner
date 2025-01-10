@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.utils.Array;
@@ -38,10 +39,10 @@ public class MazeRunnerGame extends Game {
     private Array<TextureRegion> hearts;
     private TextureRegion fullhearts;
     private TextureRegion emptyhearts;
-    private Map<Map.Entry<Integer,Integer>, Integer> mazeLayout;
+    private Map<Map.Entry<Integer, Integer>, Integer> mazeLayout;
     private List<Character> characters;
     private List<MazeObjects> objects;
-
+    private ShapeRenderer rectRenderer;
 
     // Character animation downwards
     private TextureRegion wallRegion;
@@ -104,7 +105,6 @@ public class MazeRunnerGame extends Game {
     }
 
 
-
     /**
      * Switches to the game screen.
      */
@@ -117,8 +117,6 @@ public class MazeRunnerGame extends Game {
     }
 
 
-
-
     //Initialization Methods
     //All of these methods are necesssary for the initial loading of all the textures, assets and the players
 
@@ -126,26 +124,28 @@ public class MazeRunnerGame extends Game {
     /**
      * Loads the wall animation from the Jungle_Walls.png file.
      */
-    private void loadWallTextures(){
-        wallRegion = new TextureRegion(new Texture(Gdx.files.internal("Jungle_walls.png")), 22*4, 44, 22, 22);
-        floorRegion = new TextureRegion(new Texture(Gdx.files.internal("Jungle_walls.png")), 22*5, 0, 22, 22);
-        floorRegion2 = new TextureRegion(new Texture(Gdx.files.internal("Jungle_walls.png")), 22*7, 22, 22, 22);
-        closedGateRegion = new TextureRegion(new Texture(Gdx.files.internal("Jungle_walls.png")), 0, 22*3, 22, 22);
+    private void loadWallTextures() {
+        wallRegion = new TextureRegion(new Texture(Gdx.files.internal("Jungle_walls.png")), 22 * 4, 44, 22, 22);
+        floorRegion = new TextureRegion(new Texture(Gdx.files.internal("Jungle_walls.png")), 22 * 5, 0, 22, 22);
+        floorRegion2 = new TextureRegion(new Texture(Gdx.files.internal("Jungle_walls.png")), 22 * 7, 22, 22, 22);
+        closedGateRegion = new TextureRegion(new Texture(Gdx.files.internal("Jungle_walls.png")), 0, 22 * 3, 22, 22);
         trapRegion = new TextureRegion(new Texture(Gdx.files.internal("Spike_Traps.png")));
     }
-    private void loadAnimatedTextures(){
+
+    private void loadAnimatedTextures() {
         Array<TextureRegion> animatedTextures = new Array<>();
         int offset;
-        for(int i = 0; i < 8; i++){
-            if(i == 0) offset = 0;
+        for (int i = 0; i < 8; i++) {
+            if (i == 0) offset = 0;
             else offset = 4;
-            animatedTextures.add(new TextureRegion(trapRegion, (i*32)+offset,0, 32, 32));
+            animatedTextures.add(new TextureRegion(trapRegion, (i * 32) + offset, 0, 32, 32));
         }
         trapAnimation = new Animation[]{new Animation(0.1f, animatedTextures)};
     }
 
-    public boolean collisionCheck(Character character, Rectangle wall){
-        if(character.getHitbox().overlaps(wall)){
+    public boolean collisionCheck(Character character, Rectangle wall) {
+
+        if (character.getHitbox().overlaps(wall)) {
             return true;
         }
         return false;
@@ -156,8 +156,8 @@ public class MazeRunnerGame extends Game {
             Map.Entry<Integer, Integer> position = entry.getKey();
             int value = (int) entry.getValue();
 
-            int column = position.getKey()*64;
-            int row = position.getValue()*64;
+            int column = position.getKey() * 64;
+            int row = position.getValue() * 64;
             switch (value) {
                 //Wall
                 case 0:
@@ -184,195 +184,171 @@ public class MazeRunnerGame extends Game {
         characters.add(player);
     }
 
-    public void allCollisionCheck(){
-    //Renders all the elements created in loadAllMazeElements
+
+
+
+
+        //Hitbox and Player behaviour related methods
+
+        //applies collisionCheck to every character in the maze
+        public void allCollisionCheck ( float delta){
+            for (Character character : characters) {
+                boolean check = true;
+                for (MazeObjects object : objects) {
+                    if ((collisionCheck(character, object.getMazeRectangle()))) {
+                        if (object instanceof Trap && character instanceof Player) {
+                            Trap trap = (Trap) object;
+
+                            // Only activate the trap if it is not already triggered
+                            if (!trap.isTriggered()) {
+                                trap.activate();
+                            }
+
+                            // Check if the attack hitbox overlaps with the player
+                            if (collisionCheck(character, trap.getAttackRectangle())) {
+                                character.healthChange(-1); // Damage the player
+                            }
+                        } else check = false;
+                    }
+                }
+                character.moveSuccess(check);
+            }
+
+        }
     public void renderAllElements(SpriteBatch batch, float delta) {
         for(MazeObjects object : objects){
             if(object instanceof Trap) ((Trap) object).trigger(delta);
             object.render(batch);
         }
-        for(Character character : characters) {
-            if (character instanceof Player) character = player; //updates the player in the array to be aligned with the Mazerunnergame player
-            character.move(delta);
-            character.render(spriteBatch, delta);
+            for (Character character : characters) {
+                if (character instanceof Player) {
+                    ((Player) character).move(delta);
+                    ((Player) character).render(batch, delta);
+
+                } else if (character instanceof Enemy) {
+                    ((Enemy) character).move(delta);
+                    ((Enemy) character).render(batch, delta);
+                }
+            }
         }
-    }
+
+        public void check () {
+            boolean collisionDetected;
+            for (Map.Entry<Map.Entry<Integer, Integer>, Integer> entry : mazeLayout.entrySet()) {
+                Map.Entry<Integer, Integer> position = entry.getKey();
+                int value = (int) entry.getValue();
+
+                int column = position.getKey();
+                int row = position.getValue();
+
+                MazeObjects wallBounds = new MazeObjects(0, 0, wallRegion);
+                if (getPlayer().getHitbox().overlaps(wallBounds.getMazeRectangle())) {
+                    collisionDetected = true;
+                    break;
+                }
+            }
+        }
+
+        //checks for the health of the player and displays the corresponding amount of hearts to the UI (not yet implemented)
+        public void healthCheck ( int delta){
+            player.healthChange(delta);
+            hearts.clear();
+            for (int i = 0; i < 6; i++) {
+                if (i < player.getLives()) hearts.add(fullhearts);
+                else hearts.add(emptyhearts);
+            }
+        }
 
 
-    //Hitbox and Player behaviour related methods
-
-    //applies collisionCheck to every character in the maze
-    public void allCollisionCheck(float delta){
-        for(Character character : characters){
-            boolean check = true;
-            for(MazeObjects object : objects){
-                if((collisionCheck(character,object.getMazeRectangle()))){
-                    if (object instanceof Trap && character instanceof Player) {
-                        Trap trap = (Trap) object;
-
-                        // Only activate the trap if it is not already triggered
-                        if (!trap.isTriggered()) {
-                            trap.activate();
+        //Checks if a player hits the enemy, and viceversa
+        public void attackCheck () {
+            for (Character enemy : characters) {
+                if (enemy instanceof Enemy) {
+                    if (collisionCheck(enemy, player.getAttackHitbox())) {
+                        if (enemy.getiFrames() == 0) {
+                            enemy.healthChange(-1);
+                            enemy.grantInvincibility();
                         }
-
-                        // Check if the attack hitbox overlaps with the player
-                        if (collisionCheck(character, trap.getAttackRectangle())) {
-                            character.healthChange(-1); // Damage the player
-                        }
-                    } else check = false;
-                }
-            }
-            character.moveSuccess(check);
-        }
-
-    }
-    public void renderAllElements(SpriteBatch batch, float delta) {
-        for(MazeObjects object : objects){
-            object.render(batch);
-        }
-        for(Character character : characters){
-            if(character instanceof Player){
-                ((Player) character).move(delta);
-                ((Player) character).render(batch, delta);
-
-            } else if (character instanceof  Enemy) {
-                ((Enemy) character).move(delta);
-                ((Enemy) character).render(batch, delta);
-            }
-        }
-    }
-
-    public void check() {
-        boolean collisionDetected;
-    for (Map.Entry<Map.Entry<Integer,Integer>, Integer> entry : mazeLayout.entrySet()){
-        Map.Entry<Integer, Integer> position = entry.getKey();
-        int value = (int) entry.getValue();
-
-        int column = position.getKey();
-        int row = position.getValue();
-
-            MazeObjects wallBounds = new MazeObjects(0, 0,wallRegion);
-            if (getPlayer().getHitbox().overlaps(wallBounds.getMazeRectangle())) {
-                collisionDetected = true;
-                break;
-            }
-        }
-    }
-
-    private void loadHearts() {
-        fullhearts = new TextureRegion( new Texture(Gdx.files.internal("heart_full.png")));
-        emptyhearts = new TextureRegion( new Texture(Gdx.files.internal("heart_empty.png")));
-        healthCheck(0);
-
-
-    }
-
-    public void healthCheck(int delta){
-        player.healthChange(delta);
-        hearts.clear();
-        for(int i = 0; i < 6; i++){
-            if (i < player.getLives()) hearts.add(fullhearts);
-            else hearts.add(emptyhearts);
-        }
-    }
-
-
-    //Checks if a player hits the enemy, and viceversa
-    public void attackCheck(){
-        for(Character enemy : characters){
-            if (enemy instanceof Enemy){
-                if(collisionCheck(enemy, player.getAttackHitbox())){
-                        enemy.healthChange(-1);
-                }
-                if(collisionCheck(player, enemy.getHitbox())){
-                        player.healthChange(-1);
+                    }
                 }
             }
         }
-    }
 
 
+        //Testing-related methods
+        //Not important for final code, made to debug some stuff
 
 
+        //represents hitboxes with red boxes
+        public void hitboxTesting (SpriteBatch batch){
+            rectRenderer.setProjectionMatrix(batch.getProjectionMatrix());
+            rectRenderer.begin(ShapeRenderer.ShapeType.Line);
+            rectRenderer.setColor(255f, 0f, 0f, 0.5f);
+            rectRenderer.rect(player.getAttackHitbox().x, player.getAttackHitbox().y, player.getAttackHitbox().width, player.getAttackHitbox().height);
 
-    //Testing-related methods
-    //Not important for final code, made to debug some stuff
-
-
-    //represents hitboxes with red boxes
-    public void hitboxTesting(SpriteBatch batch){
-        rectRenderer.setProjectionMatrix(batch.getProjectionMatrix());
-        rectRenderer.begin(ShapeRenderer.ShapeType.Line);
-        rectRenderer.setColor(255f, 0f, 0f, 0.5f);
-        rectRenderer.rect(player.getAttackHitbox().x, player.getAttackHitbox().y, player.getAttackHitbox().width, player.getAttackHitbox().height);
-
-        for(Character character : characters){
-            rectRenderer.rect(character.getHitbox().x, character.getHitbox().y, character.getHitbox().width, character.getHitbox().height);
+            for (Character character : characters) {
+                rectRenderer.rect(character.getHitbox().x, character.getHitbox().y, character.getHitbox().width, character.getHitbox().height);
+            }
+            rectRenderer.end();
         }
-        rectRenderer.end();
-    }
 
-    //also for testing hitbox stuff
-    private void loadHearts() {
-        fullhearts = new TextureRegion( new Texture(Gdx.files.internal("heart_full.png")));
-        emptyhearts = new TextureRegion( new Texture(Gdx.files.internal("heart_empty.png")));
-        healthCheck(0);
-    }
+        //also for testing hitbox stuff
+        private void loadHearts () {
+            fullhearts = new TextureRegion(new Texture(Gdx.files.internal("heart_full.png")));
+            emptyhearts = new TextureRegion(new Texture(Gdx.files.internal("heart_empty.png")));
+            healthCheck(0);
+        }
 
 
+        /**
+         * Cleans up resources when the game is disposed.
+         * Useful for switching out levels
+         */
+        @Override
+        public void dispose () {
+            getScreen().hide(); // Hide the current screen
+            getScreen().dispose(); // Dispose the current screen
+            spriteBatch.dispose(); // Dispose the spriteBatch
+            skin.dispose(); // Dispose the skin
+        }
 
 
-    /**
-     * Cleans up resources when the game is disposed.
-     * Useful for switching out levels
-     */
-    @Override
-    public void dispose() {
-        getScreen().hide(); // Hide the current screen
-        getScreen().dispose(); // Dispose the current screen
-        spriteBatch.dispose(); // Dispose the spriteBatch
-        skin.dispose(); // Dispose the skin
-    }
+        // All the getters and setters
 
 
+        public Skin getSkin () {
+            return skin;
+        }
 
 
-    // All the getters and setters
+        public MazeObjects getJungleWall () {
+            return this.Wall;
+        }
 
+        public MazeObjects getJungleFloor () {
+            return Floor;
+        }
 
-    public Skin getSkin() {
-        return skin;
-    }
+        public SpriteBatch getSpriteBatch () {
+            return spriteBatch;
+        }
 
-
-    public MazeObjects getJungleWall() {
-        return this.Wall;
-    }
-
-    public MazeObjects getJungleFloor() {
-        return Floor;
-    }
-
-    public SpriteBatch getSpriteBatch() {
-        return spriteBatch;
-    }
-
-    public Player getPlayer() {
-        return player;
-    }
-    public Rectangle getBounds() {
-        return bounds;
-    }
-    public TextureRegion getHeartRegion(int index) {
-        return hearts.get(index);
-    }
-    public void setMazeLayout(Map<Map.Entry<Integer,Integer>, Integer> mazeLayout) {
-        this.mazeLayout = mazeLayout;
-    }
-    public TextureRegion getFloorRegion() {
-        return floorRegion;
-    }
-    public TextureRegion getFloorRegion2(){
-        return floorRegion2;
-    }
+        public Player getPlayer () {
+            return player;
+        }
+        public Rectangle getBounds () {
+            return bounds;
+        }
+        public TextureRegion getHeartRegion ( int index){
+            return hearts.get(index);
+        }
+        public void setMazeLayout (Map < Map.Entry < Integer, Integer >, Integer > mazeLayout){
+            this.mazeLayout = mazeLayout;
+        }
+        public TextureRegion getFloorRegion () {
+            return floorRegion;
+        }
+        public TextureRegion getFloorRegion2 () {
+            return floorRegion2;
+        }
 }
