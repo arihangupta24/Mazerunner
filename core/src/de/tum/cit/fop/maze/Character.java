@@ -30,8 +30,6 @@ public class Character {
     protected Vector2 nextPosition;
     protected char currentDirection;
 
-
-
     /**
      * Animation features
      */
@@ -66,7 +64,7 @@ public class Character {
         //Character behaviour variables
         this.position = new Vector2(startX, startY);
         this.nextPosition = new Vector2();
-        this.hitbox = new Rectangle(startX+10, startY+30, 32, 32);
+        this.hitbox = new Rectangle(startX+20, startY+30, 32, 32);
         this.speed = 3*64;// Default walking speed
         this.lives = lives;
         currentDirection = 'i';

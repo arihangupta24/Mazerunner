@@ -260,19 +260,18 @@ public class MazeRunnerGame extends Game {
         }
 
 
-        //Checks if a player hits the enemy, and viceversa
-        public void attackCheck () {
-            for (Character enemy : characters) {
-                if (enemy instanceof Enemy) {
-                    if (collisionCheck(enemy, player.getAttackHitbox())) {
-                        if (enemy.getiFrames() == 0) {
-                            enemy.healthChange(-1);
-                            enemy.grantInvincibility();
-                        }
-                    }
+    public void attackCheck(){
+        for(Character enemy : characters){
+            if (enemy instanceof Enemy){
+                if(collisionCheck(enemy, player.getAttackHitbox())){
+                    enemy.healthChange(-1);
+                }
+                if(collisionCheck(player, enemy.getHitbox())){
+                    player.healthChange(-1);
                 }
             }
         }
+    }
 
 
         //Testing-related methods
