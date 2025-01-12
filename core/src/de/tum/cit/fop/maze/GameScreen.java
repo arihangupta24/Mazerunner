@@ -23,7 +23,7 @@ public class GameScreen implements Screen {
 
     private Collectables keyItem;  // Declare the key item
     private Collectables lifeItem; // Declare the life item
-    private boolean keyCollected = false;  // Track if the key has been collected
+    private boolean keyCollected;  // Track if the key has been collected
     private boolean lifeCollected = false; // Track if the life has been collected
 
     private int keys = 0;  // Persistent key count
@@ -65,19 +65,20 @@ public class GameScreen implements Screen {
 
         font = game.getSkin().getFont("font");
         hitboxTest = new Rectangle(300, 100, 64, 64);
-        levelData = LevelLoader.loadLevel("Maps/level-4.properties");
+        levelData = LevelLoader.loadLevel("Maps/level-1.properties");
         game.setMazeLayout(levelData);
         game.loadAllMazeElements();
 
         //rendering the key on maze
         Texture keyTexture = new Texture("key.png");
         TextureRegion keyRegion = new TextureRegion(keyTexture);
-        keyItem = new Collectables(100, 650, keyRegion, true);
+        keyItem = new Collectables(64, 640, keyRegion, true);
+        keyCollected = false;
 
         //rendering the heart on maze
         Texture lifeTexture = new Texture("heart_full.png");
         TextureRegion lifeRegion = new TextureRegion(lifeTexture);
-        lifeItem = new Collectables(400, 650, lifeRegion, false, true);
+        lifeItem = new Collectables(400, 750, lifeRegion, false, true);
 
         //rendering key icon on the Bar below
         Texture keyIconTexture = new Texture("key.png");
@@ -101,6 +102,8 @@ public class GameScreen implements Screen {
         ScreenUtils.clear(0, 0, 0, 1);
 
         camera.position.set(game.getPlayer().getX(), game.getPlayer().getY(), 0);
+        if(Gdx.input.isKeyPressed(Input.Keys.Z)) camera.zoom -= 0.05f;
+        else if (Gdx.input.isKeyPressed(Input.Keys.T)) camera.zoom += 0.05f;
         camera.update();
 
         game.getSpriteBatch().setProjectionMatrix(camera.combined);
@@ -109,7 +112,6 @@ public class GameScreen implements Screen {
         game.getSpriteBatch().begin();
 
         game.getSpriteBatch().draw(game.getFloorRegion2(), 0, 0, 1000, 1000);
-
         game.allCollisionCheck(delta);
         game.attackCheck();
 
@@ -117,8 +119,14 @@ public class GameScreen implements Screen {
             game.getPlayer().stopMovement();
 //            showMainMenuButton = true;
         }
+        if(keyCollected) {
+            for(AnimatedMazeObj animatedMazeObj: game.getAnimatedMazeObjs()){
+                animatedMazeObj.trigger(delta);
+                animatedMazeObj.deactivateHitbox();
+            }
+        }
         game.renderAllElements(game.getSpriteBatch(), delta);
-//        game.hitboxTesting(game.getSpriteBatch()); // activate if you want to test out hitboxes
+       //game.hitboxTesting(game.getSpriteBatch()); // activate if you want to test out hitboxes
 
 
         if (!keyCollected) {

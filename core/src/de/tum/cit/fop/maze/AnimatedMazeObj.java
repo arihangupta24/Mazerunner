@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
 import com.badlogic.gdx.utils.Array;
 
+
 public class AnimatedMazeObj extends MazeObjects{
    /* private char type;
     private int frameHeight;
@@ -15,10 +16,12 @@ public class AnimatedMazeObj extends MazeObjects{
     private int cols;
     private int animFrames;
     private Array<TextureRegion>[] framesRegions;*/
+   float triggerClock;
     private Texture tempTexture;
-    public AnimatedMazeObj(int x, int y, TextureRegion region, Animation<TextureRegion>[] animations) {
+    public AnimatedMazeObj(int x, int y, TextureRegion region, Animation<TextureRegion> animation) {
         super(x,y,region);
-        OptionalAnimations = animations;
+        OptionalAnimation = animation;
+        triggerClock = 0;
        // this.frameHeight = height;
        // this.frameWidth = width;
        // this.rows = rows;
@@ -41,8 +44,13 @@ public class AnimatedMazeObj extends MazeObjects{
 
     } */
 
-    public Animation getAnimation(int index){
-        return OptionalAnimations[index];
+
+    public void trigger(float delta) {
+        triggerClock += delta;
+        mazeTexture = OptionalAnimation.getKeyFrame(triggerClock, false);
+    }
+    public Animation getAnimation(){
+        return OptionalAnimation;
     }
 }
 

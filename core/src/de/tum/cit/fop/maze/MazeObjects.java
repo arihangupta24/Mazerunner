@@ -10,7 +10,7 @@ import com.badlogic.gdx.math.Vector2;
 import java.util.List;
 
 public class MazeObjects {
-    protected Animation<TextureRegion>[] OptionalAnimations;
+    protected Animation<TextureRegion> OptionalAnimation;
     protected TextureRegion mazeTexture;
     protected Rectangle mazeRectangle;
     protected Vector2 position;
@@ -36,6 +36,9 @@ public class MazeObjects {
     public void setMazeRectangle(int x, int y){
 
         mazeRectangle.setPosition(x, y);
+    }
+    public void deactivateHitbox(){
+        this.mazeRectangle.setPosition(1000, 1000);
     }
 
     public void loadOptionalAnimation() {}

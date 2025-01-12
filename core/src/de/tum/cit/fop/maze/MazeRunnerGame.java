@@ -43,15 +43,20 @@ public class MazeRunnerGame extends Game {
     private List<Character> characters;
     private List<MazeObjects> objects;
     private ShapeRenderer rectRenderer;
+    private Array<AnimatedMazeObj> animatedMazeObjs;
 
     // Character animation downwards
+    private Texture jungleWalls;
     private TextureRegion wallRegion;
     private TextureRegion floorRegion;
     private TextureRegion floorRegion2;
     private TextureRegion trapRegion;
-    private TextureRegion closedGateRegion;
+    private TextureRegion keyRegion;
 
-    private Animation<TextureRegion>[] trapAnimation;
+    private TextureRegion closedGateRegion;
+    private Animation<TextureRegion> doorAnimation;
+
+    private Animation<TextureRegion> trapAnimation;
 
     /**
      * Constructor for MazeRunnerGame.
@@ -69,6 +74,7 @@ public class MazeRunnerGame extends Game {
     @Override
     public void create() {
         spriteBatch = new SpriteBatch(); // Create SpriteBatch
+        jungleWalls = new Texture(Gdx.files.internal("Jungle_walls.png"));
         skin = new Skin(Gdx.files.internal("craft/craftacular-ui.json")); // Load UI skin
         hearts = new Array<>();
         player = new Player();
@@ -76,8 +82,10 @@ public class MazeRunnerGame extends Game {
         player.loadWalkAnimations();
         player.loadAttackAnimations();
         objects = new ArrayList<>();
+        animatedMazeObjs = new Array<>();
         characters = new ArrayList<>();
         rectRenderer = new ShapeRenderer();
+        keyRegion = new TextureRegion(new Texture(Gdx.files.internal("key.png")));
 
 
         loadHearts();
@@ -125,22 +133,26 @@ public class MazeRunnerGame extends Game {
      * Loads the wall animation from the Jungle_Walls.png file.
      */
     private void loadWallTextures() {
-        wallRegion = new TextureRegion(new Texture(Gdx.files.internal("Jungle_walls.png")), 22 * 4, 44, 22, 22);
-        floorRegion = new TextureRegion(new Texture(Gdx.files.internal("Jungle_walls.png")), 22 * 5, 0, 22, 22);
-        floorRegion2 = new TextureRegion(new Texture(Gdx.files.internal("Jungle_walls.png")), 22 * 7, 22, 22, 22);
-        closedGateRegion = new TextureRegion(new Texture(Gdx.files.internal("Jungle_walls.png")), 0, 22 * 3, 22, 22);
+
+        wallRegion = new TextureRegion((jungleWalls), 22 * 4, 44, 22, 22);
+        floorRegion = new TextureRegion((jungleWalls), 22 * 5, 0, 22, 22);
+        floorRegion2 = new TextureRegion((jungleWalls), 22 * 7, 22, 22, 22);
+        closedGateRegion = new TextureRegion((jungleWalls), 0, 22 * 3, 22, 22);
         trapRegion = new TextureRegion(new Texture(Gdx.files.internal("Spike_Traps.png")));
     }
 
     private void loadAnimatedTextures() {
-        Array<TextureRegion> animatedTextures = new Array<>();
+        Array<TextureRegion> animatedTrapTextures = new Array<>();
+        Array<TextureRegion> animatedGateTextures = new Array<>();
         int offset;
         for (int i = 0; i < 8; i++) {
             if (i == 0) offset = 0;
             else offset = 4;
-            animatedTextures.add(new TextureRegion(trapRegion, (i * 32) + offset, 0, 32, 32));
+            animatedTrapTextures.add(new TextureRegion(trapRegion, (i * 32) + offset, 0, 32, 32));
+            animatedGateTextures.add(new TextureRegion(jungleWalls, i * 22, 3*22, 22, 22));
         }
-        trapAnimation = new Animation[]{new Animation(0.1f, animatedTextures)};
+        trapAnimation = new Animation(0.1f, animatedTrapTextures);
+        doorAnimation = new Animation(0.1f, animatedGateTextures);
     }
 
     public boolean collisionCheck(Character character, Rectangle wall) {
@@ -169,7 +181,10 @@ public class MazeRunnerGame extends Game {
                     break;
                 //Exit
                 case 2:
-                    objects.add(new MazeObjects(column, row, closedGateRegion));
+
+                    animatedMazeObjs.add(new AnimatedMazeObj(column, row, closedGateRegion, doorAnimation));
+                    objects.add(animatedMazeObjs.get(animatedMazeObjs.size-1));
+
                     break;
                 case 3:
                     objects.add(new Trap(column, row, trapRegion, trapAnimation));
@@ -177,6 +192,8 @@ public class MazeRunnerGame extends Game {
                 case 4:
                     characters.add(new Enemy(player, column, row));
                     break;
+                case 5:
+                    objects.add(new Collectables(column, row, keyRegion, true, false));
                 default:
                     objects.add(new MazeObjects(column, row, floorRegion2));
             }
@@ -215,21 +232,18 @@ public class MazeRunnerGame extends Game {
             }
 
         }
+        public void collectibleCheck(){
+        }
     public void renderAllElements(SpriteBatch batch, float delta) {
         for(MazeObjects object : objects){
             if(object instanceof Trap) ((Trap) object).trigger(delta);
             object.render(batch);
         }
             for (Character character : characters) {
-                if (character instanceof Player) {
-                    ((Player) character).move(delta);
-                    ((Player) character).render(batch, delta);
-
-                } else if (character instanceof Enemy) {
-                    ((Enemy) character).move(delta);
-                    ((Enemy) character).render(batch, delta);
-                }
+                character.move(delta);
+                character.render(spriteBatch,delta);
             }
+
         }
 
         public void check () {
@@ -349,5 +363,8 @@ public class MazeRunnerGame extends Game {
         }
         public TextureRegion getFloorRegion2 () {
             return floorRegion2;
+        }
+        public Array<AnimatedMazeObj> getAnimatedMazeObjs(){
+            return animatedMazeObjs;
         }
 }

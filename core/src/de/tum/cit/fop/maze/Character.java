@@ -64,7 +64,7 @@ public class Character {
         //Character behaviour variables
         this.position = new Vector2(startX, startY);
         this.nextPosition = new Vector2();
-        this.hitbox = new Rectangle(startX+20, startY+30, 32, 32);
+        this.hitbox = new Rectangle(startX+50, startY+30, 32, 32);
         this.speed = 3*64;// Default walking speed
         this.lives = lives;
         currentDirection = 'i';
@@ -132,6 +132,10 @@ public class Character {
      * @param direction selects which direction the player needs to go
      */
     public void move(float delta, char direction) {
+        if(isDead()){
+            hitbox.setPosition(10000,1000);
+            return;
+        }
         float deltaX = 0;
         float deltaY = 0;
 
@@ -216,7 +220,6 @@ public class Character {
             TextureRegion currentFrame = currentAnimation.getKeyFrame(animationTimer, true);
             spriteBatch.draw(currentFrame, position.x, position.y, width, height);
         }
-        else hitbox.setSize(0,0);
     }
     /**
      * Moves the character by the specified amount.
@@ -236,8 +239,6 @@ public class Character {
         }
         this.lives = this.lives + delta;
         if (lives > 6) lives = 6;
-        if(lives <= 0) hitbox.setPosition(0,0);
-
     }
 
 

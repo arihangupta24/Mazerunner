@@ -20,7 +20,7 @@ public class Player extends Character {
 
     public Player() {
         super(1000, 120, "player.png", 32, 19, 6, 4);
-        attackHitbox = new Rectangle(0, 0, 32, 32);
+        attackHitbox = new Rectangle(0, 0, 64, 64);
         this.lives = initialLives;
     }
 
@@ -92,27 +92,31 @@ public class Player extends Character {
     }
 
     public void attack() {
+
         if (attackClock == 0) animationTimer = 0;
+        // Enter attack state
 
         switch (currentDirection) {
             case 'u':
                 currentAnimation = upAttack;
-                attackHitbox.setPosition(getX(), getY() + 64);
+                attackHitbox.setPosition(getX(), getY()+50);
+
                 break;
             case 'd':
                 currentAnimation = downAttack;
-                attackHitbox.setPosition(getX(), getY());
+                attackHitbox.setPosition(getX(), getY()-10);
                 break;
             case 'l':
                 currentAnimation = leftAttack;
-                attackHitbox.setPosition(getX() - 32, getY());
+                attackHitbox.setPosition(getX()-40, getY()+16);
+
                 break;
             case 'r':
                 currentAnimation = rightAttack;
-                attackHitbox.setPosition(getX() + 32, getY());
+                attackHitbox.setPosition(getX()+32, getY()+16);
                 break;
         }
-        update(15);
+        animationTimer += Gdx.graphics.getDeltaTime();
     }
 
     @Override
