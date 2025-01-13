@@ -30,8 +30,6 @@ public class Character {
     protected Vector2 nextPosition;
     protected char currentDirection;
 
-
-
     /**
      * Animation features
      */
@@ -66,7 +64,7 @@ public class Character {
         //Character behaviour variables
         this.position = new Vector2(startX, startY);
         this.nextPosition = new Vector2();
-        this.hitbox = new Rectangle(startX+10, startY+30, 32, 32);
+        this.hitbox = new Rectangle(startX+50, startY+30, 32, 32);
         this.speed = 3*64;// Default walking speed
         this.lives = lives;
         currentDirection = 'i';
@@ -134,6 +132,10 @@ public class Character {
      * @param direction selects which direction the player needs to go
      */
     public void move(float delta, char direction) {
+        if(isDead()){
+            hitbox.setPosition(10000,1000);
+            return;
+        }
         float deltaX = 0;
         float deltaY = 0;
 
@@ -230,6 +232,11 @@ public class Character {
      * Decreases the character's lives by the defined delta.
      */
     public void healthChange(int delta) {
+        if (delta < 0 && iFrames == 0){
+            grantInvincibility();
+        } else if (delta < 0 && iFrames > 0) {
+            return;
+        }
         this.lives = this.lives + delta;
         if (lives > 6) lives = 6;
     }

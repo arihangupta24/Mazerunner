@@ -1,90 +1,69 @@
-//package de.tum.cit.fop.maze;
-//
-//import com.badlogic.gdx.graphics.Texture;
-//import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-//import com.badlogic.gdx.math.Vector2;
-//
-///**
-// * The Collectables class represents an item that can be collected by the player in the game.
-// * This could be items like lives, energy, keys, or other power-ups.
-// */
-//public class Collectables {
-//
-//    private Vector2 position;  // Position of the collectible item
-//    private Texture texture;  // Texture of the collectible item
-//    private String type;  // Type of collectible item (e.g., "life", "key", "energy")
-//    private boolean isCollected;  // Whether the item has been collected by the player
-//
-//    /**
-//     * Constructor to create a new collectible item.
-//     *
-//     * @param x The x-coordinate of the collectible item.
-//     * @param y The y-coordinate of the collectible item.
-//     * @param textureFile The texture file name for the collectible item.
-//     * @param type The type of the collectible item (e.g., "life", "key", "energy").
-//     */
-//    public Collectables(float x, float y, String textureFile, String type) {
-//        this.position = new Vector2(x, y);
-//        this.texture = new Texture(textureFile);  // Load the texture from the file
-//        this.type = type;  // Set the collectible's type
-//        this.isCollected = false;  // The item is not collected initially
-//    }
-//
-//    /**
-//     * This method will handle what happens when the player collects the item.
-//     * It will update the player's stats depending on the collectible type.
-//     *
-//     * @param player The player object that is collecting the item.
-//     */
-//    public void collect(Player player) {
-//        if (!isCollected) {
-//            switch (type) {
-//                case "life":
-//                    player.setLives(player.getLives() + 1);  // Increase the player's lives
-//                    break;
-//                case "energy":
-//                    // Increase player's energy (you can create an energy property in the player class)
-//                    break;
-//                case "key":
-////                    player.addKey();  // Add key to the player's inventory (you can define an addKey method in the Player class)
-//                    break;
-//                // Add other cases for different types of collectibles here
-//            }
-//            isCollected = true;  // Mark the item as collected
-//        }
-//    }
-//
-//    /**
-//     * Renders the collectible item to the screen if it has not been collected.
-//     *
-//     * @param spriteBatch The sprite batch used to draw the item.
-//     */
-//    public void render(SpriteBatch spriteBatch) {
-//        if (!isCollected) {
-//            spriteBatch.draw(texture, position.x, position.y);  // Draw the item at its position
-//        }
-//    }
-//
-//    // Getters and Setters
-//
-//    public Vector2 getPosition() {
-//        return position;
-//    }
-//
-//    public String getType() {
-//        return type;
-//    }
-//
-//    public boolean isCollected() {
-//        return isCollected;
-//    }
-//
-//    public void setCollected(boolean isCollected) {
-//        this.isCollected = isCollected;
-//    }
-//
-//    public void dispose() {
-//        texture.dispose();  // Dispose of the texture to free memory when the item is no longer needed
-//    }
-//}
-//
+package de.tum.cit.fop.maze;
+
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+
+public class Collectables extends MazeObjects {
+
+    private boolean isCollected; // To check if the item has been collected by the player
+    private boolean isKey; // To distinguish the key from other collectibles
+    private boolean isLife; // To distinguish life-giving collectable from others
+
+    // Constructor to initialize a collectible item (key or life), with default isLife as false
+    public Collectables(int x, int y, TextureRegion textureRegion, boolean isKey) {
+        this(x, y, textureRegion, isKey, false);  // Default isLife to false for non-life items
+    }
+
+    // Constructor to initialize a collectible item (key)
+    public Collectables(int x, int y, TextureRegion textureRegion, boolean isKey, boolean isLife) {
+        super(x, y, textureRegion);  // Call parent constructor
+        this.isCollected = false;
+        this.isKey = isKey;
+        this.isLife = isLife;
+    }
+
+    // Method to check if the player has collected the item
+    public void checkCollection(Rectangle playerRect , Player player) {
+        // Check if the player's rectangle intersects with the collectible's rectangle
+        if (!isCollected && playerRect.overlaps(getMazeRectangle())) {
+            isCollected = true;  // Mark as collected
+            // You can add more functionality here like updating the game state or triggering an event
+
+            // increase players lives
+            if (isLife){
+                player.totalLives(1); // inscrease player's live by 1
+            }
+        }
+    }
+
+    // Method to check if the item is a key
+    public boolean isKey() {
+        return isKey;
+    }
+
+    // Render the collectible item (only if it's not collected)
+    @Override
+    public void render(SpriteBatch batch) {
+        if (!isCollected) {  // Only render if the item is not collected
+            super.render(batch);  // Use parent render logic
+        }
+    }
+
+    // Getter for isCollected status
+    public boolean isCollected() {
+        return isCollected;
+    }
+
+    public boolean isLife() {
+        return isLife;
+    }
+
+    public void boostPlayer(Player player) {
+        if(this.isCollected){
+            player.setSpeed(384);
+        }
+    }
+}
