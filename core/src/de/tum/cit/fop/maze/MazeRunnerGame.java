@@ -141,7 +141,7 @@ public class MazeRunnerGame extends Game {
             Map.Entry<Integer, Integer> position = entry.getKey();
             int value = (int) entry.getValue();
 
-            int column = position.getKey()*64;
+            int column= position.getKey()*64;
             int row = position.getValue()*64;
             switch (value) {
                 //Wall

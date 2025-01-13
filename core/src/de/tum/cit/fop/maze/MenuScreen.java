@@ -67,8 +67,39 @@ public class MenuScreen implements Screen {
             }
         });
 
+        // "Level Selector" button
+        TextButton levelSelectorButton = new TextButton("Level Selector", game.getSkin());
+        table.add(levelSelectorButton).width(300).padBottom(20).row();
+
+        // Add a listener to the "Level Selector" button
+        levelSelectorButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                game.setScreen(new LevelSelector(game)); // Switch to Level Selector Screen
+            }
+        });
+
+        // "Level Selector" button
+//        TextButton settingsButton = new TextButton("Settings", game.getSkin());
+//        table.add(settingsButton).width(300).padBottom(20).row();
+
+
         batch = game.getSpriteBatch(); // Use the game's sprite batch
     }
+
+    /**
+     * Draws the scrolling background by rendering it twice side by side.
+     */
+    private void drawScrollingBackground(SpriteBatch batch) {
+        float screenWidth = Gdx.graphics.getWidth();
+        float screenHeight = Gdx.graphics.getHeight();
+        float textureWidth = backgroundTexture.getWidth();
+
+        // Draw the background twice (side by side) to create the looping effect
+        batch.draw(backgroundTexture, backgroundOffsetX, 0, textureWidth, screenHeight);
+        batch.draw(backgroundTexture, backgroundOffsetX + textureWidth, 0, textureWidth, screenHeight);
+    }
+
 
     /**
      * Creates the character walking animation using the bottom row of the sprite sheet.
@@ -114,9 +145,7 @@ public class MenuScreen implements Screen {
         batch.begin();
         drawScrollingBackground(batch);
 
-        // Draw rotating trees
-        drawTree(batch, treeTexture, 10, -500, 340 + leftTreeAngle, true); // Left tree
-        drawTree(batch, treeTexture, Gdx.graphics.getWidth() - 300, -600, 50 + rightTreeAngle, false); // Right tree (mirrored)
+
 
         // Draw the walking character animation
         TextureRegion currentFrame = characterAnimation.getKeyFrame(animationTime); // Get current animation frame
@@ -124,6 +153,9 @@ public class MenuScreen implements Screen {
         float y = Gdx.graphics.getHeight() / 9.4f; // Position in the bottom half
         batch.draw(currentFrame, x, y, currentFrame.getRegionWidth() * 8, currentFrame.getRegionHeight() * 8); // Scale 4x
 
+        // Draw rotating trees
+        drawTree(batch, treeTexture, 0, -Gdx.graphics.getHeight(), 340 + leftTreeAngle, true); // Left tree
+        drawTree(batch, treeTexture, Gdx.graphics.getWidth(), -Gdx.graphics.getHeight(), 50 + rightTreeAngle, false); // Right tree (mirrored)
         batch.end();
 
         // Draw stage (UI elements)
@@ -131,18 +163,6 @@ public class MenuScreen implements Screen {
         stage.draw();
     }
 
-    /**
-     * Draws the scrolling background by rendering it twice side by side.
-     */
-    private void drawScrollingBackground(SpriteBatch batch) {
-        float screenWidth = Gdx.graphics.getWidth();
-        float screenHeight = Gdx.graphics.getHeight();
-        float textureWidth = backgroundTexture.getWidth();
-
-        // Draw the background twice (side by side) to create the looping effect
-        batch.draw(backgroundTexture, backgroundOffsetX, 0, textureWidth, screenHeight);
-        batch.draw(backgroundTexture, backgroundOffsetX + textureWidth, 0, textureWidth, screenHeight);
-    }
 
     /**
      * Draws a rotating tree on the screen.
@@ -160,14 +180,14 @@ public class MenuScreen implements Screen {
 
         batch.draw(
                 texture,
-                x - treeWidth / 2,  // Center the tree horizontally
+                x-treeWidth / 2,  // Center the tree horizontally
                 y - treeHeight / 2, // Center the tree vertically
                 treeWidth / 2,      // Origin x for rotation
                 treeHeight / 2,     // Origin y for rotation
                 treeWidth * 6,      // Texture width
                 treeHeight * 6,     // Texture height
-                1f,                 // Scale x
-                1f,                 // Scale y
+                1.3f,                 // Scale x
+                1.3f,                 // Scale y
                 angle,              // Rotation angle
                 0,                  // Source x
                 0,                  // Source y
@@ -177,6 +197,8 @@ public class MenuScreen implements Screen {
                 false               // Flip y
         );
     }
+
+
 
     @Override
     public void resize(int width, int height) {
