@@ -238,7 +238,7 @@ public class Character {
             return;
         }
         this.lives = this.lives + delta;
-        if (lives > 6) lives = 6;
+        if (lives > 3) lives = 3;
     }
 
 

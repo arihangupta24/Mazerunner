@@ -44,6 +44,7 @@ public class MazeRunnerGame extends Game {
     private List<MazeObjects> objects;
     private ShapeRenderer rectRenderer;
     private Array<AnimatedMazeObj> animatedMazeObjs;
+    private List<Collectables> collectables;
 
     // Character animation downwards
     private Texture jungleWalls;
@@ -57,6 +58,18 @@ public class MazeRunnerGame extends Game {
     private Animation<TextureRegion> doorAnimation;
 
     private Animation<TextureRegion> trapAnimation;
+
+    private TextureRegion keyIcon;
+    private TextureRegion keyBef;
+    private TextureRegion lifeIcon;
+    private TextureRegion lifeBef;
+    private TextureRegion flashIcon;
+    private TextureRegion flashBef;
+
+    private Collectables keyItem;  // Declare the key item
+    private Collectables lifeItem; // Declare the life item
+    private boolean keyCollected = false;  // Track if the key has been collected
+    private boolean lifeCollected = false; // Track if the
 
     /**
      * Constructor for MazeRunnerGame.
@@ -84,13 +97,15 @@ public class MazeRunnerGame extends Game {
         objects = new ArrayList<>();
         animatedMazeObjs = new Array<>();
         characters = new ArrayList<>();
+        collectables = new ArrayList<>();
         rectRenderer = new ShapeRenderer();
         keyRegion = new TextureRegion(new Texture(Gdx.files.internal("key.png")));
 
 
-        loadHearts();
+//        loadHearts();
         loadWallTextures();
         loadAnimatedTextures();
+        loadCollectables();
 
         // Play some background music
         // Background sound
@@ -155,6 +170,27 @@ public class MazeRunnerGame extends Game {
         doorAnimation = new Animation(0.1f, animatedGateTextures);
     }
 
+    private void loadCollectables(){
+        //rendering the key on maze
+        Texture keyTexture = new Texture("key.png");
+        TextureRegion keyRegion = new TextureRegion(keyTexture);
+
+        //rendering the heart on maze
+        Texture lifeTexture = new Texture("heart_full.png");
+        TextureRegion lifeRegion = new TextureRegion(lifeTexture);
+        //rendering key icon on the Bar below
+        Texture keyIconTexture = new Texture("key.png");
+        keyIcon = new TextureRegion(keyIconTexture);
+        Texture keyIconBef = new Texture("key_bef.png");
+        keyBef = new TextureRegion(keyIconBef);
+
+        //rendering the heart on Bar below
+        Texture lifeIconTexture = new Texture("heart_full.png");
+        lifeIcon = new TextureRegion(lifeIconTexture);
+        Texture lifeIconBef = new Texture("heart_empty.png");
+        lifeBef = new TextureRegion(lifeIconBef);
+    }
+
     public boolean collisionCheck(Character character, Rectangle wall) {
 
         if (character.getHitbox().overlaps(wall)) {
@@ -193,7 +229,11 @@ public class MazeRunnerGame extends Game {
                     characters.add(new Enemy(player, column, row));
                     break;
                 case 5:
-                    objects.add(new Collectables(column, row, keyRegion, true, false));
+                    collectables.add(new Collectables(column, row, keyIcon, true, false));
+                    break;
+                case 6:
+                    collectables.add(new Collectables(column, row, lifeIcon, false, true));
+                    break;
                 default:
                     objects.add(new MazeObjects(column, row, floorRegion2));
             }
@@ -238,6 +278,9 @@ public class MazeRunnerGame extends Game {
         for(MazeObjects object : objects){
             if(object instanceof Trap) ((Trap) object).trigger(delta);
             object.render(batch);
+        }
+        for(Collectables collectable : collectables){
+            collectable.render(batch);
         }
             for (Character character : characters) {
                 character.move(delta);
@@ -305,12 +348,12 @@ public class MazeRunnerGame extends Game {
             rectRenderer.end();
         }
 
-        //also for testing hitbox stuff
-        private void loadHearts () {
-            fullhearts = new TextureRegion(new Texture(Gdx.files.internal("heart_full.png")));
-            emptyhearts = new TextureRegion(new Texture(Gdx.files.internal("heart_empty.png")));
-            healthCheck(0);
-        }
+//        //also for testing hitbox stuff
+//        private void loadHearts () {
+//            fullhearts = new TextureRegion(new Texture(Gdx.files.internal("heart_full.png")));
+//            emptyhearts = new TextureRegion(new Texture(Gdx.files.internal("heart_empty.png")));
+//            healthCheck(0);
+//        }
 
 
         /**
