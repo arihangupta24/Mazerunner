@@ -1,0 +1,153 @@
+package de.tum.cit.fop.maze;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Animation;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
+
+public class YouWin implements Screen {
+    private final MazeRunnerGame game;
+    private final Texture winImage;
+    private final Stage stage;
+    private final Skin skin;
+
+    // Animation-related fields
+    private Animation<TextureRegion> walkAnimation;
+    private float animationTime;
+    private Texture characterTexture;
+
+    private final float scaledWidth;
+    private final float scaledHeight;
+
+    public YouWin(MazeRunnerGame game) {
+        this.game = game;
+        this.winImage = new Texture(Gdx.files.internal("YouWin/YOUWIN0.png")); // "You Win" image
+        this.stage = new Stage(new ScreenViewport(), game.getSpriteBatch());
+        this.skin = game.getSkin(); // Use the skin provided by the game
+
+        Gdx.input.setInputProcessor(stage);
+
+        this.scaledWidth = Gdx.graphics.getWidth() * 0.45f; // 50% of the screen width
+        this.scaledHeight = scaledWidth * (winImage.getHeight() / (float) winImage.getWidth()); // Maintain aspect ratio
+
+
+        setupCharacterAnimation();
+        setupUI();
+    }
+
+    /**
+     * Sets up the character walking animation.
+     */
+    private void setupCharacterAnimation() {
+        characterTexture = new Texture(Gdx.files.internal("John.png"));
+        Array<TextureRegion> walkFrames = new Array<>();
+
+        // Assuming the sprite sheet has 4 frames of animation
+        for (int i = 0; i < 4; i++) {
+            walkFrames.add(new TextureRegion(characterTexture, i * 19, 32, 19, 32));
+        }
+
+        walkAnimation = new Animation<>(0.1f, walkFrames, Animation.PlayMode.LOOP);
+        animationTime = 0f;
+    }
+
+    /**
+     * Sets up the UI with "Next Level" and "Main Menu" buttons.
+     */
+    private void setupUI() {
+        Table table = new Table();
+        table.setFillParent(true);
+        table.bottom().padBottom(50); // Position the table at the bottom with padding
+
+        // "Next Level" button
+        TextButton nextLevelButton = new TextButton("Next Level", skin);
+        nextLevelButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                game.goToLevel("next_level_file.txt"); // Replace with actual next level file
+            }
+        });
+
+        // "Main Menu" button
+        TextButton mainMenuButton = new TextButton("Main Menu", skin);
+        mainMenuButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                game.goToMenu(); // Navigate to main menu
+            }
+        });
+
+        // Add buttons to the table side by side
+        table.add(nextLevelButton).width(200).padRight(20);
+        table.add(mainMenuButton).width(200);
+
+        stage.addActor(table);
+    }
+
+    @Override
+    public void render(float delta) {
+        Gdx.gl.glClearColor(0, 0, 0, 1);
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+
+        animationTime += delta; // Update animation time
+
+        game.getSpriteBatch().begin();
+
+        // Draw the "You Win" image
+        game.getSpriteBatch().draw(
+                winImage,
+                (Gdx.graphics.getWidth() - scaledWidth) / 2,  // Center horizontally using scaledWidth
+                (Gdx.graphics.getHeight() - scaledHeight) / 2, // Center vertically using scaledHeight
+                scaledWidth,                                  // Scaled width
+                scaledHeight                                  // Scaled height
+        );
+
+        // Draw the character animation
+        TextureRegion currentFrame = walkAnimation.getKeyFrame(animationTime);
+        float characterWidth = Gdx.graphics.getWidth() * 0.1f;
+        float characterHeight = characterWidth * (currentFrame.getRegionHeight() / (float) currentFrame.getRegionWidth());
+        float characterX = (Gdx.graphics.getWidth() - characterWidth) / 2;
+        float characterY = (Gdx.graphics.getHeight() - characterHeight) / 3.5f;
+        game.getSpriteBatch().draw(currentFrame, characterX, characterY, characterWidth, characterHeight);
+
+        game.getSpriteBatch().end();
+
+        // Draw the UI
+        stage.act(delta);
+        stage.draw();
+    }
+
+    @Override
+    public void resize(int width, int height) {
+        stage.getViewport().update(width, height, true);
+    }
+
+    @Override
+    public void pause() {}
+
+    @Override
+    public void resume() {}
+
+    @Override
+    public void show() {}
+
+    @Override
+    public void hide() {}
+
+    @Override
+    public void dispose() {
+        winImage.dispose();
+        stage.dispose();
+        characterTexture.dispose();
+    }
+}

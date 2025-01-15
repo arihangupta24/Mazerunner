@@ -56,6 +56,8 @@ public class LevelSelector implements Screen {
     /**
      * Creates the table for level selection buttons.
      */
+    // LevelSelector.java
+    // LevelSelector.java
     private void createButtonTable() {
         buttonTable = new Table();
         buttonTable.setFillParent(true); // Table takes up the entire stage
@@ -68,7 +70,9 @@ public class LevelSelector implements Screen {
             levelButton.addListener(new ChangeListener() {
                 @Override
                 public void changed(ChangeEvent event, Actor actor) {
-                    System.out.println("Level " + level + " selected!"); // Replace with your level-loading logic
+                    String levelFile = "maps/Level-" + level + ".properties"; // Construct the file path
+                    game.goToLevel(levelFile); // Open the selected level
+                    game.setFilename(levelFile);
                 }
             });
             buttonTable.add(levelButton).pad(10).width(250).height(50); // Add the button with padding
@@ -78,6 +82,8 @@ public class LevelSelector implements Screen {
         // Add the table to the stage
         stage.addActor(buttonTable);
     }
+
+
 
     private void drawScrollingBackground(SpriteBatch batch) {
         float screenWidth = Gdx.graphics.getWidth();

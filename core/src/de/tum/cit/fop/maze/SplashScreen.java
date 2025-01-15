@@ -5,11 +5,14 @@ import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.badlogic.gdx.utils.viewport.Viewport;
 
 public class SplashScreen implements Screen {
     private final MazeRunnerGame game;
     private SpriteBatch batch;
     private Texture splashTexture;
+    private Viewport viewport;
     private float timer = 0f;
 
     // Duration for fade-in, display, and fade-out
@@ -26,6 +29,8 @@ public class SplashScreen implements Screen {
     public void show() {
         batch = new SpriteBatch();
         splashTexture = new Texture(Gdx.files.internal("Skibidi Sigma.jpg")); // Ensure the path is correct
+        viewport = new FitViewport(800, 600); // Set a virtual width and height
+        viewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
     }
 
     @Override
@@ -35,6 +40,10 @@ public class SplashScreen implements Screen {
         // Clear the screen
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+
+        // Apply viewport
+        viewport.apply();
+        batch.setProjectionMatrix(viewport.getCamera().combined);
 
         batch.begin();
 
@@ -47,9 +56,9 @@ public class SplashScreen implements Screen {
         // Scale the image down and center it
         float imageWidth = splashTexture.getWidth();
         float imageHeight = splashTexture.getHeight();
-        float screenWidth = Gdx.graphics.getWidth();
-        float screenHeight = Gdx.graphics.getHeight();
-        float scale = 0.8f;
+        float screenWidth = viewport.getWorldWidth();
+        float screenHeight = viewport.getWorldHeight();
+        float scale = 0.6f;
         float scaledWidth = imageWidth * scale;
         float scaledHeight = imageHeight * scale;
         float x = (screenWidth - scaledWidth) / 2;
@@ -66,24 +75,21 @@ public class SplashScreen implements Screen {
         }
     }
 
-    //Calculate the alpha value based on the timer for fade-in and fade-out effects.
-
     private float calculateAlpha(float time) {
         if (time <= FADE_IN_DURATION) {
-            // Fade-in phase
             return time / FADE_IN_DURATION; // Gradually increase alpha
         } else if (time <= FADE_IN_DURATION + DISPLAY_DURATION) {
-            // Fully visible phase
             return 1f; // Fully visible
         } else if (time <= TOTAL_DURATION) {
-            // Fade-out phase
             return 1f - (time - FADE_IN_DURATION - DISPLAY_DURATION) / FADE_OUT_DURATION; // Gradually decrease alpha
         }
         return 0f; // Fully transparent after fade-out
     }
 
     @Override
-    public void resize(int width, int height) {}
+    public void resize(int width, int height) {
+        viewport.update(width, height, true); // Update viewport on resize
+    }
 
     @Override
     public void pause() {}
