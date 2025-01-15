@@ -26,6 +26,12 @@ public class Enemy extends Character {
     }
 
     @Override
+    public void loadWalkAnimations() {
+        super.loadWalkAnimations();
+        hitbox.setPosition(player.getX(), player.getY());
+    }
+
+    @Override
     public void move(float delta) {
         moveTimer += delta;
 
