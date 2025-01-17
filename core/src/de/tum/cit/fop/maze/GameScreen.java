@@ -23,7 +23,7 @@ public class GameScreen implements Screen {
 
     private Collectables keyItem;  // Declare the key item
     private Collectables lifeItem; // Declare the life item
-    private boolean keyCollected = false;  // Track if the key has been collected
+    private boolean keyCollected;  // Track if the key has been collected
     private boolean lifeCollected = false; // Track if the life has been collected
 
     private int keys = 0;  // Persistent key count
@@ -53,7 +53,7 @@ public class GameScreen implements Screen {
     public int initialPower = 0;
 
 
-    public GameScreen(MazeRunnerGame game) {
+    public GameScreen(MazeRunnerGame game, String levelFile) {
         this.game = game;
 
         camera = new OrthographicCamera();
@@ -63,11 +63,25 @@ public class GameScreen implements Screen {
         camera.setToOrtho(false);
         camera.zoom = 1.5f;
 
+        // Get the font from the game's skin
         font = game.getSkin().getFont("font");
         hitboxTest = new Rectangle(300, 100, 64, 64);
-        levelData = LevelLoader.loadLevel("Maps/level-1.properties");
+
+        // Load level data
+        levelData = LevelLoader.loadLevel(levelFile); // Load level from the file
         game.setMazeLayout(levelData);
         game.loadAllMazeElements();
+
+        //rendering the key on maze
+        Texture keyTexture = new Texture("key.png");
+        TextureRegion keyRegion = new TextureRegion(keyTexture);
+        keyItem = new Collectables(64, 640, keyRegion, true);
+        keyCollected = false;
+
+        //rendering the heart on maze
+        Texture lifeTexture = new Texture("heart_full.png");
+        TextureRegion lifeRegion = new TextureRegion(lifeTexture);
+        lifeItem = new Collectables(400, 750, lifeRegion, false, true);
 
         //rendering key icon on the Bar below
         Texture keyIconTexture = new Texture("key.png");
@@ -87,19 +101,80 @@ public class GameScreen implements Screen {
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             game.goToMenu();
         }
+        // Check if the player has won
+        if (keyCollected) {
+            for (Map.Entry<Map.Entry<Integer, Integer>, Integer> entry : game.getMazeLayout().entrySet()) {
+                if (entry.getValue() == 2) { // Exit tile
+                    int exitX = entry.getKey().getKey() * 64;
+                    int exitY = entry.getKey().getValue() * 64;
+
+                    Rectangle exitRectangle = new Rectangle(exitX, exitY, 64, 64);
+                    if (game.collisionCheck(game.getPlayer(), exitRectangle)) {
+                        game.setScreen(new YouWin(game)); // Transition to YouWin screen
+                        return; // Stop further rendering
+                    }
+                }
+            }
+        }
+
+        if (game.getPlayer().isDead()) { // Check if the player has no lives left
+            game.setScreen(new YouLose(game));  // Transition to the "You Lose" screen
+            return; // Stop further rendering of the game screen
+        }
 
         ScreenUtils.clear(0, 0, 0, 1);
 
-        camera.position.set(game.getPlayer().getX(), game.getPlayer().getY(), 0);
+
+        // Update camera position
+        float playerX = game.getPlayer().getX();
+        float playerY = game.getPlayer().getY();
+
+        int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE;
+        int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE;
+
+        // Calculate the bounding box from the maze layout
+        for (Map.Entry<Map.Entry<Integer, Integer>, Integer> entry : game.getMazeLayout().entrySet()) {
+            int x = entry.getKey().getKey() * 64;
+            int y = entry.getKey().getValue() * 64;
+            minX = Math.min(minX, x);
+            minY = Math.min(minY, y);
+            maxX = Math.max(maxX, x + 64);
+            maxY = Math.max(maxY, y + 64);
+        }
+
+        if (Gdx.input.isKeyPressed(Input.Keys.Z)) {
+            camera.zoom = Math.max(0.5f, camera.zoom - 0.02f); // Zoom in
+        }
+        if (Gdx.input.isKeyPressed(Input.Keys.X)) {
+            camera.zoom = Math.min(2.0f, camera.zoom + 0.02f); // Zoom out
+        }
+
+        // Ensure the camera is updated after zoom changes
         camera.update();
+
+        // Clamp the camera position within the bounds
+        float cameraX = Math.max(minX+64 + Gdx.graphics.getWidth() / 2, Math.min(playerX, maxX-64 - Gdx.graphics.getWidth() / 2));
+        float cameraY = Math.max(minY+64 + Gdx.graphics.getHeight() / 2, Math.min(playerY, maxY-64 - Gdx.graphics.getHeight() / 2));
+
+        camera.position.set(cameraX, cameraY, 0);
+        camera.update();
+
+        game.getSpriteBatch().setProjectionMatrix(camera.combined);
 
         game.getSpriteBatch().setProjectionMatrix(camera.combined);
 
 
         game.getSpriteBatch().begin();
 
-        game.getSpriteBatch().draw(game.getFloorRegion2(), 0, 0, 1000, 1000);
+        for (Map.Entry<Map.Entry<Integer, Integer>, Integer> entry : game.getMazeLayout().entrySet()) {
+            if (entry.getValue() == 6 ||entry.getValue() == 4||entry.getValue() == 5||entry.getValue() == 1||entry.getValue() == 2) { // 6 represents the floor
+                int x = entry.getKey().getKey() * 64;
+                int y = entry.getKey().getValue() * 64;
+                game.getSpriteBatch().draw(game.getFloorRegion(), x, y, 64, 64);
+            }
+        }
 
+        game.getSpriteBatch().draw(game.getFloorRegion2(), 0, 0, 1000, 1000);
         game.allCollisionCheck(delta);
         game.attackCheck();
 
@@ -107,11 +182,17 @@ public class GameScreen implements Screen {
             game.getPlayer().stopMovement();
 //            showMainMenuButton = true;
         }
+        if(keyCollected) {
+            for(AnimatedMazeObj animatedMazeObj: game.getAnimatedMazeObjs()){
+                animatedMazeObj.trigger(delta);
+                animatedMazeObj.deactivateHitbox();
+            }
+        }
         game.renderAllElements(game.getSpriteBatch(), delta);
-//        game.hitboxTesting(game.getSpriteBatch()); // activate if you want to test out hitboxes
+       //game.hitboxTesting(game.getSpriteBatch()); // activate if you want to test out hitboxes
 
 
-        /*if (!keyCollected) {
+        if (!keyCollected) {
             keyItem.render(game.getSpriteBatch());
         }
 
@@ -128,7 +209,7 @@ public class GameScreen implements Screen {
             lifeCollected = true;
             lives++;
         }
-*/
+
         if (Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT)) {
             game.getPlayer().move(delta);
         }

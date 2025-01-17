@@ -14,12 +14,14 @@ public class MazeObjects {
     protected TextureRegion mazeTexture;
     protected Rectangle mazeRectangle;
     protected Vector2 position;
+    protected boolean ignore;
 
 
     public MazeObjects(int x, int y, TextureRegion textureregion) {
         mazeTexture = textureregion;
         mazeRectangle = new Rectangle(x,y,64,64);
         position = new Vector2(x,y);
+
     }
 
 

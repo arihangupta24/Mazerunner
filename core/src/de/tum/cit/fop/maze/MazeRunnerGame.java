@@ -13,6 +13,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.utils.Array;
 import games.spooky.gdx.nativefilechooser.NativeFileChooser;
 
+import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -44,7 +45,6 @@ public class MazeRunnerGame extends Game {
     private List<MazeObjects> objects;
     private ShapeRenderer rectRenderer;
     private Array<AnimatedMazeObj> animatedMazeObjs;
-    private List<Collectables> collectables;
 
     // Character animation downwards
     private Texture jungleWalls;
@@ -59,17 +59,8 @@ public class MazeRunnerGame extends Game {
 
     private Animation<TextureRegion> trapAnimation;
 
-    private TextureRegion keyIcon;
-    private TextureRegion keyBef;
-    private TextureRegion lifeIcon;
-    private TextureRegion lifeBef;
-    private TextureRegion flashIcon;
-    private TextureRegion flashBef;
 
-    private Collectables keyItem;  // Declare the key item
-    private Collectables lifeItem; // Declare the life item
-    private boolean keyCollected = false;  // Track if the key has been collected
-    private boolean lifeCollected = false; // Track if the
+    private String Filename;
 
     /**
      * Constructor for MazeRunnerGame.
@@ -97,23 +88,22 @@ public class MazeRunnerGame extends Game {
         objects = new ArrayList<>();
         animatedMazeObjs = new Array<>();
         characters = new ArrayList<>();
-        collectables = new ArrayList<>();
         rectRenderer = new ShapeRenderer();
         keyRegion = new TextureRegion(new Texture(Gdx.files.internal("key.png")));
 
 
-//        loadHearts();
+        loadHearts();
         loadWallTextures();
         loadAnimatedTextures();
-        loadCollectables();
 
         // Play some background music
         // Background sound
         Music backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("background.mp3"));
         backgroundMusic.setLooping(true);
 
+        // Set SplashScreen as the initial screen
+        this.setScreen(new SplashScreen(this));
 
-        goToMenu(); // Navigate to the menu screen
     }
 
     /**
@@ -127,16 +117,25 @@ public class MazeRunnerGame extends Game {
         }
     }
 
+    // MazeRunnerGame.java
+    public void goToYouLose() {
+        this.setScreen(new YouLose(this));
+    }
 
     /**
      * Switches to the game screen.
      */
     public void goToGame() {
-        this.setScreen(new GameScreen(this)); // Set the current screen to GameScreen
+        this.setScreen(new GameScreen(this,Filename)); // Set the current screen to GameScreen
         if (menuScreen != null) {
             menuScreen.dispose(); // Dispose the menu screen if it exists
             menuScreen = null;
         }
+    }
+
+    // MazeRunnerGame.java
+    public void goToLevel(String levelFile) {
+        this.setScreen(new GameScreen(this, levelFile)); // Pass the level file to GameScreen
     }
 
 
@@ -150,7 +149,7 @@ public class MazeRunnerGame extends Game {
     private void loadWallTextures() {
 
         wallRegion = new TextureRegion((jungleWalls), 22 * 4, 44, 22, 22);
-        floorRegion = new TextureRegion((jungleWalls), 22 * 5, 0, 22, 22);
+        floorRegion = new TextureRegion((jungleWalls), 22 * 5, 44, 22, 22);
         floorRegion2 = new TextureRegion((jungleWalls), 22 * 7, 22, 22, 22);
         closedGateRegion = new TextureRegion((jungleWalls), 0, 22 * 3, 22, 22);
         trapRegion = new TextureRegion(new Texture(Gdx.files.internal("Spike_Traps.png")));
@@ -170,27 +169,6 @@ public class MazeRunnerGame extends Game {
         doorAnimation = new Animation(0.1f, animatedGateTextures);
     }
 
-    private void loadCollectables(){
-        //rendering the key on maze
-        Texture keyTexture = new Texture("key.png");
-        TextureRegion keyRegion = new TextureRegion(keyTexture);
-
-        //rendering the heart on maze
-        Texture lifeTexture = new Texture("heart_full.png");
-        TextureRegion lifeRegion = new TextureRegion(lifeTexture);
-        //rendering key icon on the Bar below
-        Texture keyIconTexture = new Texture("key.png");
-        keyIcon = new TextureRegion(keyIconTexture);
-        Texture keyIconBef = new Texture("key_bef.png");
-        keyBef = new TextureRegion(keyIconBef);
-
-        //rendering the heart on Bar below
-        Texture lifeIconTexture = new Texture("heart_full.png");
-        lifeIcon = new TextureRegion(lifeIconTexture);
-        Texture lifeIconBef = new Texture("heart_empty.png");
-        lifeBef = new TextureRegion(lifeIconBef);
-    }
-
     public boolean collisionCheck(Character character, Rectangle wall) {
 
         if (character.getHitbox().overlaps(wall)) {
@@ -199,49 +177,83 @@ public class MazeRunnerGame extends Game {
         return false;
     }
 
+    public void processQuadrilateralAndAddFloors(Map<Map.Entry<Integer, Integer>, Integer> mazeLayout) {
+        // Determine the bounding rectangle of the diagonal
+        int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE;
+        int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE;
+
+        for (Map.Entry<Map.Entry<Integer, Integer>, Integer> entry : mazeLayout.entrySet()) {
+            int x = entry.getKey().getKey();
+            int y = entry.getKey().getValue();
+            minX = Math.min(minX, x);
+            minY = Math.min(minY, y);
+            maxX = Math.max(maxX, x);
+            maxY = Math.max(maxY, y);
+        }
+
+        // Iterate through all cells in the bounding rectangle
+        for (int x = minX; x <= maxX; x++) {
+            for (int y = minY; y <= maxY; y++) {
+                Map.Entry<Integer, Integer> currentPoint = new AbstractMap.SimpleEntry<>(x, y);
+
+                // Check if the cell is occupied
+                if (!mazeLayout.containsKey(currentPoint) ) {
+                    // If unoccupied or marked as wall, add a floor
+                    mazeLayout.put(currentPoint, 6); // Example: 6 represents the floor
+                }
+            }
+        }
+    }
+
+
     public void loadAllMazeElements() {
+        objects.clear();
+        characters.clear();
+        animatedMazeObjs.clear();
+
+        // Ensure the quadrilateral processing is done
+        processQuadrilateralAndAddFloors(mazeLayout);
+
         for (Map.Entry<Map.Entry<Integer, Integer>, Integer> entry : mazeLayout.entrySet()) {
             Map.Entry<Integer, Integer> position = entry.getKey();
-            int value = (int) entry.getValue();
+            int value = entry.getValue();
 
             int column = position.getKey() * 64;
             int row = position.getValue() * 64;
+
             switch (value) {
-                //Wall
-                case 0:
+                case 0: // Wall
                     objects.add(new MazeObjects(column, row, wallRegion));
                     break;
-                //Entry Point
-                case 1:
+                case 1: // Entry Point
                     player.setPosition(column, row);
                     break;
-                //Exit
-                case 2:
-
+                case 2: // Exit
                     animatedMazeObjs.add(new AnimatedMazeObj(column, row, closedGateRegion, doorAnimation));
-                    objects.add(animatedMazeObjs.get(animatedMazeObjs.size-1));
-
+                    objects.add(animatedMazeObjs.get(animatedMazeObjs.size - 1));
                     break;
-                case 3:
+                case 3: // Trap
                     objects.add(new Trap(column, row, trapRegion, trapAnimation));
                     break;
-                case 4:
+                case 4: // Enemy
                     characters.add(new Enemy(player, column, row));
                     break;
-                case 5:
-                    collectables.add(new Collectables(column, row, keyIcon, true, false));
+                case 5: // Collectable
+                    objects.add(new Collectables(column, row, keyRegion, true, false));
                     break;
-                case 6:
-                    collectables.add(new Collectables(column, row, lifeIcon, false, true));
-                    break;
-                default:
-                    objects.add(new MazeObjects(column, row, floorRegion2));
+
+
             }
         }
         characters.add(player);
     }
 
 
+
+
+    public Map<Map.Entry<Integer, Integer>, Integer> getMazeLayout() {
+        return mazeLayout;
+    }
 
 
 
@@ -278,9 +290,6 @@ public class MazeRunnerGame extends Game {
         for(MazeObjects object : objects){
             if(object instanceof Trap) ((Trap) object).trigger(delta);
             object.render(batch);
-        }
-        for(Collectables collectable : collectables){
-            collectable.render(batch);
         }
             for (Character character : characters) {
                 character.move(delta);
@@ -348,12 +357,12 @@ public class MazeRunnerGame extends Game {
             rectRenderer.end();
         }
 
-//        //also for testing hitbox stuff
-//        private void loadHearts () {
-//            fullhearts = new TextureRegion(new Texture(Gdx.files.internal("heart_full.png")));
-//            emptyhearts = new TextureRegion(new Texture(Gdx.files.internal("heart_empty.png")));
-//            healthCheck(0);
-//        }
+        //also for testing hitbox stuff
+        private void loadHearts () {
+            fullhearts = new TextureRegion(new Texture(Gdx.files.internal("heart_full.png")));
+            emptyhearts = new TextureRegion(new Texture(Gdx.files.internal("heart_empty.png")));
+            healthCheck(0);
+        }
 
 
         /**
@@ -410,4 +419,7 @@ public class MazeRunnerGame extends Game {
         public Array<AnimatedMazeObj> getAnimatedMazeObjs(){
             return animatedMazeObjs;
         }
+    public void setFilename(String filename) {
+        Filename = filename;
+    }
 }
