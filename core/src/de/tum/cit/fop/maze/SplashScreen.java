@@ -1,6 +1,7 @@
 package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
@@ -70,7 +71,7 @@ public class SplashScreen implements Screen {
         batch.end();
 
         // Transition to the menu screen after the total duration
-        if (timer >= TOTAL_DURATION) {
+        if (timer >= TOTAL_DURATION || Gdx.input.isKeyPressed(Input.Keys.SPACE)){
             game.goToMenu();
         }
     }

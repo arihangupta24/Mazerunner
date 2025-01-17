@@ -313,14 +313,14 @@ public class MazeRunnerGame extends Game {
         }
 
         //checks for the health of the player and displays the corresponding amount of hearts to the UI (not yet implemented)
-        public void healthCheck ( int delta){
-            player.healthChange(delta);
-            hearts.clear();
-            for (int i = 0; i < 6; i++) {
-                if (i < player.getLives()) hearts.add(fullhearts);
-                else hearts.add(emptyhearts);
-            }
-        }
+//        public void healthCheck ( int delta){
+//            player.healthChange(delta);
+//            hearts.clear();
+//            for (int i = 0; i < 6; i++) {
+//                if (i < player.getLives()) hearts.add(fullhearts);
+//                else hearts.add(emptyhearts);
+//            }
+//        }
 
 
     public void attackCheck(){
@@ -331,6 +331,7 @@ public class MazeRunnerGame extends Game {
                 }
                 if(collisionCheck(player, enemy.getHitbox())){
                     player.healthChange(-1);
+//                    gameScreen.reduceHealth();
                 }
             }
         }

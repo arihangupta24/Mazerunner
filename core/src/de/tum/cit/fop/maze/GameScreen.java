@@ -33,8 +33,8 @@ public class GameScreen implements Screen {
 
     private TextureRegion keyIcon;
     private TextureRegion keyBef;
-    private TextureRegion lifeIcon;
-    private TextureRegion lifeBef;
+//    private TextureRegion lifeIcon;
+//    private TextureRegion lifeBef;
     private TextureRegion flashIcon;
     private TextureRegion flashBef;
 
@@ -55,7 +55,7 @@ public class GameScreen implements Screen {
     private boolean showMainMenuButton = false; // Flag to control the button visibility
 
     //max health of player
-    public static int maxHealth = 100;
+//    public static int maxHealth = 100;
 
     //power up initial
     public int initialPower = 0;
@@ -64,6 +64,12 @@ public class GameScreen implements Screen {
     private boolean canSprint = false;
     private float sprintTimer = 0f;
     private final float maxSprintDuration = 5f; // Sprint lasts for 10 seconds
+
+    private int health = 4; // 2 full hearts (4 half-heart units)
+    private TextureRegion fullHeartIcon;
+    private TextureRegion halfHeartIcon;
+    private TextureRegion emptyHeartIcon;
+
 
 
     public GameScreen(MazeRunnerGame game, String levelFile) {
@@ -112,23 +118,34 @@ public class GameScreen implements Screen {
         Texture flash0Texture = new Texture("flash_0%.png");
         flash0Icon = new TextureRegion(flash0Texture);
 
+        // Initialize health and lives
+        lives = 1; // Set initial lives to 1
+        health = 2; // 2 half-hearts = 1 full heart (adjust according to your health system)
+
+        // Initialize full heart texture
+        Texture fullHeartTexture = new Texture("heart_full.png");
+        fullHeartIcon = new TextureRegion(fullHeartTexture);
+
+        // Initialize half heart texture
+        Texture halfHeartTexture = new Texture("heart_half.png");
+        halfHeartIcon = new TextureRegion(halfHeartTexture);
+
+        // Initialize empty heart texture
+        Texture emptyHeartTexture = new Texture("heart_empty.png");
+        emptyHeartIcon = new TextureRegion(emptyHeartTexture);
+
 
         //rendering the heart on maze
         Texture lifeTexture = new Texture("heart_full.png");
         TextureRegion lifeRegion = new TextureRegion(lifeTexture);
         lifeItem = new Collectables(400, 750, lifeRegion, false, true);
 
+
         //rendering key icon on the Bar below
         Texture keyIconTexture = new Texture("key.png");
         keyIcon = new TextureRegion(keyIconTexture);
         Texture keyIconBef = new Texture("key_bef.png");
         keyBef = new TextureRegion(keyIconBef);
-
-        //rendering the heart on Bar below
-        Texture lifeIconTexture = new Texture("heart_full.png");
-        lifeIcon = new TextureRegion(lifeIconTexture);
-        Texture lifeIconBef = new Texture("heart_empty.png");
-        lifeBef = new TextureRegion(lifeIconBef);
     }
 
     @Override
@@ -240,10 +257,23 @@ public class GameScreen implements Screen {
             keys++;
         }
 
+
+//        if (game.collisionCheck(game.getPlayer(), enemy)) {
+//            reduceHealth();  // Reduce health by half a heart
+//        }
+
+
+//        if (game.collisionCheck(game.getPlayer(), lifeItem.getMazeRectangle()) && !lifeCollected) {
+//            lifeCollected = true;
+//            lives++;
+//        }
+
         if (game.collisionCheck(game.getPlayer(), lifeItem.getMazeRectangle()) && !lifeCollected) {
             lifeCollected = true;
-            lives++;
+            lives++;  // Increase lives
+            health = Math.min(6, health + 2);  // Increment health by 2 (for full heart)
         }
+
 
         // Render the flash item if it has not been collected
         if (!flashCollected) {
@@ -266,7 +296,7 @@ public class GameScreen implements Screen {
 
         // Sprinting logic: Timer only decreases when Shift is pressed
         if (Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT) && canSprint && sprintTimer > 0) {
-            game.getPlayer().move(delta * 2);  // Sprint speed
+            game.getPlayer().move(delta * 1.5f);  // Sprint speed
             sprintTimer -= delta;              // Decrease timer while sprinting
             if (sprintTimer <= 0) {
                 canSprint = false;             // Disable sprinting when time runs out
@@ -317,42 +347,51 @@ public class GameScreen implements Screen {
             font.draw(game.getSpriteBatch(), "Time: " + (int) levelTime, 10, Gdx.graphics.getHeight() - 100);
         }
 
-        // Render Lives text and heart icons
-        font.draw(game.getSpriteBatch(), "Lives:", 10, Gdx.graphics.getHeight() - 10);
-        for (int i = 0; i < 3; i++) {
-            if (i < lives) {
-                game.getSpriteBatch().draw(lifeIcon, 120 + (i * 50), Gdx.graphics.getHeight() - 35, 30, 30);
-            } else {
-                game.getSpriteBatch().draw(lifeBef, 120 + (i * 50), Gdx.graphics.getHeight() - 35, 30, 30);
-            }
+
+        // Render health as full, half, and empty hearts
+        font.draw(game.getSpriteBatch(), "Health: ", 10, Gdx.graphics.getHeight() - 10);
+
+        int fullHearts = health / 2;  // Number of full hearts
+        int halfHearts = health % 2;  // Half a heart if the remainder is 1
+
+        // Render full hearts
+        for (int i = 0; i < fullHearts; i++) {
+            game.getSpriteBatch().draw(fullHeartIcon, 140 + (i * 50), Gdx.graphics.getHeight() - 35, 30, 30);
         }
 
-        //render the health
-        font.draw(game.getSpriteBatch(), "Health: " + maxHealth, 10, Gdx.graphics.getHeight() - 140);
+        // Render half heart if health is odd
+        if (halfHearts == 1) {
+            game.getSpriteBatch().draw(halfHeartIcon, 140 + (fullHearts * 50), Gdx.graphics.getHeight() - 35, 30, 30);
+        }
+
+        // Render empty hearts
+        for (int i = fullHearts + halfHearts; i < 3; i++) {  // Max 3 hearts
+            game.getSpriteBatch().draw(emptyHeartIcon, 140 + (i * 50), Gdx.graphics.getHeight() - 35, 30, 30);
+        }
 
 
         // Display the remaining sprint time using flash images
         if (flashCollected) {
             if (sprintTimer >= 5f) {
-                game.getSpriteBatch().draw(flash100Icon, 210, Gdx.graphics.getHeight() - 220, 48, 48);
+                game.getSpriteBatch().draw(flash100Icon, 130, Gdx.graphics.getHeight() - 220, 48, 48);
             }
             else if (sprintTimer > 3.5f) {
-                game.getSpriteBatch().draw(flash75Icon, 210, Gdx.graphics.getHeight() - 220, 48, 48);
+                game.getSpriteBatch().draw(flash75Icon, 130, Gdx.graphics.getHeight() - 220, 48, 48);
             } else if (sprintTimer > 2f) {
-                game.getSpriteBatch().draw(flash50Icon, 210, Gdx.graphics.getHeight() - 220, 48, 48);
+                game.getSpriteBatch().draw(flash50Icon, 130, Gdx.graphics.getHeight() - 220, 48, 48);
             } else if (sprintTimer > 0.5f) {
-                game.getSpriteBatch().draw(flash25Icon, 210, Gdx.graphics.getHeight() - 220, 48, 48);
+                game.getSpriteBatch().draw(flash25Icon, 130, Gdx.graphics.getHeight() - 220, 48, 48);
             } else {
-                game.getSpriteBatch().draw(flash0Icon, 210, Gdx.graphics.getHeight() - 220, 48, 48);
+                game.getSpriteBatch().draw(flash0Icon, 130, Gdx.graphics.getHeight() - 220, 48, 48);
             }
 
         } else {
             // If the flash item has not been collected, show 0%
-            game.getSpriteBatch().draw(flash0Icon, 210, Gdx.graphics.getHeight() - 220, 48, 48);
+            game.getSpriteBatch().draw(flash0Icon, 130, Gdx.graphics.getHeight() - 220, 48, 48);
         }
 
         // Add text "Sprint left"
-        font.draw(game.getSpriteBatch(), "Sprint left:", 10, Gdx.graphics.getHeight() - 180);
+        font.draw(game.getSpriteBatch(), "Sprint:", 10, Gdx.graphics.getHeight() - 180);
 
         // Render the key count text
         keys = keyCollected ? 1 : 0;
@@ -367,6 +406,13 @@ public class GameScreen implements Screen {
         }
 
         game.getSpriteBatch().end();
+    }
+
+    // Call this method when the player gets attacked
+    public void reduceHealth() {
+        if (health > 0) {
+            health--;  // Decrease health by 1 half-heart
+        }
     }
 
 
@@ -395,4 +441,3 @@ public class GameScreen implements Screen {
     public void dispose() {
     }
 }
-
