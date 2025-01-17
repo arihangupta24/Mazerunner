@@ -7,7 +7,9 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.ScreenUtils;
 
 import java.util.Map;
@@ -17,9 +19,24 @@ public class GameScreen implements Screen {
     private final MazeRunnerGame game;
     private final OrthographicCamera camera;
     private final OrthographicCamera guiCamera;
+    private CameraState cameraState = CameraState.FOLLOW_PLAYER;
+    private float cameraTransitionTimer = 0; // Timer for managing transitions
+    private static final float TRANSITION_DURATION = 2f; // Duration for transitions
+    private Vector2 targetPosition = new Vector2(); // Target for smooth transitions
+    private boolean transitionTriggered = false; // Ensures transition happens only once
+    private boolean hasShownExit = false; // Tracks whether the exit has been showcased
+
+
+
+
     private final BitmapFont font;
     private final Rectangle hitboxTest;
     private Map<Map.Entry<Integer, Integer>, Integer> levelData;
+
+    private int minX;
+    private int minY;
+    private int maxX;
+    private int maxY;
 
     private Collectables keyItem;  // Declare the key item
     private Collectables lifeItem; // Declare the life item
@@ -35,6 +52,7 @@ public class GameScreen implements Screen {
     private TextureRegion lifeBef;
     private TextureRegion flashIcon;
     private TextureRegion flashBef;
+    private boolean isPaused;
 
     private float barHeight = 80;  // Height of the floating bar
 
@@ -63,9 +81,12 @@ public class GameScreen implements Screen {
         camera.setToOrtho(false);
         camera.zoom = 1.5f;
 
+
+
         // Get the font from the game's skin
         font = game.getSkin().getFont("font");
         hitboxTest = new Rectangle(300, 100, 64, 64);
+        isPaused = false;
 
         // Load level data
         levelData = LevelLoader.loadLevel(levelFile); // Load level from the file
@@ -99,23 +120,15 @@ public class GameScreen implements Screen {
     @Override
     public void render(float delta) {
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
-            game.goToMenu();
+            isPaused = !isPaused;
         }
         // Check if the player has won
-        if (keyCollected) {
-            for (Map.Entry<Map.Entry<Integer, Integer>, Integer> entry : game.getMazeLayout().entrySet()) {
-                if (entry.getValue() == 2) { // Exit tile
-                    int exitX = entry.getKey().getKey() * 64;
-                    int exitY = entry.getKey().getValue() * 64;
 
-                    Rectangle exitRectangle = new Rectangle(exitX, exitY, 64, 64);
-                    if (game.collisionCheck(game.getPlayer(), exitRectangle)) {
-                        game.setScreen(new YouWin(game)); // Transition to YouWin screen
-                        return; // Stop further rendering
-                    }
-                }
-            }
-        }
+
+
+
+
+
 
         if (game.getPlayer().isDead()) { // Check if the player has no lives left
             game.setScreen(new YouLose(game));  // Transition to the "You Lose" screen
@@ -126,11 +139,8 @@ public class GameScreen implements Screen {
 
 
         // Update camera position
-        float playerX = game.getPlayer().getX();
-        float playerY = game.getPlayer().getY();
 
-        int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE;
-        int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE;
+
 
         // Calculate the bounding box from the maze layout
         for (Map.Entry<Map.Entry<Integer, Integer>, Integer> entry : game.getMazeLayout().entrySet()) {
@@ -142,6 +152,20 @@ public class GameScreen implements Screen {
             maxY = Math.max(maxY, y + 64);
         }
 
+
+        if (keyCollected && !hasShownExit && cameraState == CameraState.FOLLOW_PLAYER) {
+            cameraState = CameraState.SHOW_EXIT;
+            targetPosition.set(game.getExitPosition().x, game.getExitPosition().y);
+            hasShownExit = true; // Mark that the exit has been showcased
+        }
+
+        // Check if the player reaches the exit and transition to the You Win screen
+        if (cameraState == CameraState.FOLLOW_PLAYER &&
+                game.collisionCheck(game.getPlayer(), game.getExitBounds())) {
+            game.setScreen(new YouWin(game)); // Transition to You Win screen
+            return; // Stop further rendering
+        }
+
         if (Gdx.input.isKeyPressed(Input.Keys.Z)) {
             camera.zoom = Math.max(0.5f, camera.zoom - 0.02f); // Zoom in
         }
@@ -150,18 +174,10 @@ public class GameScreen implements Screen {
         }
 
         // Ensure the camera is updated after zoom changes
-        camera.update();
+
 
         // Clamp the camera position within the bounds
-        float cameraX = Math.max(minX+64 + Gdx.graphics.getWidth() / 2, Math.min(playerX, maxX-64 - Gdx.graphics.getWidth() / 2));
-        float cameraY = Math.max(minY+64 + Gdx.graphics.getHeight() / 2, Math.min(playerY, maxY-64 - Gdx.graphics.getHeight() / 2));
 
-        camera.position.set(cameraX, cameraY, 0);
-        camera.update();
-
-        game.getSpriteBatch().setProjectionMatrix(camera.combined);
-
-        game.getSpriteBatch().setProjectionMatrix(camera.combined);
 
 
         game.getSpriteBatch().begin();
@@ -175,8 +191,12 @@ public class GameScreen implements Screen {
         }
 
         game.getSpriteBatch().draw(game.getFloorRegion2(), 0, 0, 1000, 1000);
-        game.allCollisionCheck(delta);
-        game.attackCheck();
+        if (!isPaused) {
+            game.allCollisionCheck(delta);
+            game.attackCheck();
+            game.renderAllElements(game.getSpriteBatch(), delta);
+        }
+        else game.renderAllElements(game.getSpriteBatch(), 0);
 
         if (game.getPlayer().isDead()){
             game.getPlayer().stopMovement();
@@ -188,7 +208,6 @@ public class GameScreen implements Screen {
                 animatedMazeObj.deactivateHitbox();
             }
         }
-        game.renderAllElements(game.getSpriteBatch(), delta);
        //game.hitboxTesting(game.getSpriteBatch()); // activate if you want to test out hitboxes
 
 
@@ -210,16 +229,14 @@ public class GameScreen implements Screen {
             lives++;
         }
 
-        if (Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT)) {
-            game.getPlayer().move(delta);
-        }
 
+        updateCamera(delta);
         game.getSpriteBatch().end();
         game.getSpriteBatch().setProjectionMatrix(guiCamera.combined);
         game.getSpriteBatch().begin();
 
         //  Total time to complete the Level
-        if (!timeUp) {
+        if (!timeUp && !isPaused) {
             levelTime -= delta;
             if (levelTime <= 0) {
                 timeUp = true;
@@ -282,11 +299,58 @@ public class GameScreen implements Screen {
             }
         }
 
+        if(isPaused){
+            game.renderPauseMenu();
+            font.draw(game.getSpriteBatch(), "Game Paused", Gdx.graphics.getWidth() -200, Gdx.graphics.getHeight() / 2f);
+            font.draw(game.getSpriteBatch(), "Press ESC to Resume", Gdx.graphics.getWidth() , Gdx.graphics.getHeight() / 2f);
+        }
+
 
 //        game.renderAllElements(game.getSpriteBatch(), delta);
         // Switch back to the game world rendering matrix
         game.getSpriteBatch().end();
     }
+
+
+    private void updateCamera(float delta) {
+
+        switch (cameraState) {
+            case FOLLOW_PLAYER:
+
+                float cameraX = Math.max(minX+64 + Gdx.graphics.getWidth() / 2, Math.min(game.getPlayer().getX(), maxX-64 - Gdx.graphics.getWidth() / 2));
+                float cameraY = Math.max(minY+64 + Gdx.graphics.getHeight() / 2, Math.min(game.getPlayer().getY(), maxY-64 - Gdx.graphics.getHeight() / 2));
+
+                camera.position.set(cameraX, cameraY, 0);
+                camera.position.set(cameraX, cameraY, 0);
+                break;
+
+            case SHOW_EXIT:
+                if (!transitionTriggered) {
+                    cameraTransitionTimer = 0; // Reset timer when entering this state
+                    transitionTriggered = true;
+                }
+
+                cameraTransitionTimer += delta;
+                float progressToExit = Math.min(cameraTransitionTimer / TRANSITION_DURATION, 1f);
+
+                // Smoothly move camera towards exit door
+                camera.position.x = MathUtils.lerp(camera.position.x, targetPosition.x, progressToExit);
+                camera.position.y = MathUtils.lerp(camera.position.y, targetPosition.y, progressToExit);
+
+                // Transition complete
+                if (progressToExit >= 1f) {
+                    cameraState = CameraState.FOLLOW_PLAYER;
+                    cameraTransitionTimer = 0;
+                    targetPosition.set(game.getPlayer().getX(), game.getPlayer().getY()); // Set target back to player
+                    transitionTriggered = false;
+                }
+                break;
+        }
+
+        camera.update(); // Apply changes to the camera
+    }
+
+
 
 
     @Override
@@ -314,4 +378,14 @@ public class GameScreen implements Screen {
     public void dispose() {
     }
 }
+
+
+
+enum CameraState {
+    FOLLOW_PLAYER,
+    SHOW_EXIT,
+    RETURN_TO_PLAYER
+}
+
+
 

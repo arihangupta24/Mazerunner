@@ -5,6 +5,7 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Matrix3;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 
@@ -17,11 +18,13 @@ public class Player extends Character {
     private int lives;
     private int initialLives;
     private boolean canMove = true;
+    private int sprintClock;
 
     public Player() {
         super(1000, 120, "player.png", 32, 19, 6, 4);
         attackHitbox = new Rectangle(0, 0, 64, 64);
         this.lives = initialLives;
+        sprintClock = 120;
     }
 
     public void totalLives(int amount) {
@@ -53,6 +56,8 @@ public class Player extends Character {
         this.leftAttack = new Animation<>(0.15f, leftaFrames);
     }
 
+
+
     @Override
     public void move(float delta) {
         if (!canMove) return;
@@ -67,6 +72,19 @@ public class Player extends Character {
 
         currentDirection = direction;
         super.move(delta, direction);
+        if (sprint()) super.move(delta, direction);
+    }
+
+    public boolean sprint() {
+        if (Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT) || Gdx.input.isKeyPressed(Input.Keys.SHIFT_RIGHT)) {
+            if(sprintClock > 0 && currentDirection != 'i'){
+                sprintClock--;
+                return true;
+            }
+        }
+        sprintClock++;
+        if (sprintClock > 120) sprintClock = 120;
+        return false;
     }
 
     public void stopMovement() {

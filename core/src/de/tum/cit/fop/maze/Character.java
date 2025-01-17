@@ -84,8 +84,9 @@ public class Character {
     /**
      * Updates the character's animation timer.
      *
-     * @param deltaTime The time elapsed since the last frame. Grabbed from the GameScreen classes.
      */
+
+
     public void update(float deltaTime) {
         // Update animation timer
         animationTimer += deltaTime;
