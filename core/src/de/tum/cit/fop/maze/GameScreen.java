@@ -38,6 +38,12 @@ public class GameScreen implements Screen {
     private TextureRegion flashIcon;
     private TextureRegion flashBef;
 
+    private TextureRegion flash100Icon;
+    private TextureRegion flash75Icon;
+    private TextureRegion flash50Icon;
+    private TextureRegion flash25Icon;
+    private TextureRegion flash0Icon;
+
     private float barHeight = 80;  // Height of the floating bar
 
     public float sinusInput = 0f;
@@ -89,6 +95,23 @@ public class GameScreen implements Screen {
         Texture flashTexture = new Texture("flash.png");
         TextureRegion flashRegion = new TextureRegion(flashTexture);
         flashItem = new Collectables(64, 440, flashRegion, false);
+
+        // Initialize the flash textures in the constructor
+        Texture flash100Texture = new Texture("flash.png");
+        flash100Icon = new TextureRegion(flash100Texture);
+
+        Texture flash75Texture = new Texture("flash_75%.png");
+        flash75Icon = new TextureRegion(flash75Texture);
+
+        Texture flash50Texture = new Texture("flash_50%.png");
+        flash50Icon = new TextureRegion(flash50Texture);
+
+        Texture flash25Texture = new Texture("flash_25%.png");
+        flash25Icon = new TextureRegion(flash25Texture);
+
+        Texture flash0Texture = new Texture("flash_0%.png");
+        flash0Icon = new TextureRegion(flash0Texture);
+
 
         //rendering the heart on maze
         Texture lifeTexture = new Texture("heart_full.png");
@@ -308,13 +331,28 @@ public class GameScreen implements Screen {
         font.draw(game.getSpriteBatch(), "Health: " + maxHealth, 10, Gdx.graphics.getHeight() - 140);
 
 
-        // Display the remaining sprint time instead of power-up count
+        // Display the remaining sprint time using flash images
         if (flashCollected) {
-            font.draw(game.getSpriteBatch(), "Sprint Time Left: " + String.format("%.1f", sprintTimer), 10, Gdx.graphics.getHeight() - 180);
+            if (sprintTimer >= 5f) {
+                game.getSpriteBatch().draw(flash100Icon, 210, Gdx.graphics.getHeight() - 220, 48, 48);
+            }
+            else if (sprintTimer > 3.5f) {
+                game.getSpriteBatch().draw(flash75Icon, 210, Gdx.graphics.getHeight() - 220, 48, 48);
+            } else if (sprintTimer > 2f) {
+                game.getSpriteBatch().draw(flash50Icon, 210, Gdx.graphics.getHeight() - 220, 48, 48);
+            } else if (sprintTimer > 0.5f) {
+                game.getSpriteBatch().draw(flash25Icon, 210, Gdx.graphics.getHeight() - 220, 48, 48);
+            } else {
+                game.getSpriteBatch().draw(flash0Icon, 210, Gdx.graphics.getHeight() - 220, 48, 48);
+            }
+
         } else {
-            font.draw(game.getSpriteBatch(), "Sprint Time Left: 0", 10, Gdx.graphics.getHeight() - 180);
+            // If the flash item has not been collected, show 0%
+            game.getSpriteBatch().draw(flash0Icon, 210, Gdx.graphics.getHeight() - 220, 48, 48);
         }
 
+        // Add text "Sprint left"
+        font.draw(game.getSpriteBatch(), "Sprint left:", 10, Gdx.graphics.getHeight() - 180);
 
         // Render the key count text
         keys = keyCollected ? 1 : 0;
