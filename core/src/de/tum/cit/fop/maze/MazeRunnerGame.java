@@ -99,7 +99,7 @@ public class MazeRunnerGame extends Game {
         exitBounds = new Rectangle();
 
 
-        loadHearts();
+//        loadHearts();
         loadWallTextures();
         loadAnimatedTextures();
 
@@ -259,14 +259,9 @@ public class MazeRunnerGame extends Game {
         characters.add(activePlayer);
     }
 
-
-
-
     public Map<Map.Entry<Integer, Integer>, Integer> getMazeLayout() {
         return mazeLayout;
     }
-
-
 
         //Hitbox and Player behaviour related methods
 
@@ -295,8 +290,10 @@ public class MazeRunnerGame extends Game {
             }
 
         }
+
         public void collectibleCheck(){
         }
+
     public void renderAllElements(SpriteBatch batch, float delta) {
         for(MazeObjects object : objects){
             if(object instanceof Trap) ((Trap) object).trigger(delta);
@@ -377,10 +374,11 @@ public class MazeRunnerGame extends Game {
         }
 
         //also for testing hitbox stuff
-        private void loadHearts () {
-            fullhearts = new TextureRegion(new Texture(Gdx.files.internal("heart_full.png")));
-            emptyhearts = new TextureRegion(new Texture(Gdx.files.internal("heart_empty.png")));
-        }
+//        private void loadHearts () {
+//            fullhearts = new TextureRegion(new Texture(Gdx.files.internal("heart_full.png")));
+//            emptyhearts = new TextureRegion(new Texture(Gdx.files.internal("heart_empty.png")));
+//            healthCheck(0);
+//        }
 
 
         /**
