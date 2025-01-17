@@ -44,7 +44,7 @@ public class YouLose implements Screen {
         Gdx.input.setInputProcessor(stage);
 
         // Load the "You Lose" image
-        this.loseImage = new Texture(Gdx.files.internal("Lose.png"));
+        this.loseImage = new Texture(Gdx.files.internal("YOULOSE.png"));
 
         // Initialize and load the monkey flipping animation
         this.flipFramesTextures = new Array<>();
