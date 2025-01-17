@@ -97,6 +97,7 @@ public class Character {
      *
      *
      */
+
     protected void loadWalkAnimations() {
 
         Array<TextureRegion> upFrames = new Array<>();
@@ -182,12 +183,13 @@ public class Character {
 
     public void moveSuccess(boolean success) {
         if (success) {
-          // currentAnimation = nextAnimation;
-           position.add(nextPosition);
+            position.add(nextPosition);
         }
-        else hitbox.setPosition(position.x+10, position.y+30);
+        // Always update the hitbox position based on the current position
+        hitbox.setPosition(position.x + 10, position.y + 30);
         nextPosition.setZero();
     }
+
 
     public void grantInvincibility(){
         if(iFrames == 0){
@@ -292,8 +294,11 @@ public class Character {
         this.speed = speed;
     }
     public void setPosition(int x, int y){
+
         this.position.set(x,y);
+        this.hitbox.setPosition(x + 10, y + 30); // Ensure hitbox aligns with the new position
     }
+
     public void setIFrames(int iFrames) {
         this.iFrames = iFrames;
     }

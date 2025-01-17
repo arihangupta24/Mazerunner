@@ -7,7 +7,12 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
@@ -17,7 +22,7 @@ public class YouLose implements Screen {
     private final SpriteBatch batch;
     private final Texture loseImage;
     private final Stage stage;
-
+    private final Skin skin; // Added Skin instance
 
     private Animation<TextureRegion> flipAnimation; // Monkey flipping animation
     private float animationTime; // Animation timer
@@ -33,8 +38,10 @@ public class YouLose implements Screen {
     public YouLose(MazeRunnerGame game) {
         this.game = game;
         this.batch = game.getSpriteBatch();
-
         this.stage = new Stage(new ScreenViewport(), game.getSpriteBatch());
+        this.skin = game.getSkin(); // Initialize the Skin from the game
+
+        Gdx.input.setInputProcessor(stage);
 
         // Load the "You Lose" image
         this.loseImage = new Texture(Gdx.files.internal("Lose.png"));
@@ -53,7 +60,60 @@ public class YouLose implements Screen {
 
         // Initialize the animation timer
         this.animationTime = 0f;
+
+        setupUI(); // Set up the buttons
     }
+
+    private void setupUI() {
+        Table table = new Table();
+        table.setFillParent(true);
+        table.bottom().padBottom(50); // Position the table at the bottom
+
+        // "Retry" button
+        TextButton retryButton = new TextButton("Retry", skin);
+        retryButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                // Reset player state
+                Player player = game.getPlayer();
+                player.setLives(6); // Reset lives
+                player.setPosition(0, 0); // Reset position to the starting point
+                player.setIFrames(0); // Reset invincibility frames
+                player.startMovement(); // Ensure player can move
+                player.getHitbox().setPosition(player.getPosition().x + 10, player.getPosition().y + 30); // Update hitbox
+
+                // Reset level and collectibles
+                String currentFilename = game.getFilename();
+                if (currentFilename == null) {
+                    currentFilename = "maps/Level-1.properties";
+                    game.setFilename(currentFilename);
+                }
+
+                game.setMazeLayout(LevelLoader.loadLevel(currentFilename)); // Reload level layout
+                game.loadAllMazeElements(); // Reload enemies, traps, and collectibles
+
+                // Transition back to GameScreen
+                game.setScreen(new GameScreen(game, currentFilename));
+            }
+        });
+
+        // "Main Menu" button
+        TextButton mainMenuButton = new TextButton("Main Menu", skin);
+        mainMenuButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                game.goToMenu(); // Navigate to the main menu
+            }
+        });
+
+        // Add buttons to the table side by side
+        table.add(retryButton).width(200).padRight(20);
+        table.add(mainMenuButton).width(200);
+
+        // Add the table to the stage
+        stage.addActor(table);
+    }
+
 
     private void createMonkeyFlippingAnimation() {
         Array<TextureRegion> flipFrames = new Array<>();
@@ -111,8 +171,11 @@ public class YouLose implements Screen {
         }
 
         batch.end();
-    }
 
+        // Draw the UI
+        stage.act(delta);
+        stage.draw();
+    }
 
     @Override
     public void resize(int width, int height) {
