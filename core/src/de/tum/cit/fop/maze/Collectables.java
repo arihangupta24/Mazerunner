@@ -18,6 +18,7 @@ public class Collectables extends MazeObjects {
         this(x, y, textureRegion, isKey, false);  // Default isLife to false for non-life items
     }
 
+
     // Constructor to initialize a collectible item (key)
     public Collectables(int x, int y, TextureRegion textureRegion, boolean isKey, boolean isLife) {
         super(x, y, textureRegion);  // Call parent constructor
@@ -27,9 +28,9 @@ public class Collectables extends MazeObjects {
     }
 
     // Method to check if the player has collected the item
-    public void checkCollection(Rectangle playerRect, Player player) {
+    public boolean checkCollection(Player player) {
         // Check if the player's rectangle intersects with the collectible's rectangle
-        if (!isCollected && playerRect.overlaps(getMazeRectangle())) {
+        if (!isCollected && player.getHitbox().overlaps(getMazeRectangle())) {
             isCollected = true;  // Mark as collected
             // You can add more functionality here like updating the game state or triggering an event
 
@@ -38,7 +39,10 @@ public class Collectables extends MazeObjects {
                 player.totalLives(1); // inscrease player's live by 1
             }
         }
+        return isCollected;
     }
+
+
 
     // Method to check if the item is a key
     public boolean isKey() {
@@ -67,4 +71,5 @@ public class Collectables extends MazeObjects {
             player.setSpeed(384);
         }
     }
+
 }

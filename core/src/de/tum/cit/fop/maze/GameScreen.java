@@ -23,8 +23,10 @@ public class GameScreen implements Screen {
 
     private Collectables keyItem;  // Declare the key item
     private Collectables lifeItem; // Declare the life item
+    private Collectables flashItem;
     private boolean keyCollected;  // Track if the key has been collected
     private boolean lifeCollected = false; // Track if the life has been collected
+    private boolean flashCollected = false;
 
     private int keys = 0;  // Persistent key count
     private int lives = 1; // Persistent life count
@@ -41,7 +43,7 @@ public class GameScreen implements Screen {
     public float sinusInput = 0f;
 
     // Timer for level completion
-    private float levelTime = 100f; // 2 minutes in seconds
+    private float levelTime = 90f; // 2 minutes in seconds
     private boolean timeUp = false; // Flag to control message display
     private float timeUpCounter = 0f; // Timer for showing the message
     private boolean showMainMenuButton = false; // Flag to control the button visibility
@@ -51,6 +53,11 @@ public class GameScreen implements Screen {
 
     //power up initial
     public int initialPower = 0;
+
+    // Add these variables at the top of your class
+    private boolean canSprint = false;
+    private float sprintTimer = 0f;
+    private final float maxSprintDuration = 5f; // Sprint lasts for 10 seconds
 
 
     public GameScreen(MazeRunnerGame game, String levelFile) {
@@ -77,6 +84,11 @@ public class GameScreen implements Screen {
         TextureRegion keyRegion = new TextureRegion(keyTexture);
         keyItem = new Collectables(64, 640, keyRegion, true);
         keyCollected = false;
+
+        //rendering flash on maze
+        Texture flashTexture = new Texture("flash.png");
+        TextureRegion flashRegion = new TextureRegion(flashTexture);
+        flashItem = new Collectables(64, 440, flashRegion, false);
 
         //rendering the heart on maze
         Texture lifeTexture = new Texture("heart_full.png");
@@ -210,13 +222,41 @@ public class GameScreen implements Screen {
             lives++;
         }
 
-        if (Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT)) {
-            game.getPlayer().move(delta);
+        // Render the flash item if it has not been collected
+        if (!flashCollected) {
+            flashItem.render(game.getSpriteBatch());
+        }
+
+        // Check if the player collects the flash item
+        if (game.collisionCheck(game.getPlayer(), flashItem.getMazeRectangle()) && !flashItem.isCollected()) {
+            flashCollected =true; // Mark flash item as collected
+            initialPower += 1; // Increase the power-up count
+        }
+
+
+        // Check if the player collects the flash item
+        if (game.collisionCheck(game.getPlayer(), flashItem.getMazeRectangle()) && !flashItem.isCollected()) {
+            flashCollected = true; // Mark flash item as collected
+            canSprint = true;      // Enable sprinting
+            sprintTimer = maxSprintDuration; // Set sprint time, but it won't start decreasing yet
+        }
+
+        // Sprinting logic: Timer only decreases when Shift is pressed
+        if (Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT) && canSprint && sprintTimer > 0) {
+            game.getPlayer().move(delta * 2);  // Sprint speed
+            sprintTimer -= delta;              // Decrease timer while sprinting
+            if (sprintTimer <= 0) {
+                canSprint = false;             // Disable sprinting when time runs out
+                sprintTimer = 0;               // Prevent negative values
+            }
+        } else {
+            game.getPlayer().move(delta * 0.5f);  // Normal speed
         }
 
         game.getSpriteBatch().end();
         game.getSpriteBatch().setProjectionMatrix(guiCamera.combined);
         game.getSpriteBatch().begin();
+
 
         //  Total time to complete the Level
         if (!timeUp) {
@@ -267,8 +307,14 @@ public class GameScreen implements Screen {
         //render the health
         font.draw(game.getSpriteBatch(), "Health: " + maxHealth, 10, Gdx.graphics.getHeight() - 140);
 
-        //render the flash
-        font.draw(game.getSpriteBatch(), "Power Up: " + initialPower, 10, Gdx.graphics.getHeight() - 180);
+
+        // Display the remaining sprint time instead of power-up count
+        if (flashCollected) {
+            font.draw(game.getSpriteBatch(), "Sprint Time Left: " + String.format("%.1f", sprintTimer), 10, Gdx.graphics.getHeight() - 180);
+        } else {
+            font.draw(game.getSpriteBatch(), "Sprint Time Left: 0", 10, Gdx.graphics.getHeight() - 180);
+        }
+
 
         // Render the key count text
         keys = keyCollected ? 1 : 0;
@@ -282,9 +328,6 @@ public class GameScreen implements Screen {
             }
         }
 
-
-//        game.renderAllElements(game.getSpriteBatch(), delta);
-        // Switch back to the game world rendering matrix
         game.getSpriteBatch().end();
     }
 
