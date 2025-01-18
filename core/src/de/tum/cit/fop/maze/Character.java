@@ -135,7 +135,6 @@ public class Character {
      */
     public void move(float delta, char direction) {
         if(isDead()){
-            hitbox.setPosition(10000,1000);
             return;
         }
         float deltaX = 0;
@@ -298,14 +297,16 @@ public class Character {
     public void setSpeed(int speed) {
         this.speed = speed;
     }
-    public void setPosition(int x, int y){
-
-        this.position.set(x,y);
-        this.hitbox.setPosition(x + 10, y + 30); // Ensure hitbox aligns with the new position
+    public void setPosition(float x, float y){
+        this.position.set(x,y);// Ensure hitbox aligns with the new position
     }
 
     public void setIFrames(int iFrames) {
         this.iFrames = iFrames;
+    }
+
+    public char getCurrentDirection() {
+        return currentDirection;
     }
 }
 

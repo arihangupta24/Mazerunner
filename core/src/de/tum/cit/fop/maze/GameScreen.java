@@ -66,6 +66,7 @@ public class GameScreen implements Screen {
     private boolean timeUp = false; // Flag to control message display
     private float timeUpCounter = 0f; // Timer for showing the message
     private boolean showMainMenuButton = false; // Flag to control the button visibility
+    private boolean eventPause = false;
 
     //max health of player
     public static int maxHealth = 100;
@@ -83,12 +84,14 @@ public class GameScreen implements Screen {
     public GameScreen(MazeRunnerGame game, String levelFile) {
         this.game = game;
 
+
         camera = new OrthographicCamera();
         guiCamera = new OrthographicCamera();
         guiCamera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
 
         camera.setToOrtho(false);
-        camera.zoom = 1.5f;
+        camera.zoom = 0.5f;
+        guiCamera.zoom = 0.5f;
 
 
 
@@ -138,7 +141,7 @@ public class GameScreen implements Screen {
 
     public void reset() {
         // Reset player state
-        game.getPlayer().setLives(3); // Reset lives to initial value
+        game.getPlayer().setLives(6); // Reset lives to initial value
         game.getPlayer().setPosition(0, 0); // Reset player position to the starting point
         game.getPlayer().setIFrames(0); // Clear invincibility frames
         game.getPlayer().stopMovement(); // Ensure player is stationary
@@ -267,6 +270,7 @@ public class GameScreen implements Screen {
 
         game.getSpriteBatch().begin();
 
+
         for (Map.Entry<Map.Entry<Integer, Integer>, Integer> entry : game.getMazeLayout().entrySet()) {
             if (entry.getValue() == 6 ||entry.getValue() == 4||entry.getValue() == 5||entry.getValue() == 1||entry.getValue() == 2) { // 6 represents the floor
                 int x = entry.getKey().getKey() * 64;
@@ -276,10 +280,16 @@ public class GameScreen implements Screen {
         }
 
         game.getSpriteBatch().draw(game.getFloorRegion2(), 0, 0, 1000, 1000);
+
+
         if (!game.isPaused()) {
             game.allCollisionCheck(delta);
             game.attackCheck();
             game.renderAllElements(game.getSpriteBatch(), delta);
+
+            // game.getSpriteBatch().draw(new Texture("test.png"), game.getTestShadow().getX(), game.getTestShadow().getY(), 64, 64);
+
+
         }
         else game.renderAllElements(game.getSpriteBatch(), 0);
 
@@ -288,16 +298,14 @@ public class GameScreen implements Screen {
 //            showMainMenuButton = true;
         }
         if(keyCollected) {
-
-
-
-
+            if(timeSinceCollection > 200) currentEvent.eventHandler(game, delta);
             for(AnimatedMazeObj animatedMazeObj: game.getAnimatedMazeObjs()){
                 animatedMazeObj.trigger(delta);
                 animatedMazeObj.deactivateHitbox();
             }
         }
        //game.hitboxTesting(game.getSpriteBatch()); // activate if you want to test out hitboxes
+
 
 
         if (!keyCollected) {
@@ -428,23 +436,25 @@ public class GameScreen implements Screen {
 
         if(keyCollected) {
             timeSinceCollection++;
-            if (timeSinceCollection < 360) {
+            if (timeSinceCollection < 199) {
                 game.setPaused(true);
+                eventPause = true;
                 font.draw(game.getSpriteBatch(),"NEW EVENT", Gdx.graphics.getWidth() / 2 - 100, Gdx.graphics.getHeight() / 2);
                 font.draw(game.getSpriteBatch(), currentEvent.EventInfo(), Gdx.graphics.getWidth() / 2 - 100, Gdx.graphics.getHeight() / 2 - 50);
 
 
-            } else if (timeSinceCollection == 360) game.setPaused(false);
-            else{
-                currentEvent.eventHandler(game);
+
+            } else if (timeSinceCollection == 200){
+                game.setPaused(false);
+                eventPause = false;
             }
         }
 
-       /* if(game.isPaused()){
+        if(game.isPaused() && !eventPause){
             font.draw(game.getSpriteBatch(), "Game Paused", Gdx.graphics.getWidth() / 2 - 100, Gdx.graphics.getHeight() / 2);
             font.draw(game.getSpriteBatch(), "Press ESC to Resume", Gdx.graphics.getWidth() / 2 - 100, Gdx.graphics.getHeight() / 2 - 50);
 
-        }*/
+        }
 
 
 //        game.renderAllElements(game.getSpriteBatch(), delta);

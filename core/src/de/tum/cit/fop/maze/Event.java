@@ -1,16 +1,20 @@
 package de.tum.cit.fop.maze;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.math.MathUtils;
 
 public class Event {
-    private final char[] eventList = {'s', 'b', 't', 'r'};
+    private final char[] eventList = {'s', 'b', 't'};
     private char currentEvent;
     private int eventClock;
+    private Shadow eventShadow;
+    private float bombTimer;
 
     public Event() {
         eventClock = 0;
-        //currentEvent = eventList[MathUtils.random(eventList.length-1)];
-        currentEvent = 'b';
+        currentEvent = eventList[MathUtils.random(eventList.length-1)];
+        eventShadow = new Shadow(0,0);
+        bombTimer = 10f;
     }
 
     public void drawEventInfo(String info){
@@ -40,27 +44,45 @@ public class Event {
         return info;
     }
 
-    public void eventHandler(MazeRunnerGame game) {
+    public void eventHandler(MazeRunnerGame game, float delta) {
 
         switch (currentEvent) {
             case 's':
-                shadowEvent(game);
+                shadowEvent(game, delta);
                 break;
             case 'b':
-                bananaEvent(game);
+                bananaEvent(game, delta);
                 break;
             case 't':
-                timerEvent(game);
+                timerEvent(game, delta);
                 break;
             case 'r':
-                rainEvent(game);
+                rainEvent(game, delta);
                 break;
         }
     }
 
-    public void shadowEvent(MazeRunnerGame game) {}
+    public void shadowEvent(MazeRunnerGame game, float delta) {
+        eventClock++;
+        if (eventClock == 1){
+            eventShadow = game.getTestShadow();
+            eventShadow.setPosition(-100, -100);
+        }
+        Player player = game.getPlayer();
+        if(eventClock == 40) {
+            eventShadow.setPosition(player.position.x, player.position.y);
+        }
+        else {
+            eventShadow.recordPlayerMovement(player.getX(), player.getY(), player.currentDirection);
+            eventShadow.update(delta);
+            eventShadow.render(game.getSpriteBatch(), delta);
+        }
 
-    public void bananaEvent(MazeRunnerGame game) {
+        if(game.collisionCheck(game.getPlayer(), eventShadow.getHitbox()) && !game.isPaused())
+            game.getPlayer().healthChange(-1);
+    }
+
+    public void bananaEvent(MazeRunnerGame game, float delta) {
         for(Character character: game.getCharacters()){
             if(character instanceof Enemy){
                 ((Enemy) character).setBanana(2);
@@ -68,8 +90,15 @@ public class Event {
         }
     }
 
-    public void rainEvent(MazeRunnerGame game) {}
+    public void rainEvent(MazeRunnerGame game, float delta) {}
 
-    public void timerEvent(MazeRunnerGame game) {}
+    public void timerEvent(MazeRunnerGame game, float delta) {
+        if (!game.isPaused()) bombTimer -= delta;
+        game.getSkin().getFont("font").draw(game.getSpriteBatch(), "TIME LEFT: " + String.format("%.1f", bombTimer), Gdx.graphics.getWidth()/2, Gdx.graphics.getHeight() - 180);
+        if(bombTimer <= 0){
+            game.getSpriteBatch().draw(game.getExplosionAnimation().getKeyFrame(-bombTimer),0,0, Gdx.graphics.getWidth(),Gdx.graphics.getHeight());
+        }
+        if(bombTimer <= -1f) game.goToYouLose();
+    }
 
 }

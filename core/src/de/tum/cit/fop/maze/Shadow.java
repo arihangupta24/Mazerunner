@@ -25,28 +25,48 @@ public class Shadow extends Character {
      */
     public void recordPlayerMovement(float playerX, float playerY, char playerDirection) {
         movementQueue.add(new MovementRecord(playerX, playerY, playerDirection));
+       // System.out.println("Recorded: X=" + playerX + ", Y=" + playerY + ", Direction=" + playerDirection);
     }
 
     /**
      * Updates the shadow enemy's movement based on the delayed player movements.
      *
      * @param delta The time elapsed since the last frame.
-     */
-    public void update(float delta) {
+     */public void move(float delta) {
         timeAccumulator += delta;
 
         // Execute movement if enough time has passed
-        if (timeAccumulator >= DELAY && !movementQueue.isEmpty()) {
+        if (timeAccumulator >= 0f && !movementQueue.isEmpty()) {
             MovementRecord movement = movementQueue.poll();
-            this.position.set(movement.x, movement.y);
-            this.currentDirection = movement.direction;
+            super.move(delta, currentDirection);
+            super.moveSuccess(true);
             timeAccumulator -= DELAY; // Reset accumulator for the next move
+
         }
     }
 
+    public void update(float delta) {
+        timeAccumulator += delta;
+
+        // Only process movement when delay is met
+        if (timeAccumulator >= DELAY && !movementQueue.isEmpty()) {
+            MovementRecord movement = movementQueue.poll(); // Dequeue the next movement
+           // System.out.println("Processing Movement: X=" + movement.x + ", Y=" + movement.y + ", Direction=" + movement.direction);
+
+            this.position.set(movement.x, movement.y);// Update shadow's position
+            this.hitbox.setPosition(position.x, position.y);
+            this.currentDirection = movement.direction; // Update shadow's direction
+
+            // Decrement accumulator by delay to allow consistent intervals
+            timeAccumulator -= 0.035f;
+        }
+    }
+
+
+
     @Override
     public void render(SpriteBatch spriteBatch, float delta) {
-        super.render(spriteBatch, delta);
+        super.render(spriteBatch, delta, 64, 128, 0, 0);
     }
 
     /**
