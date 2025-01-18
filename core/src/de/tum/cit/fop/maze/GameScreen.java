@@ -75,7 +75,8 @@ public class GameScreen implements Screen {
     // Add these variables at the top of your class
     private boolean canSprint = false;
     private float sprintTimer = 0f;
-    private final float maxSprintDuration = 5f; // Sprint lasts for 10 seconds
+    private final float maxSprintDuration = 5f;// Sprint lasts for 10 seconds
+    private int timeSinceCollection;
 
 
     public GameScreen(MazeRunnerGame game, String levelFile) {
@@ -198,6 +199,13 @@ public class GameScreen implements Screen {
 
 
         // Calculate the bounding box from the maze layout
+        float playerX = game.getPlayer().getX();
+        float playerY = game.getPlayer().getY();
+
+        int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE;
+        int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE;
+
+        // Calculate the bounding box from the maze layout
         for (Map.Entry<Map.Entry<Integer, Integer>, Integer> entry : game.getMazeLayout().entrySet()) {
             int x = entry.getKey().getKey() * 64;
             int y = entry.getKey().getValue() * 64;
@@ -207,8 +215,25 @@ public class GameScreen implements Screen {
             maxY = Math.max(maxY, y + 64);
         }
 
+        if (Gdx.input.isKeyPressed(Input.Keys.Z)) {
+            camera.zoom = Math.max(0.5f, camera.zoom - 0.02f); // Zoom in
+        }
+        if (Gdx.input.isKeyPressed(Input.Keys.X)) {
+            camera.zoom = Math.min(2.0f, camera.zoom + 0.02f); // Zoom out
+        }
 
-        if (keyCollected && !hasShownExit && cameraState == CameraState.FOLLOW_PLAYER) {
+        // Ensure the camera is updated after zoom changes
+        camera.update();
+
+        // Clamp the camera position within the bounds
+        float cameraX = Math.max(minX+64 + Gdx.graphics.getWidth() / 2, Math.min(playerX, maxX-64 - Gdx.graphics.getWidth() / 2));
+        float cameraY = Math.max(minY+64 + Gdx.graphics.getHeight() / 2, Math.min(playerY, maxY-64 - Gdx.graphics.getHeight() / 2));
+
+        camera.position.set(cameraX, cameraY, 0);
+        camera.update();
+
+
+       /* if (keyCollected && !hasShownExit && cameraState == CameraState.FOLLOW_PLAYER) {
             cameraState = CameraState.SHOW_EXIT;
             targetPosition.set(game.getExitPosition().x, game.getExitPosition().y);
             hasShownExit = true; // Mark that the exit has been showcased
@@ -228,6 +253,7 @@ public class GameScreen implements Screen {
             camera.zoom = Math.min(2.0f, camera.zoom + 0.02f); // Zoom out
         }
 
+        */
         // Ensure the camera is updated after zoom changes
 
 
@@ -258,6 +284,9 @@ public class GameScreen implements Screen {
 //            showMainMenuButton = true;
         }
         if(keyCollected) {
+            timeSinceCollection++;
+
+
             for(AnimatedMazeObj animatedMazeObj: game.getAnimatedMazeObjs()){
                 animatedMazeObj.trigger(delta);
                 animatedMazeObj.deactivateHitbox();
@@ -409,11 +438,7 @@ public class GameScreen implements Screen {
         switch (cameraState) {
             case FOLLOW_PLAYER:
 
-                float cameraX = Math.max(minX+64 + Gdx.graphics.getWidth() / 2, Math.min(game.getPlayer().getX(), maxX-64 - Gdx.graphics.getWidth() / 2));
-                float cameraY = Math.max(minY+64 + Gdx.graphics.getHeight() / 2, Math.min(game.getPlayer().getY(), maxY-64 - Gdx.graphics.getHeight() / 2));
 
-                camera.position.set(cameraX, cameraY, 0);
-                camera.position.set(cameraX, cameraY, 0);
                 break;
 
             case SHOW_EXIT:

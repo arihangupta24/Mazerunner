@@ -10,20 +10,21 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 
 public class Player extends Character {
+
     private Animation<TextureRegion> upAttack;
     private Animation<TextureRegion> downAttack;
     private Animation<TextureRegion> rightAttack;
     private Animation<TextureRegion> leftAttack;
     private Rectangle attackHitbox;
-    private int lives;
-    private int initialLives;
     private boolean canMove = true;
     private int sprintClock;
+    private float offsetX;
+    private float offsetY;
 
     public Player() {
         super(1000, 120, "player.png", 32, 19, 6, 4);
         attackHitbox = new Rectangle(0, 0, 64, 64);
-        this.lives = initialLives;
+        lives = 6;
         sprintClock = 120;
     }
 
@@ -123,16 +124,19 @@ public class Player extends Character {
             case 'u':
                 currentAnimation = upAttack;
                 attackHitbox.setPosition(getX(), getY()+50);
+                offsetX = -15f;
+                offsetY = 5f;
 
                 break;
             case 'd':
                 currentAnimation = downAttack;
                 attackHitbox.setPosition(getX(), getY()-10);
+                offsetX = -30f;
                 break;
             case 'l':
                 currentAnimation = leftAttack;
                 attackHitbox.setPosition(getX()-40, getY()+16);
-
+                offsetX = -30f;
                 break;
             case 'r':
                 currentAnimation = rightAttack;
@@ -161,8 +165,10 @@ public class Player extends Character {
             prevDirection = currentDirection != 'i' ? currentDirection : prevDirection;
             width = 64;
             height = 128;
+            offsetX = 0f;
+            offsetY = 0f;
         }
-        super.render(spriteBatch, delta, width, height);
+        super.render(spriteBatch, delta, width, height, offsetX, offsetY);
     }
 
     public Rectangle getAttackHitbox() {

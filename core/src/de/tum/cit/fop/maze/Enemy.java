@@ -62,7 +62,7 @@ public class Enemy extends Character {
 
     @Override
     public void render(SpriteBatch spriteBatch, float delta) {
-        super.render(spriteBatch, delta, 64, 64); // Use inherited render logic
+        super.render(spriteBatch, delta, 64, 64, 0f, 32f); // Use inherited render logic
 
     }
 
