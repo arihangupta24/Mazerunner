@@ -66,6 +66,7 @@ public class MazeRunnerGame extends Game {
 
 
     private String Filename;
+    private boolean isPaused;
 
     /**
      * Constructor for MazeRunnerGame.
@@ -76,6 +77,8 @@ public class MazeRunnerGame extends Game {
         super();
 
     }
+
+
 
     /**
      * Called when the game is created. Initializes the SpriteBatch and Skin.
@@ -97,6 +100,7 @@ public class MazeRunnerGame extends Game {
         keyRegion = new TextureRegion(new Texture(Gdx.files.internal("key.png")));
         exitPosition = new Vector2();
         exitBounds = new Rectangle();
+        isPaused = false;
 
 
 //        loadHearts();
@@ -310,11 +314,13 @@ public class MazeRunnerGame extends Game {
         }
 
     public void renderPauseMenu(){
+        rectRenderer.setProjectionMatrix(spriteBatch.getProjectionMatrix());
         rectRenderer.begin(ShapeRenderer.ShapeType.Filled);
         rectRenderer.setColor(0, 0, 0, 0.5f); // Black with 50% opacity
         rectRenderer.rect(0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         rectRenderer.end();
     }
+
 
 
     public void check () {
@@ -373,7 +379,6 @@ public class MazeRunnerGame extends Game {
             for (Character character : characters) {
                 rectRenderer.rect(character.getHitbox().x, character.getHitbox().y, character.getHitbox().width, character.getHitbox().height);
             }
-            rectRenderer.end();
         }
 
         //also for testing hitbox stuff
@@ -457,4 +462,16 @@ public class MazeRunnerGame extends Game {
         return Filename;
     }
 
+    public boolean isPaused() {
+        return isPaused;
+    }
+    public void setPaused (boolean paused) {
+            isPaused = paused;
+    }
+
+    public ShapeRenderer getRectRenderer() {
+        return rectRenderer;
+    }
 }
+
+

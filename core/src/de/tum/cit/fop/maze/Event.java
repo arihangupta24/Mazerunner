@@ -13,7 +13,12 @@ public class Event {
         currentEvent = 'b';
     }
 
-    public String getEventInfo() {
+    public void drawEventInfo(String info){
+
+    }
+
+    public String EventInfo() {
+
         String info;
         switch (currentEvent) {
             case 's':
@@ -36,6 +41,7 @@ public class Event {
     }
 
     public void eventHandler(MazeRunnerGame game) {
+
         switch (currentEvent) {
             case 's':
                 shadowEvent(game);

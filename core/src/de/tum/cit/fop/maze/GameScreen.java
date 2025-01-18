@@ -17,6 +17,7 @@ import java.util.Map;
 public class GameScreen implements Screen {
 
     private final MazeRunnerGame game;
+    private Event currentEvent;
     private final OrthographicCamera camera;
     private final OrthographicCamera guiCamera;
     private CameraState cameraState = CameraState.FOLLOW_PLAYER;
@@ -25,6 +26,7 @@ public class GameScreen implements Screen {
     private Vector2 targetPosition = new Vector2(); // Target for smooth transitions
     private boolean transitionTriggered = false; // Ensures transition happens only once
     private boolean hasShownExit = false; // Tracks whether the exit has been showcased
+
 
 
 
@@ -54,7 +56,6 @@ public class GameScreen implements Screen {
     private TextureRegion lifeBef;
     private TextureRegion flashIcon;
     private TextureRegion flashBef;
-    private boolean isPaused;
 
     private float barHeight = 80;  // Height of the floating bar
 
@@ -94,10 +95,11 @@ public class GameScreen implements Screen {
         // Get the font from the game's skin
         font = game.getSkin().getFont("font");
         hitboxTest = new Rectangle(300, 100, 64, 64);
-        isPaused = false;
+        game.setPaused(false);
 
 
 
+        currentEvent = new Event();
         // Load level data
         levelData = LevelLoader.loadLevel(levelFile); // Load level from the file
         game.setMazeLayout(levelData);
@@ -155,6 +157,8 @@ public class GameScreen implements Screen {
         timeUp = false;
         timeUpCounter = 0f;
         showMainMenuButton = false;
+        currentEvent = new Event();
+
 
         // Reload level data
         levelData = LevelLoader.loadLevel(game.getFilename()); // Reload level from file
@@ -175,7 +179,7 @@ public class GameScreen implements Screen {
     @Override
     public void render(float delta) {
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
-            isPaused = !isPaused;
+            game.setPaused(!game.isPaused());
         }
         // Check if the player has won
 
@@ -272,7 +276,7 @@ public class GameScreen implements Screen {
         }
 
         game.getSpriteBatch().draw(game.getFloorRegion2(), 0, 0, 1000, 1000);
-        if (!isPaused) {
+        if (!game.isPaused()) {
             game.allCollisionCheck(delta);
             game.attackCheck();
             game.renderAllElements(game.getSpriteBatch(), delta);
@@ -284,7 +288,8 @@ public class GameScreen implements Screen {
 //            showMainMenuButton = true;
         }
         if(keyCollected) {
-            timeSinceCollection++;
+
+
 
 
             for(AnimatedMazeObj animatedMazeObj: game.getAnimatedMazeObjs()){
@@ -351,7 +356,8 @@ public class GameScreen implements Screen {
 
 
         //  Total time to complete the Level
-        if (!timeUp && !isPaused) {
+        if (!timeUp && !game.isPaused()) {
+            game.getPlayer().startMovement();
             levelTime -= delta;
             if (levelTime <= 0) {
                 timeUp = true;
@@ -420,15 +426,30 @@ public class GameScreen implements Screen {
             }
         }
 
-        if(isPaused){
-            game.renderPauseMenu();
-            font.draw(game.getSpriteBatch(), "Game Paused", Gdx.graphics.getWidth() -200, Gdx.graphics.getHeight() / 2f);
-            font.draw(game.getSpriteBatch(), "Press ESC to Resume", Gdx.graphics.getWidth() , Gdx.graphics.getHeight() / 2f);
+        if(keyCollected) {
+            timeSinceCollection++;
+            if (timeSinceCollection < 360) {
+                game.setPaused(true);
+                font.draw(game.getSpriteBatch(),"NEW EVENT", Gdx.graphics.getWidth() / 2 - 100, Gdx.graphics.getHeight() / 2);
+                font.draw(game.getSpriteBatch(), currentEvent.EventInfo(), Gdx.graphics.getWidth() / 2 - 100, Gdx.graphics.getHeight() / 2 - 50);
+
+
+            } else if (timeSinceCollection == 360) game.setPaused(false);
+            else{
+                currentEvent.eventHandler(game);
+            }
         }
+
+       /* if(game.isPaused()){
+            font.draw(game.getSpriteBatch(), "Game Paused", Gdx.graphics.getWidth() / 2 - 100, Gdx.graphics.getHeight() / 2);
+            font.draw(game.getSpriteBatch(), "Press ESC to Resume", Gdx.graphics.getWidth() / 2 - 100, Gdx.graphics.getHeight() / 2 - 50);
+
+        }*/
 
 
 //        game.renderAllElements(game.getSpriteBatch(), delta);
         // Switch back to the game world rendering matrix
+
         game.getSpriteBatch().end();
     }
 
