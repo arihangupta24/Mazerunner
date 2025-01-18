@@ -16,6 +16,7 @@ public class LevelSelector implements Screen {
 
     private final MazeRunnerGame game;
     private Stage stage;
+    private SoundEffects sound;
     private SpriteBatch batch;
     private Texture backgroundTexture;
     private Texture levelSelectorImage; // The image to swipe up
@@ -33,6 +34,7 @@ public class LevelSelector implements Screen {
     public LevelSelector(MazeRunnerGame game) {
         this.game = game;
         this.batch = game.getSpriteBatch();
+        sound = new SoundEffects();
 
         // Load the level selector image
         levelSelectorImage = new Texture(Gdx.files.internal("bg.png"));
@@ -71,8 +73,8 @@ public class LevelSelector implements Screen {
                 @Override
                 public void changed(ChangeEvent event, Actor actor) {
                     String levelFile = "maps/Level-" + level + ".properties"; // Construct the file path
-                    game.goToLevel(levelFile); // Open the selected level
-                    game.setFilename(levelFile);
+                    sound.playClicking();
+                    game.goToLevel(levelFile); // Trigger the level transition and reset logic
                 }
             });
             buttonTable.add(levelButton).pad(10).width(250).height(50); // Add the button with padding
@@ -82,6 +84,7 @@ public class LevelSelector implements Screen {
         // Add the table to the stage
         stage.addActor(buttonTable);
     }
+
 
 
 
@@ -150,6 +153,7 @@ public class LevelSelector implements Screen {
 
     @Override
     public void dispose() {
+        sound.stopWalkingSound();
         stage.dispose();
         levelSelectorImage.dispose();
     }
@@ -164,5 +168,7 @@ public class LevelSelector implements Screen {
     public void resume() {}
 
     @Override
-    public void hide() {}
+    public void hide() {
+        sound.stopWalkingSound();
+    }
 }

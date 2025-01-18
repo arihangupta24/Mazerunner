@@ -12,6 +12,7 @@ import com.badlogic.gdx.utils.Array;
 public class Player extends Character {
 
     private Animation<TextureRegion> upAttack;
+    private boolean idle = false;
     private Animation<TextureRegion> downAttack;
     private Animation<TextureRegion> rightAttack;
     private Animation<TextureRegion> leftAttack;
@@ -20,12 +21,18 @@ public class Player extends Character {
     private int sprintClock;
     private float offsetX;
     private float offsetY;
+    private int lives;
+    private int initialLives;
+    boolean canMove = true;
+    private SoundEffects sound;
 
     public Player() {
         super(1000, 120, "player.png", 32, 19, 6, 4);
         attackHitbox = new Rectangle(0, 0, 64, 64);
         lives = 6;
         sprintClock = 120;
+        this.lives = initialLives;
+        sound = new SoundEffects();
     }
 
     public void totalLives(int amount) {
@@ -68,13 +75,34 @@ public class Player extends Character {
     public void move(float delta) {
         if (!canMove) return;
 
-        char direction;
+        char direction = 'i'; // Default to idle
+        boolean isMoving = false; // Track if the player is moving
 
-        if (Gdx.input.isKeyPressed(Input.Keys.UP)) direction = 'u';
-        else if (Gdx.input.isKeyPressed(Input.Keys.DOWN)) direction = 'd';
-        else if (Gdx.input.isKeyPressed(Input.Keys.LEFT)) direction = 'l';
-        else if (Gdx.input.isKeyPressed(Input.Keys.RIGHT)) direction = 'r';
-        else direction = 'i';
+        if (Gdx.input.isKeyPressed(Input.Keys.UP) || Gdx.input.isKeyPressed(Input.Keys.W)) {
+            direction = 'u';
+            isMoving = true;
+        } else if (Gdx.input.isKeyPressed(Input.Keys.DOWN) || Gdx.input.isKeyPressed(Input.Keys.S)) {
+            direction = 'd';
+            isMoving = true;
+        } else if (Gdx.input.isKeyPressed(Input.Keys.LEFT) || Gdx.input.isKeyPressed(Input.Keys.A)) {
+            direction = 'l';
+            isMoving = true;
+        } else if (Gdx.input.isKeyPressed(Input.Keys.RIGHT) || Gdx.input.isKeyPressed(Input.Keys.D)) {
+            direction = 'r';
+            isMoving = true;
+        }
+
+        // Handle walking sound
+        if (isMoving) {
+            if (!sound.isWalkingPlaying()) { // Start the sound if it's not already playing
+                sound.Walking();
+                sound.setisWalkingPlaying(true);
+            }
+        } else {
+            if (sound.isWalkingPlaying()) { // Stop the sound if the player stops moving
+                sound.stopWalkingSound();
+            }
+        }
 
         currentDirection = direction;
         super.move(delta, direction);

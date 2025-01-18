@@ -20,6 +20,7 @@ public class YouWin implements Screen {
     private final Texture winImage;
     private final Stage stage;
     private final Skin skin;
+    private SoundEffects sound;
 
     // Animation-related fields
     private Animation<TextureRegion> walkAnimation;
@@ -31,19 +32,33 @@ public class YouWin implements Screen {
 
     public YouWin(MazeRunnerGame game) {
         this.game = game;
-        this.winImage = new Texture(Gdx.files.internal("YouWin/YOUWIN0.png")); // "You Win" image
+        this.winImage = determineWinImage(); // "You Win" image
         this.stage = new Stage(new ScreenViewport(), game.getSpriteBatch());
         this.skin = game.getSkin(); // Use the skin provided by the game
+
+        sound = new SoundEffects();
 
         Gdx.input.setInputProcessor(stage);
 
         this.scaledWidth = Gdx.graphics.getWidth() * 0.45f; // 50% of the screen width
         this.scaledHeight = scaledWidth * (winImage.getHeight() / (float) winImage.getWidth()); // Maintain aspect ratio
 
-
         setupCharacterAnimation();
         setupUI();
     }
+    private Texture determineWinImage() {
+        boolean completedOnTime = game.getGameScreen().isCompletedOnTime();
+        boolean killedAllEnemies = game.getGameScreen().areAllEnemiesDefeated();
+
+        if (completedOnTime && killedAllEnemies) {
+            return new Texture(Gdx.files.internal("YouWin/YOUWIN2.png"));
+        } else if (completedOnTime || killedAllEnemies) {
+            return new Texture(Gdx.files.internal("YouWin/YOUWIN1.png"));
+        } else {
+            return new Texture(Gdx.files.internal("YouWin/YOUWIN0.png"));
+        }
+    }
+
 
     /**
      * Sets up the character walking animation.
@@ -80,24 +95,28 @@ public class YouWin implements Screen {
                     int currentLevel = Integer.parseInt(currentFilename.replaceAll(".*Level-(\\d+)\\.properties", "$1"));
                     int nextLevel = currentLevel + 1;
                     String nextFilename = "maps/Level-" + nextLevel + ".properties";
+                    sound.playClicking();
 
-                    // Load the next level
+                    // Reset game state and load the next level
+                    resetGameState();
                     game.setFilename(nextFilename);
                     game.goToLevel(nextFilename);
                 } else {
                     // Default fallback if filename format is invalid
+                    resetGameState();
                     game.setFilename("maps/Level-1.properties");
                     game.goToGame();
                 }
             }
         });
 
-
         // "Main Menu" button
         TextButton mainMenuButton = new TextButton("Main Menu", skin);
         mainMenuButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
+
+                sound.playClicking();
                 game.goToMenu(); // Navigate to main menu
             }
         });
@@ -109,13 +128,26 @@ public class YouWin implements Screen {
         stage.addActor(table);
     }
 
+    /**
+     * Resets the game state to its initial values.
+     */
+    private void resetGameState() {
+        // Reset player state
+        game.getPlayer().setLives(6);
+        game.getPlayer().setPosition(0, 0);
+        game.getPlayer().setIFrames(0);
+        game.getPlayer().startMovement();
+
+        // Clear and reload game elements
+        game.loadAllMazeElements();
+    }
+
     @Override
     public void render(float delta) {
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
         animationTime += delta; // Update animation time
-
         game.getSpriteBatch().begin();
 
         // Draw the "You Win" image
@@ -157,10 +189,13 @@ public class YouWin implements Screen {
     public void show() {}
 
     @Override
-    public void hide() {}
+    public void hide() {
+        sound.stopWalkingSound();
+    }
 
     @Override
     public void dispose() {
+        sound.stopWalkingSound();
         winImage.dispose();
         stage.dispose();
         characterTexture.dispose();
