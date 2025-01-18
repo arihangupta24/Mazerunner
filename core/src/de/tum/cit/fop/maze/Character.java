@@ -271,6 +271,10 @@ public class Character {
         return lives;
     }
 
+    public int getSpeed(){
+        return speed;
+    }
+
     public void setLives(int lives) {
         this.lives = lives;
     }

@@ -409,6 +409,10 @@ public class MazeRunnerGame extends Game {
             return this.Wall;
         }
 
+        public List<Character> getCharacters () {
+            return characters;
+        }
+
         public MazeObjects getJungleFloor () {
             return Floor;
         }
