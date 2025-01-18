@@ -17,7 +17,6 @@ public class Player extends Character {
     private Animation<TextureRegion> rightAttack;
     private Animation<TextureRegion> leftAttack;
     private Rectangle attackHitbox;
-    private boolean canMove = true;
     private int sprintClock;
     private float offsetX;
     private float offsetY;
@@ -25,6 +24,7 @@ public class Player extends Character {
     private int initialLives;
     boolean canMove = true;
     private SoundEffects sound;
+    boolean isMoving = false;
 
     public Player() {
         super(1000, 120, "player.png", 32, 19, 6, 4);
@@ -76,7 +76,7 @@ public class Player extends Character {
         if (!canMove) return;
 
         char direction = 'i'; // Default to idle
-        boolean isMoving = false; // Track if the player is moving
+         // Track if the player is moving
 
         if (Gdx.input.isKeyPressed(Input.Keys.UP) || Gdx.input.isKeyPressed(Input.Keys.W)) {
             direction = 'u';
@@ -96,7 +96,6 @@ public class Player extends Character {
         if (isMoving) {
             if (!sound.isWalkingPlaying()) { // Start the sound if it's not already playing
                 sound.Walking();
-                sound.setisWalkingPlaying(true);
             }
         } else {
             if (sound.isWalkingPlaying()) { // Stop the sound if the player stops moving
@@ -199,7 +198,13 @@ public class Player extends Character {
         super.render(spriteBatch, delta, width, height, offsetX, offsetY);
     }
 
+
+
     public Rectangle getAttackHitbox() {
         return attackHitbox;
+    }
+
+    public void isMoving(boolean canMove) {
+        this.isMoving = canMove;
     }
 }

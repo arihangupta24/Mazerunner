@@ -121,6 +121,7 @@ public class YouWin implements Screen {
             }
         });
 
+
         // Add buttons to the table side by side
         table.add(nextLevelButton).width(200).padRight(20);
         table.add(mainMenuButton).width(200);
@@ -144,6 +145,7 @@ public class YouWin implements Screen {
 
     @Override
     public void render(float delta) {
+
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 

@@ -79,7 +79,9 @@ public class SoundEffects {
         clickingSound.play(1.0f);
     }
 
-
+    public Sound getWalkingSound() {
+        return walkingSound;
+    }
 
     /**
      * Dispose of sound effects to free up resources.

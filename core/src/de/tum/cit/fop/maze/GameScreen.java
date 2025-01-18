@@ -176,9 +176,16 @@ public class GameScreen implements Screen {
         // Check if the player has won
 
 
+        if (keyCollected) {
+            for (Map.Entry<Map.Entry<Integer, Integer>, Integer> entry : game.getMazeLayout().entrySet()) {
+                if (entry.getValue() == 2) { // Exit tile
+                    int exitX = entry.getKey().getKey() * 64;
+                    int exitY = entry.getKey().getValue() * 64;
+
                     Rectangle exitRectangle = new Rectangle(exitX, exitY, 64, 64);
                     if (game.collisionCheck(game.getPlayer(), exitRectangle)) {
                         sound.stopWalkingSound();
+                        game.getPlayer().isMoving(false);
                         game.setScreen(new YouWin(game)); // Transition to YouWin screen
                         Won = true;
                         return; // Stop further rendering
@@ -186,6 +193,9 @@ public class GameScreen implements Screen {
                 }
             }
         }
+
+
+
 
 
 
