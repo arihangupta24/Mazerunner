@@ -49,6 +49,7 @@ public class MazeRunnerGame extends Game {
 
     // Character animation downwards
     private Texture jungleWalls;
+    private SoundEffects sound;
     private TextureRegion wallRegion;
     private TextureRegion floorRegion;
     private TextureRegion floorRegion2;
@@ -59,9 +60,10 @@ public class MazeRunnerGame extends Game {
     private Animation<TextureRegion> doorAnimation;
 
     private Animation<TextureRegion> trapAnimation;
-
+    private Music backgroundMusic;
 
     private String Filename;
+    private boolean isMusicMuted = false; // Global mute state
 
     /**
      * Constructor for MazeRunnerGame.
@@ -83,7 +85,7 @@ public class MazeRunnerGame extends Game {
         skin = new Skin(Gdx.files.internal("craft/craftacular-ui.json")); // Load UI skin
         hearts = new Array<>();
         templatePlayer = new Player();
-
+        activePlayer = new Player(); // Initialize the active player
         templatePlayer.loadWalkAnimations();
         templatePlayer.loadAttackAnimations();
         objects = new ArrayList<>();
@@ -91,20 +93,31 @@ public class MazeRunnerGame extends Game {
         characters = new ArrayList<>();
         rectRenderer = new ShapeRenderer();
         keyRegion = new TextureRegion(new Texture(Gdx.files.internal("key.png")));
-
+        sound = new SoundEffects();
 
 //        loadHearts();
         loadWallTextures();
         loadAnimatedTextures();
 
-        // Play some background music
-        // Background sound
-        Music backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("background.mp3"));
+        // Initialize background music
+        backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("sunshineskirmish.mp3"));
         backgroundMusic.setLooping(true);
+        backgroundMusic.setVolume(0.5f);
+        backgroundMusic.play();
+
 
         // Set SplashScreen as the initial screen
         this.setScreen(new SplashScreen(this));
 
+    }
+
+    public void toggleMusic() {
+        if (isMusicMuted) {
+            backgroundMusic.play();
+        } else {
+            backgroundMusic.stop();
+        }
+        isMusicMuted = !isMusicMuted;
     }
 
     /**
@@ -116,6 +129,7 @@ public class MazeRunnerGame extends Game {
             gameScreen.dispose(); // Dispose the game screen if it exists
             gameScreen = null;
         }
+        sound.stopWalkingSound(); // Stop walking sound
     }
 
     // MazeRunnerGame.java
@@ -135,11 +149,28 @@ public class MazeRunnerGame extends Game {
             menuScreen.dispose(); // Dispose the menu screen if it exists
             menuScreen = null;
         }
+        sound.stopWalkingSound();
     }
 
     // MazeRunnerGame.java
+    // MazeRunnerGame.java
     public void goToLevel(String levelFile) {
-        this.setScreen(new GameScreen(this, levelFile)); // Pass the level file to GameScreen
+        // Reset player state only if it's not already at default
+        if (activePlayer != null && (activePlayer.getLives() < 6 || !activePlayer.canMove)) {
+            resetPlayerState();
+        }
+
+        // Set the screen to the selected level
+        this.setScreen(new GameScreen(this, levelFile));
+        setFilename(levelFile); // Store the selected level's filename
+    }
+
+    // Resets the player's attributes to the default state
+    private void resetPlayerState() {
+        activePlayer.setLives(6); // Reset lives
+        activePlayer.setPosition(0, 0); // Reset position
+        activePlayer.setIFrames(0); // Clear invincibility frames
+        activePlayer.startMovement(); // Enable movement
     }
 
 
@@ -382,9 +413,18 @@ public class MazeRunnerGame extends Game {
 
 
         // All the getters and setters
+        public List<Character> getCharacters() {
+            return characters;
+        }
+    public GameScreen getGameScreen() {
+        if (getScreen() instanceof GameScreen) {
+            return (GameScreen) getScreen();
+        }
+        return null; // Return null if the current screen is not a GameScreen
+    }
 
 
-        public Skin getSkin () {
+    public Skin getSkin () {
             return skin;
         }
 
@@ -428,6 +468,9 @@ public class MazeRunnerGame extends Game {
 
     public String getFilename() {
         return Filename;
+    }
+    public boolean isMusicMuted() {
+        return isMusicMuted;
     }
 
 }

@@ -19,6 +19,8 @@ public class GameScreen implements Screen {
     private final OrthographicCamera guiCamera;
     private final BitmapFont font;
     private final Rectangle hitboxTest;
+    private boolean Won = false;
+    private boolean Lost = false;
     private Map<Map.Entry<Integer, Integer>, Integer> levelData;
 
     private Collectables keyItem;  // Declare the key item
@@ -27,9 +29,11 @@ public class GameScreen implements Screen {
     private boolean keyCollected;  // Track if the key has been collected
     private boolean lifeCollected = false; // Track if the life has been collected
     private boolean flashCollected = false;
+    private SoundEffects sound;
 
     private int keys = 0;  // Persistent key count
     private int lives = 1; // Persistent life count
+    private SoundEffects soundEffects;
 
     private TextureRegion keyIcon;
     private TextureRegion keyBef;
@@ -73,7 +77,7 @@ public class GameScreen implements Screen {
         // Get the font from the game's skin
         font = game.getSkin().getFont("font");
         hitboxTest = new Rectangle(300, 100, 64, 64);
-
+        sound = new SoundEffects();
 
 
         // Load level data
@@ -86,6 +90,7 @@ public class GameScreen implements Screen {
         TextureRegion keyRegion = new TextureRegion(keyTexture);
         keyItem = new Collectables(64, 640, keyRegion, true);
         keyCollected = false;
+        soundEffects = new SoundEffects();
 
         //rendering flash on maze
         Texture flashTexture = new Texture("flash.png");
@@ -111,47 +116,37 @@ public class GameScreen implements Screen {
 
     }
 
-
-    public void reset() {
-        // Reset player state
-        game.getPlayer().setLives(3); // Reset lives to initial value
-        game.getPlayer().setPosition(0, 0); // Reset player position to the starting point
-        game.getPlayer().setIFrames(0); // Clear invincibility frames
-        game.getPlayer().stopMovement(); // Ensure player is stationary
-
-        // Update the hitbox position after resetting
-        game.getPlayer().getHitbox().setPosition(10, 30);
-
-        // Reset collectibles
-        keyCollected = false;
-        lifeCollected = false;
-        keys = 0;
-        lives = 1;
-
-        // Reset timers and level variables
-        levelTime = 100f; // Reset timer to 2 minutes
-        timeUp = false;
-        timeUpCounter = 0f;
-        showMainMenuButton = false;
-
-        // Reload level data
-        levelData = LevelLoader.loadLevel(game.getFilename()); // Reload level from file
-        game.setMazeLayout(levelData);
-        game.loadAllMazeElements(); // Reload all game elements (e.g., enemies, traps, collectibles)
-
-        // Reinitialize key and life items
-        Texture keyTexture = new Texture("key.png");
-        TextureRegion keyRegion = new TextureRegion(keyTexture);
-        keyItem = new Collectables(64, 640, keyRegion, true);
-
-        Texture lifeTexture = new Texture("heart_full.png");
-        TextureRegion lifeRegion = new TextureRegion(lifeTexture);
-        lifeItem = new Collectables(400, 750, lifeRegion, false, true);
+    /**
+     * Checks if all enemies in the level have been defeated.
+     *
+     * @return true if all enemies are defeated, false otherwise.
+     */
+    public boolean areAllEnemiesDefeated() {
+        for (Character character : game.getCharacters()) {
+            if (character instanceof Enemy && !character.isDead()) {
+                return false; // Return false if any enemy is alive.
+            }
+        }
+        return true; // All enemies are defeated.
     }
+
+
+    /**
+     * Checks if the level was completed on time.
+     *
+     * @return true if the level was completed within the time limit, false otherwise.
+     */
+    public boolean isCompletedOnTime() {
+        return levelTime > 0; // Level completed with time remaining.
+    }
+
 
 
     @Override
     public void render(float delta) {
+
+
+
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             game.goToMenu();
         }
@@ -164,7 +159,9 @@ public class GameScreen implements Screen {
 
                     Rectangle exitRectangle = new Rectangle(exitX, exitY, 64, 64);
                     if (game.collisionCheck(game.getPlayer(), exitRectangle)) {
+                        sound.stopWalkingSound();
                         game.setScreen(new YouWin(game)); // Transition to YouWin screen
+                        Won = true;
                         return; // Stop further rendering
                     }
                 }
@@ -173,6 +170,8 @@ public class GameScreen implements Screen {
 
         if (game.getPlayer().isDead()) { // Check if the player has no lives left
             game.setScreen(new YouLose(game));  // Transition to the "You Lose" screen
+            sound.stopWalkingSound();
+            Lost = true;
             return; // Stop further rendering of the game screen
         }
 
@@ -377,6 +376,13 @@ public class GameScreen implements Screen {
         game.getSpriteBatch().end();
     }
 
+    public boolean Won(){
+        return Won;
+    }
+
+    public boolean Lost(){
+        return Lost;
+    }
 
     @Override
     public void resize(int width, int height) {
@@ -401,6 +407,7 @@ public class GameScreen implements Screen {
 
     @Override
     public void dispose() {
+        soundEffects.dispose();
     }
 }
 

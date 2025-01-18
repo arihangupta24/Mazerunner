@@ -2,6 +2,7 @@ package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
@@ -32,6 +33,8 @@ public class MenuScreen implements Screen {
     private float backgroundOffsetX = 0f; // Offset for scrolling background
 
     private float stationaryTime = 0f; // Timer for keeping the trees stationary
+    private boolean isMusicMuted = false; // State for music mute/unmute
+    private SoundEffects sound;
 
     public MenuScreen(MazeRunnerGame game) {
         this.game = game;
@@ -43,6 +46,7 @@ public class MenuScreen implements Screen {
         backgroundTexture = new Texture(Gdx.files.internal("menu_background.png")); // Background image
         treeTexture = new Texture(Gdx.files.internal("Tree1.png")); // Tree image
         characterSheet = new Texture(Gdx.files.internal("John.png")); // Character sprite sheet
+        sound = new SoundEffects(); // Initialize sound effects
 
         // Create the walking animation
         createCharacterAnimation();
@@ -71,6 +75,7 @@ public class MenuScreen implements Screen {
         goToGameButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
+                sound.playClicking(); // Play clicking sound
                 game.goToGame();
             }
         });
@@ -85,7 +90,19 @@ public class MenuScreen implements Screen {
         levelSelectorButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
+                sound.playClicking(); // Play clicking sound
                 game.setScreen(new LevelSelector(game)); // Switch to Level Selector Screen
+            }
+        });
+
+        // "Mute Music" button
+        TextButton muteButton = new TextButton(getMusicButtonText(), game.getSkin());
+        table.add(muteButton).padBottom(10).row();
+        muteButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                game.toggleMusic();
+                muteButton.setText(getMusicButtonText());
             }
         });
 
@@ -105,7 +122,11 @@ public class MenuScreen implements Screen {
         batch = game.getSpriteBatch(); // Use the game's sprite batch
     }
 
-    /**
+    private String getMusicButtonText() {
+        return game.isMusicMuted() ? "Unmute Music" : "Mute Music";
+    }
+
+/**
      * Draws the scrolling background by rendering it twice side by side.
      */
     private void drawScrollingBackground(SpriteBatch batch) {
