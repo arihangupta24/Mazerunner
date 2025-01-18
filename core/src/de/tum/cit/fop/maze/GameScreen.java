@@ -95,6 +95,8 @@ public class GameScreen implements Screen {
         hitboxTest = new Rectangle(300, 100, 64, 64);
         isPaused = false;
 
+
+
         // Load level data
         levelData = LevelLoader.loadLevel(levelFile); // Load level from the file
         game.setMazeLayout(levelData);
@@ -127,7 +129,47 @@ public class GameScreen implements Screen {
         lifeIcon = new TextureRegion(lifeIconTexture);
         Texture lifeIconBef = new Texture("heart_empty.png");
         lifeBef = new TextureRegion(lifeIconBef);
+
     }
+
+
+    public void reset() {
+        // Reset player state
+        game.getPlayer().setLives(3); // Reset lives to initial value
+        game.getPlayer().setPosition(0, 0); // Reset player position to the starting point
+        game.getPlayer().setIFrames(0); // Clear invincibility frames
+        game.getPlayer().stopMovement(); // Ensure player is stationary
+
+        // Update the hitbox position after resetting
+        game.getPlayer().getHitbox().setPosition(10, 30);
+
+        // Reset collectibles
+        keyCollected = false;
+        lifeCollected = false;
+        keys = 0;
+        lives = 1;
+
+        // Reset timers and level variables
+        levelTime = 100f; // Reset timer to 2 minutes
+        timeUp = false;
+        timeUpCounter = 0f;
+        showMainMenuButton = false;
+
+        // Reload level data
+        levelData = LevelLoader.loadLevel(game.getFilename()); // Reload level from file
+        game.setMazeLayout(levelData);
+        game.loadAllMazeElements(); // Reload all game elements (e.g., enemies, traps, collectibles)
+
+        // Reinitialize key and life items
+        Texture keyTexture = new Texture("key.png");
+        TextureRegion keyRegion = new TextureRegion(keyTexture);
+        keyItem = new Collectables(64, 640, keyRegion, true);
+
+        Texture lifeTexture = new Texture("heart_full.png");
+        TextureRegion lifeRegion = new TextureRegion(lifeTexture);
+        lifeItem = new Collectables(400, 750, lifeRegion, false, true);
+    }
+
 
     @Override
     public void render(float delta) {
@@ -148,6 +190,7 @@ public class GameScreen implements Screen {
         }
 
         ScreenUtils.clear(0, 0, 0, 1);
+
 
 
         // Update camera position

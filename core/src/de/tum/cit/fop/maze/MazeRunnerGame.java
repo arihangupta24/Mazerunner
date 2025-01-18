@@ -133,6 +133,9 @@ public class MazeRunnerGame extends Game {
      * Switches to the game screen.
      */
     public void goToGame() {
+        if(Filename == null){
+            Filename = "maps/Level-1.properties";
+        }
         this.setScreen(new GameScreen(this,Filename)); // Set the current screen to GameScreen
         if (menuScreen != null) {
             menuScreen.dispose(); // Dispose the menu screen if it exists
@@ -374,11 +377,11 @@ public class MazeRunnerGame extends Game {
         }
 
         //also for testing hitbox stuff
-//        private void loadHearts () {
-//            fullhearts = new TextureRegion(new Texture(Gdx.files.internal("heart_full.png")));
-//            emptyhearts = new TextureRegion(new Texture(Gdx.files.internal("heart_empty.png")));
-//            healthCheck(0);
-//        }
+        private void loadHearts () {
+            fullhearts = new TextureRegion(new Texture(Gdx.files.internal("heart_full.png")));
+            emptyhearts = new TextureRegion(new Texture(Gdx.files.internal("heart_empty.png")));
+
+        }
 
 
         /**
@@ -445,4 +448,9 @@ public class MazeRunnerGame extends Game {
     public void setFilename(String filename) {
         Filename = filename;
     }
+
+    public String getFilename() {
+        return Filename;
+    }
+
 }

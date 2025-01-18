@@ -74,9 +74,24 @@ public class YouWin implements Screen {
         nextLevelButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                game.goToLevel("next_level_file.txt"); // Replace with actual next level file
+                // Extract current level number and increment it
+                String currentFilename = game.getFilename();
+                if (currentFilename != null && currentFilename.matches(".*Level-(\\d+)\\.properties")) {
+                    int currentLevel = Integer.parseInt(currentFilename.replaceAll(".*Level-(\\d+)\\.properties", "$1"));
+                    int nextLevel = currentLevel + 1;
+                    String nextFilename = "maps/Level-" + nextLevel + ".properties";
+
+                    // Load the next level
+                    game.setFilename(nextFilename);
+                    game.goToLevel(nextFilename);
+                } else {
+                    // Default fallback if filename format is invalid
+                    game.setFilename("maps/Level-1.properties");
+                    game.goToGame();
+                }
             }
         });
+
 
         // "Main Menu" button
         TextButton mainMenuButton = new TextButton("Main Menu", skin);

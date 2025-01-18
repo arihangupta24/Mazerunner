@@ -34,6 +34,11 @@ public class Player extends Character {
     public int getLives() {
         return this.lives;
     }
+    public void reset(){
+        this.hitbox.setPosition(position.x, position.y);
+        this.lives = 6;
+        this.currentDirection = 'i';
+    }
 
     public void loadAttackAnimations() {
         int attackWidth = animWidth + 12;
