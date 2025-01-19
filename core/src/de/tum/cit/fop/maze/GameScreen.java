@@ -54,6 +54,7 @@ public class GameScreen implements Screen {
 
     //max health of player
     public static int maxHealth = 100;
+    private Minimap minimap;
 
     //power up initial
     public int initialPower = 0;
@@ -66,11 +67,9 @@ public class GameScreen implements Screen {
 
     public GameScreen(MazeRunnerGame game, String levelFile) {
         this.game = game;
-
         camera = new OrthographicCamera();
         guiCamera = new OrthographicCamera();
         guiCamera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-
         camera.setToOrtho(false);
         camera.zoom = 1.5f;
 
@@ -84,6 +83,8 @@ public class GameScreen implements Screen {
         levelData = LevelLoader.loadLevel(levelFile); // Load level from the file
         game.setMazeLayout(levelData);
         game.loadAllMazeElements();
+
+        minimap = new Minimap(game.getMazeLayout(), camera);
 
         //rendering the key on maze
         Texture keyTexture = new Texture("key.png");
@@ -145,11 +146,10 @@ public class GameScreen implements Screen {
     @Override
     public void render(float delta) {
 
-
-
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             game.goToMenu();
         }
+
         // Check if the player has won
         if (keyCollected) {
             for (Map.Entry<Map.Entry<Integer, Integer>, Integer> entry : game.getMazeLayout().entrySet()) {
@@ -167,6 +167,7 @@ public class GameScreen implements Screen {
                 }
             }
         }
+
 
         if (game.getPlayer().isDead()) { // Check if the player has no lives left
             game.setScreen(new YouLose(game));  // Transition to the "You Lose" screen
@@ -296,7 +297,13 @@ public class GameScreen implements Screen {
         }
 
         game.getSpriteBatch().end();
+
+        // Render the minimap
+        minimap.render(game.getPlayer().getX(), game.getPlayer().getY());
+
         game.getSpriteBatch().setProjectionMatrix(guiCamera.combined);
+
+        //******************Start GUI***************
         game.getSpriteBatch().begin();
 
 
@@ -386,7 +393,11 @@ public class GameScreen implements Screen {
 
     @Override
     public void resize(int width, int height) {
+
         camera.setToOrtho(false);
+        guiCamera.setToOrtho(false, width, height);
+        minimap.resize(null); // No viewport needed unless explicitly managed
+
     }
 
     @Override
@@ -407,7 +418,10 @@ public class GameScreen implements Screen {
 
     @Override
     public void dispose() {
-        soundEffects.dispose();
+
+        camera.setToOrtho(false);
+        minimap.dispose();
+
     }
 }
 

@@ -102,7 +102,7 @@ public class MazeRunnerGame extends Game {
         // Initialize background music
         backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("sunshineskirmish.mp3"));
         backgroundMusic.setLooping(true);
-        backgroundMusic.setVolume(0.5f);
+        backgroundMusic.setVolume(0.2f);
         backgroundMusic.play();
 
 
