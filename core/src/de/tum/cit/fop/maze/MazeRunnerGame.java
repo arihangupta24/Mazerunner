@@ -59,15 +59,19 @@ public class MazeRunnerGame extends Game {
     private TextureRegion floorRegion2;
     private TextureRegion trapRegion;
     private TextureRegion keyRegion;
+    private TextureRegion explosionRegion;
 
     private TextureRegion closedGateRegion;
     private Animation<TextureRegion> doorAnimation;
+    private  Animation<TextureRegion> explosionAnimation;
 
     private Animation<TextureRegion> trapAnimation;
     private Music backgroundMusic;
 
+    private Shadow testShadow;
     private String Filename;
     private boolean isMusicMuted = false; // Global mute state
+    private boolean isPaused;
 
     /**
      * Constructor for MazeRunnerGame.
@@ -78,6 +82,8 @@ public class MazeRunnerGame extends Game {
         super();
 
     }
+
+
 
     /**
      * Called when the game is created. Initializes the SpriteBatch and Skin.
@@ -90,6 +96,9 @@ public class MazeRunnerGame extends Game {
         hearts = new Array<>();
         templatePlayer = new Player();
         activePlayer = new Player(); // Initialize the active player
+        testShadow = new Shadow(0,0);
+
+        testShadow.loadWalkAnimations();
         templatePlayer.loadWalkAnimations();
         templatePlayer.loadAttackAnimations();
         objects = new ArrayList<>();
@@ -99,6 +108,8 @@ public class MazeRunnerGame extends Game {
         keyRegion = new TextureRegion(new Texture(Gdx.files.internal("key.png")));
         exitPosition = new Vector2();
         exitBounds = new Rectangle();
+        isPaused = false;
+
 
         sound = new SoundEffects();
 
@@ -195,11 +206,13 @@ public class MazeRunnerGame extends Game {
         floorRegion2 = new TextureRegion((jungleWalls), 22 * 7, 22, 22, 22);
         closedGateRegion = new TextureRegion((jungleWalls), 0, 22 * 3, 22, 22);
         trapRegion = new TextureRegion(new Texture(Gdx.files.internal("Spike_Traps.png")));
+        explosionRegion = new TextureRegion(new Texture(Gdx.files.internal("explosion.png")));
     }
 
     private void loadAnimatedTextures() {
         Array<TextureRegion> animatedTrapTextures = new Array<>();
         Array<TextureRegion> animatedGateTextures = new Array<>();
+        Array<TextureRegion> animatedExplosionTextures = new Array<>();
         int offset;
         for (int i = 0; i < 8; i++) {
             if (i == 0) offset = 0;
@@ -207,8 +220,12 @@ public class MazeRunnerGame extends Game {
             animatedTrapTextures.add(new TextureRegion(trapRegion, (i * 32) + offset, 0, 32, 32));
             animatedGateTextures.add(new TextureRegion(jungleWalls, i * 22, 3*22, 22, 22));
         }
+        for (int i = 0; i < 10; i++) {
+            animatedExplosionTextures.add(new TextureRegion(explosionRegion, i * 128, 0, 128, 80));
+        }
         trapAnimation = new Animation(0.1f, animatedTrapTextures);
         doorAnimation = new Animation(0.1f, animatedGateTextures);
+        explosionAnimation = new Animation<>(0.1f, animatedExplosionTextures);
     }
 
     public boolean collisionCheck(Character character, Rectangle wall) {
@@ -342,11 +359,13 @@ public class MazeRunnerGame extends Game {
         }
 
     public void renderPauseMenu(){
+        rectRenderer.setProjectionMatrix(spriteBatch.getProjectionMatrix());
         rectRenderer.begin(ShapeRenderer.ShapeType.Filled);
         rectRenderer.setColor(0, 0, 0, 0.5f); // Black with 50% opacity
         rectRenderer.rect(0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         rectRenderer.end();
     }
+
 
 
     public void check () {
@@ -383,7 +402,7 @@ public class MazeRunnerGame extends Game {
                 if(collisionCheck(enemy, activePlayer.getAttackHitbox())){
                     enemy.healthChange(-1);
                 }
-                if(collisionCheck(activePlayer, enemy.getHitbox())){
+                if((collisionCheck(activePlayer, enemy.getHitbox())) && !enemy.isDead()){
                     activePlayer.healthChange(-1);
                 }
             }
@@ -405,7 +424,6 @@ public class MazeRunnerGame extends Game {
             for (Character character : characters) {
                 rectRenderer.rect(character.getHitbox().x, character.getHitbox().y, character.getHitbox().width, character.getHitbox().height);
             }
-            rectRenderer.end();
         }
 
         //also for testing hitbox stuff
@@ -448,6 +466,10 @@ public class MazeRunnerGame extends Game {
 
         public MazeObjects getJungleWall () {
             return this.Wall;
+        }
+
+        public List<Character> getCharacters () {
+            return characters;
         }
 
         public MazeObjects getJungleFloor () {
@@ -497,4 +519,23 @@ public class MazeRunnerGame extends Game {
         return isMusicMuted;
     }
 
+    public boolean isPaused() {
+        return isPaused;
+    }
+    public void setPaused (boolean paused) {
+            isPaused = paused;
+    }
+
+    public ShapeRenderer getRectRenderer() {
+        return rectRenderer;
+    }
+
+    public Shadow getTestShadow() {
+        return testShadow;
+    }
+    public Animation<TextureRegion> getExplosionAnimation(){
+            return explosionAnimation;
+    }
 }
+
+

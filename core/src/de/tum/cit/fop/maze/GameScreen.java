@@ -17,6 +17,7 @@ import java.util.Map;
 public class GameScreen implements Screen {
 
     private final MazeRunnerGame game;
+    private Event currentEvent;
     private final OrthographicCamera camera;
     private final OrthographicCamera guiCamera;
     private CameraState cameraState = CameraState.FOLLOW_PLAYER;
@@ -25,6 +26,7 @@ public class GameScreen implements Screen {
     private Vector2 targetPosition = new Vector2(); // Target for smooth transitions
     private boolean transitionTriggered = false; // Ensures transition happens only once
     private boolean hasShownExit = false; // Tracks whether the exit has been showcased
+
 
 
 
@@ -58,7 +60,6 @@ public class GameScreen implements Screen {
     private TextureRegion lifeBef;
     private TextureRegion flashIcon;
     private TextureRegion flashBef;
-    private boolean isPaused;
 
     private float barHeight = 80;  // Height of the floating bar
 
@@ -69,6 +70,7 @@ public class GameScreen implements Screen {
     private boolean timeUp = false; // Flag to control message display
     private float timeUpCounter = 0f; // Timer for showing the message
     private boolean showMainMenuButton = false; // Flag to control the button visibility
+    private boolean eventPause = false;
 
     //max health of player
     public static int maxHealth = 100;
@@ -86,23 +88,26 @@ public class GameScreen implements Screen {
     public GameScreen(MazeRunnerGame game, String levelFile) {
         this.game = game;
 
+
         camera = new OrthographicCamera();
         guiCamera = new OrthographicCamera();
         guiCamera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
 
         camera.setToOrtho(false);
-        camera.zoom = 1.5f;
+        camera.zoom = 0.5f;
+        guiCamera.zoom = 0.5f;
 
 
 
         // Get the font from the game's skin
         font = game.getSkin().getFont("font");
         hitboxTest = new Rectangle(300, 100, 64, 64);
-        isPaused = false;
+        game.setPaused(false);
 
         sound = new SoundEffects();
 
 
+        currentEvent = new Event();
         // Load level data
         levelData = LevelLoader.loadLevel(levelFile); // Load level from the file
         game.setMazeLayout(levelData);
@@ -153,6 +158,12 @@ public class GameScreen implements Screen {
         return true; // All enemies are defeated.
     }
 
+    public void reset() {
+        // Reset player state
+        game.getPlayer().setLives(6); // Reset lives to initial value
+        game.getPlayer().setPosition(0, 0); // Reset player position to the starting point
+        game.getPlayer().setIFrames(0); // Clear invincibility frames
+        game.getPlayer().stopMovement(); // Ensure player is stationary
 
     /**
      * Checks if the level was completed on time.
@@ -163,6 +174,28 @@ public class GameScreen implements Screen {
         return levelTime > 0; // Level completed with time remaining.
     }
 
+        // Reset timers and level variables
+        levelTime = 100f; // Reset timer to 2 minutes
+        timeUp = false;
+        timeUpCounter = 0f;
+        showMainMenuButton = false;
+        currentEvent = new Event();
+
+
+        // Reload level data
+        levelData = LevelLoader.loadLevel(game.getFilename()); // Reload level from file
+        game.setMazeLayout(levelData);
+        game.loadAllMazeElements(); // Reload all game elements (e.g., enemies, traps, collectibles)
+
+        // Reinitialize key and life items
+        Texture keyTexture = new Texture("key.png");
+        TextureRegion keyRegion = new TextureRegion(keyTexture);
+        keyItem = new Collectables(64, 640, keyRegion, true);
+
+        Texture lifeTexture = new Texture("heart_full.png");
+        TextureRegion lifeRegion = new TextureRegion(lifeTexture);
+        lifeItem = new Collectables(400, 750, lifeRegion, false, true);
+    }
 
 
     @Override
@@ -171,7 +204,7 @@ public class GameScreen implements Screen {
 
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
-            isPaused = !isPaused;
+            game.setPaused(!game.isPaused());
         }
         // Check if the player has won
 
@@ -281,6 +314,7 @@ public class GameScreen implements Screen {
 
         game.getSpriteBatch().begin();
 
+
         for (Map.Entry<Map.Entry<Integer, Integer>, Integer> entry : game.getMazeLayout().entrySet()) {
             if (entry.getValue() == 6 ||entry.getValue() == 4||entry.getValue() == 5||entry.getValue() == 1||entry.getValue() == 2) { // 6 represents the floor
                 int x = entry.getKey().getKey() * 64;
@@ -290,10 +324,16 @@ public class GameScreen implements Screen {
         }
 
         game.getSpriteBatch().draw(game.getFloorRegion2(), 0, 0, 1000, 1000);
-        if (!isPaused) {
+
+
+        if (!game.isPaused()) {
             game.allCollisionCheck(delta);
             game.attackCheck();
             game.renderAllElements(game.getSpriteBatch(), delta);
+
+            // game.getSpriteBatch().draw(new Texture("test.png"), game.getTestShadow().getX(), game.getTestShadow().getY(), 64, 64);
+
+
         }
         else game.renderAllElements(game.getSpriteBatch(), 0);
 
@@ -302,15 +342,14 @@ public class GameScreen implements Screen {
 //            showMainMenuButton = true;
         }
         if(keyCollected) {
-            timeSinceCollection++;
-
-
+            if(timeSinceCollection > 200) currentEvent.eventHandler(game, delta);
             for(AnimatedMazeObj animatedMazeObj: game.getAnimatedMazeObjs()){
                 animatedMazeObj.trigger(delta);
                 animatedMazeObj.deactivateHitbox();
             }
         }
        //game.hitboxTesting(game.getSpriteBatch()); // activate if you want to test out hitboxes
+
 
 
         if (!keyCollected) {
@@ -369,7 +408,8 @@ public class GameScreen implements Screen {
 
 
         //  Total time to complete the Level
-        if (!timeUp && !isPaused) {
+        if (!timeUp && !game.isPaused()) {
+            game.getPlayer().startMovement();
             levelTime -= delta;
             if (levelTime <= 0) {
                 timeUp = true;
@@ -438,15 +478,32 @@ public class GameScreen implements Screen {
             }
         }
 
-        if(isPaused){
-            game.renderPauseMenu();
-            font.draw(game.getSpriteBatch(), "Game Paused", Gdx.graphics.getWidth() -200, Gdx.graphics.getHeight() / 2f);
-            font.draw(game.getSpriteBatch(), "Press ESC to Resume", Gdx.graphics.getWidth() , Gdx.graphics.getHeight() / 2f);
+        if(keyCollected) {
+            timeSinceCollection++;
+            if (timeSinceCollection < 199) {
+                game.setPaused(true);
+                eventPause = true;
+                font.draw(game.getSpriteBatch(),"NEW EVENT", Gdx.graphics.getWidth() / 2 - 100, Gdx.graphics.getHeight() / 2);
+                font.draw(game.getSpriteBatch(), currentEvent.EventInfo(), Gdx.graphics.getWidth() / 2 - 100, Gdx.graphics.getHeight() / 2 - 50);
+
+
+
+            } else if (timeSinceCollection == 200){
+                game.setPaused(false);
+                eventPause = false;
+            }
+        }
+
+        if(game.isPaused() && !eventPause){
+            font.draw(game.getSpriteBatch(), "Game Paused", Gdx.graphics.getWidth() / 2 - 100, Gdx.graphics.getHeight() / 2);
+            font.draw(game.getSpriteBatch(), "Press ESC to Resume", Gdx.graphics.getWidth() / 2 - 100, Gdx.graphics.getHeight() / 2 - 50);
+
         }
 
 
 //        game.renderAllElements(game.getSpriteBatch(), delta);
         // Switch back to the game world rendering matrix
+
         game.getSpriteBatch().end();
     }
 
