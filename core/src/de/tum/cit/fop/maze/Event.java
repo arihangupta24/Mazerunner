@@ -1,6 +1,7 @@
 package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
 
 public class Event {
@@ -14,7 +15,7 @@ public class Event {
         eventClock = 0;
         currentEvent = eventList[MathUtils.random(eventList.length-1)];
         eventShadow = new Shadow(0,0);
-        bombTimer = 10f;
+        bombTimer = 30f;
     }
 
     public void drawEventInfo(String info){
@@ -94,11 +95,14 @@ public class Event {
 
     public void timerEvent(MazeRunnerGame game, float delta) {
         if (!game.isPaused()) bombTimer -= delta;
-        game.getSkin().getFont("font").draw(game.getSpriteBatch(), "TIME LEFT: " + String.format("%.1f", bombTimer), Gdx.graphics.getWidth()/2, Gdx.graphics.getHeight() - 180);
         if(bombTimer <= 0){
-            game.getSpriteBatch().draw(game.getExplosionAnimation().getKeyFrame(-bombTimer),0,0, Gdx.graphics.getWidth(),Gdx.graphics.getHeight());
+            game.getSpriteBatch().draw(game.getExplosionAnimation().getKeyFrame(-bombTimer),0,0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         }
         if(bombTimer <= -1f) game.goToYouLose();
+    }
+
+    public void timerBomb(MazeRunnerGame game) {
+        if(bombTimer < 30f && bombTimer > 0) game.getSkin().getFont("font").draw(game.getSpriteBatch(), "TIME LEFT: " + String.format("%.1f", bombTimer), Gdx.graphics.getWidth()/2, Gdx.graphics.getHeight() - 180);
     }
 
 }

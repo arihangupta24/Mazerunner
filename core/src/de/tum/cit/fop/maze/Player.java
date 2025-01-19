@@ -73,35 +73,27 @@ public class Player extends Character {
 
     @Override
     public void move(float delta) {
-        if (!canMove) return;
+
 
         char direction = 'i'; // Default to idle
-         // Track if the player is moving
+        isMoving = false; // Track if the player is moving
 
-        if (Gdx.input.isKeyPressed(Input.Keys.UP) || Gdx.input.isKeyPressed(Input.Keys.W)) {
-            direction = 'u';
-            isMoving = true;
-        } else if (Gdx.input.isKeyPressed(Input.Keys.DOWN) || Gdx.input.isKeyPressed(Input.Keys.S)) {
-            direction = 'd';
-            isMoving = true;
-        } else if (Gdx.input.isKeyPressed(Input.Keys.LEFT) || Gdx.input.isKeyPressed(Input.Keys.A)) {
-            direction = 'l';
-            isMoving = true;
-        } else if (Gdx.input.isKeyPressed(Input.Keys.RIGHT) || Gdx.input.isKeyPressed(Input.Keys.D)) {
-            direction = 'r';
-            isMoving = true;
-        }
-
-        // Handle walking sound
-        if (isMoving) {
-            if (!sound.isWalkingPlaying()) { // Start the sound if it's not already playing
-                sound.Walking();
-            }
-        } else {
-            if (sound.isWalkingPlaying()) { // Stop the sound if the player stops moving
-                sound.stopWalkingSound();
+        if(canMove) {
+            if (Gdx.input.isKeyPressed(Input.Keys.UP) || Gdx.input.isKeyPressed(Input.Keys.W)) {
+                direction = 'u';
+                isMoving = true;
+            } else if (Gdx.input.isKeyPressed(Input.Keys.DOWN) || Gdx.input.isKeyPressed(Input.Keys.S)) {
+                direction = 'd';
+                isMoving = true;
+            } else if (Gdx.input.isKeyPressed(Input.Keys.LEFT) || Gdx.input.isKeyPressed(Input.Keys.A)) {
+                direction = 'l';
+                isMoving = true;
+            } else if (Gdx.input.isKeyPressed(Input.Keys.RIGHT) || Gdx.input.isKeyPressed(Input.Keys.D)) {
+                direction = 'r';
+                isMoving = true;
             }
         }
+        walkSound();
 
         currentDirection = direction;
         super.move(delta, direction);
@@ -120,6 +112,17 @@ public class Player extends Character {
         return false;
     }
 
+    public void walkSound(){
+        if (isMoving) {
+            if (!sound.isWalkingPlaying()) { // Start the sound if it's not already playing
+                sound.Walking();
+            }
+        } else {
+            if (sound.isWalkingPlaying()) { // Stop the sound if the player stops moving
+                sound.stopWalkingSound();
+            }
+        }
+    }
     public void stopMovement() {
         this.canMove = false;
     }

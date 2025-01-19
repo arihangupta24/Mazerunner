@@ -120,7 +120,7 @@ public class MazeRunnerGame extends Game {
         // Initialize background music
         backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("sunshineskirmish.mp3"));
         backgroundMusic.setLooping(true);
-        backgroundMusic.setVolume(0.5f);
+        backgroundMusic.setVolume(0.1f);
         backgroundMusic.play();
 
 
@@ -466,10 +466,6 @@ public class MazeRunnerGame extends Game {
 
         public MazeObjects getJungleWall () {
             return this.Wall;
-        }
-
-        public List<Character> getCharacters () {
-            return characters;
         }
 
         public MazeObjects getJungleFloor () {
