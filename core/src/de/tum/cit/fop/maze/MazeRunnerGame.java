@@ -303,7 +303,7 @@ public class MazeRunnerGame extends Game {
                 case 4: // Enemy
                     characters.add(new Enemy(activePlayer, column, row));
                     break;
-                case 5: // Collectable
+                case 5: // KEY
                     objects.add(new Collectables(column, row, keyRegion, true, false));
                     break;
 
@@ -392,7 +392,7 @@ public class MazeRunnerGame extends Game {
     /**
      * Reduces the player's health by half a heart and handles life count and game-over conditions.
      */
-    private void reduceHealth() {
+    public void reduceHealth() {
         // Decrease health by half a heart (assuming full health is represented as an integer)
         if(!activePlayer.isInvincible())
         setHealth(gethealth() - 1);
@@ -425,7 +425,7 @@ public class MazeRunnerGame extends Game {
                 }
 
                 // Enemy attacks player
-                if (collisionCheck(activePlayer, enemy.getHitbox())) {
+                if (collisionCheck(activePlayer, enemy.getHitbox()) && !enemy.isDead()) {
                     reduceHealth(); // Reduce player's health by half a heart
                 }
             }

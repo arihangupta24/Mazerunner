@@ -80,7 +80,7 @@ public class Event {
         }
 
         if(game.collisionCheck(game.getPlayer(), eventShadow.getHitbox()) && !game.isPaused())
-            game.getPlayer().healthChange(-1);
+            game.reduceHealth();
     }
 
     public void bananaEvent(MazeRunnerGame game, float delta) {

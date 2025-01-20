@@ -62,6 +62,7 @@ public class GameScreen implements Screen {
     private TextureRegion flashIcon;
     private TextureRegion flashBef;
 
+    private TextureRegion infiniteFlash;
     private TextureRegion flash100Icon;
     private TextureRegion flash75Icon;
     private TextureRegion flash50Icon;
@@ -128,9 +129,9 @@ public class GameScreen implements Screen {
         soundEffects = new SoundEffects();
 
         //rendering flash on maze
-        Texture flashTexture = new Texture("flash_100%.png");
-        TextureRegion flashRegion = new TextureRegion(flashTexture);
-        flashItem = new Collectables(64, 440, flashRegion, false);
+        Texture flashTexture = new Texture("flash_powerup.png");
+         infiniteFlash = new TextureRegion(flashTexture);
+        flashItem = new Collectables(64, 440, infiniteFlash, false);
 
         // Initialize the flash textures in the constructor
         Texture flash100Texture = new Texture("flash_100%.png");
@@ -243,6 +244,7 @@ public class GameScreen implements Screen {
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             game.setPaused(!game.isPaused());
+            game.getPlayer().setCanMove(!game.isPaused());
         }
         // Check if the player has won
 
@@ -256,6 +258,7 @@ public class GameScreen implements Screen {
 
                     Rectangle exitRectangle = new Rectangle(exitX, exitY, 64, 64);
                     if (game.collisionCheck(game.getPlayer(), exitRectangle)) {
+                        game.getPlayer().setCanMove(false);
                         game.setScreen(new YouWin(game)); // Transition to YouWin screen
                         Won = true;
                         return; // Stop further rendering
@@ -420,7 +423,7 @@ public class GameScreen implements Screen {
 
 
         // Check if the player collects the flash item
-        if (game.collisionCheck(game.getPlayer(), flashItem.getMazeRectangle()) && !flashItem.isCollected()) {
+      /*  if (game.collisionCheck(game.getPlayer(), flashItem.getMazeRectangle()) && !flashItem.isCollected()) {
             flashCollected = true; // Mark flash item as collected
             canSprint = true;      // Enable sprinting
             sprintTimer = maxSprintDuration; // Set sprint time, but it won't start decreasing yet
@@ -436,7 +439,7 @@ public class GameScreen implements Screen {
             }
         } else {
             game.getPlayer().move(delta * 0.5f);  // Normal speed
-        }
+        } */
 
         updateCamera(delta);
         game.getSpriteBatch().end();
@@ -446,7 +449,6 @@ public class GameScreen implements Screen {
 
         //  Total time to complete the Level
         if (!timeUp && !game.isPaused()) {
-            game.getPlayer().startMovement();
             levelTime -= delta;
             if (levelTime <= 0) {
                 timeUp = true;
@@ -506,22 +508,32 @@ public class GameScreen implements Screen {
 
         // Display the remaining sprint time using flash images
         if (flashCollected) {
-            if (sprintTimer >= 5f) {
+            sprintTimer+= delta;
+            if(sprintTimer < 10f) {
+                game.getPlayer().setSprintPower(true);
+                game.getSpriteBatch().draw(infiniteFlash, 130, Gdx.graphics.getHeight() - 220, 48, 48);
+
+            }
+            else{
+                game.getPlayer().setSprintPower(false);
+                flashCollected = false;
+                sprintTimer = 0;
+            }
+        }
+        else{
+            if (game.getPlayer().getSprintClock() >= 160) {
                 game.getSpriteBatch().draw(flash100Icon, 130, Gdx.graphics.getHeight() - 220, 48, 48);
             }
-            else if (sprintTimer > 3.5f) {
+            else if (game.getPlayer().getSprintClock() > 120) {
                 game.getSpriteBatch().draw(flash75Icon, 130, Gdx.graphics.getHeight() - 220, 48, 48);
-            } else if (sprintTimer > 2f) {
+            } else if (game.getPlayer().getSprintClock() > 80) {
                 game.getSpriteBatch().draw(flash50Icon, 130, Gdx.graphics.getHeight() - 220, 48, 48);
-            } else if (sprintTimer > 0.5f) {
+            } else if (game.getPlayer().getSprintClock() > 40) {
                 game.getSpriteBatch().draw(flash25Icon, 130, Gdx.graphics.getHeight() - 220, 48, 48);
             } else {
                 game.getSpriteBatch().draw(flash0Icon, 130, Gdx.graphics.getHeight() - 220, 48, 48);
             }
 
-        } else {
-            // If the flash item has not been collected, show 0%
-            game.getSpriteBatch().draw(flash0Icon, 130, Gdx.graphics.getHeight() - 220, 48, 48);
         }
 
         // Add text "Sprint left"
@@ -544,6 +556,7 @@ public class GameScreen implements Screen {
             if (timeSinceCollection < 150) {
                 cameraState = CameraState.SHOW_EXIT;
                 game.setPaused(true);
+                game.getPlayer().stopMovement();
                 eventPause = true;
             }
             if(timeSinceCollection > 150 && timeSinceCollection < 300) {
@@ -553,6 +566,7 @@ public class GameScreen implements Screen {
             }
             else if (timeSinceCollection == 300){
                 game.setPaused(false);
+                game.getPlayer().startMovement();
                 eventPause = false;
             }
         }

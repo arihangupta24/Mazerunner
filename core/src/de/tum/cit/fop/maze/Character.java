@@ -135,6 +135,8 @@ public class Character {
      */
     public void move(float delta, char direction) {
         if(isDead()){
+            hitbox.setPosition(-100,-100);
+            currentDirection = 'i';
             return;
         }
         float deltaX = 0;

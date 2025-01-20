@@ -20,11 +20,13 @@ public class Player extends Character {
     private int sprintClock;
     private float offsetX;
     private float offsetY;
+    private int sprintdelay;
     private int lives;
     private int initialLives;
     boolean canMove = true;
     private SoundEffects sound;
     boolean isMoving = false;
+    boolean sprintPower = false;
 
     public Player() {
         super(1000, 120, "player.png", 32, 19, 6, 4);
@@ -33,6 +35,7 @@ public class Player extends Character {
         sprintClock = 120;
         this.lives = initialLives;
         sound = new SoundEffects();
+        sprintdelay = 0;
     }
 
     public void totalLives(int amount) {
@@ -73,12 +76,12 @@ public class Player extends Character {
 
     @Override
     public void move(float delta) {
-
-
+        if(isDead()) canMove = false;
         char direction = 'i'; // Default to idle
         isMoving = false; // Track if the player is moving
 
         if(canMove) {
+
             if (Gdx.input.isKeyPressed(Input.Keys.UP) || Gdx.input.isKeyPressed(Input.Keys.W)) {
                 direction = 'u';
                 isMoving = true;
@@ -102,13 +105,16 @@ public class Player extends Character {
 
     public boolean sprint() {
         if (Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT) || Gdx.input.isKeyPressed(Input.Keys.SHIFT_RIGHT)) {
+            if(sprintPower) return true;
+            sprintdelay = 0;
             if(sprintClock > 0 && currentDirection != 'i'){
                 sprintClock--;
                 return true;
             }
         }
-        sprintClock++;
-        if (sprintClock > 120) sprintClock = 120;
+        sprintdelay++;
+        if(sprintdelay > 50) sprintClock++;
+        if (sprintClock > 200) sprintClock = 200;
         return false;
     }
 
@@ -213,5 +219,18 @@ public class Player extends Character {
 
     public boolean isInvincible(){
         return iFrames > 0;
+    }
+
+    public int getSprintClock() {
+        return sprintClock;
+    }
+    public void setCanMove(boolean move){
+        this.canMove = move;
+    }
+    public boolean getCanMove(){
+        return canMove;
+    }
+    public void setSprintPower(boolean sprintPower) {
+        this.sprintPower = sprintPower;
     }
 }
