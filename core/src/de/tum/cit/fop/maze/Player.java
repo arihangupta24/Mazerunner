@@ -174,4 +174,8 @@ public class Player extends Character {
     public Rectangle getAttackHitbox() {
         return attackHitbox;
     }
+
+    public boolean isInvincible(){
+        return iFrames > 0;
+    }
 }
