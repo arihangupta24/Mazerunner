@@ -3,6 +3,7 @@ package de.tum.cit.fop.maze;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.Camera;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -214,11 +215,12 @@ public class GameScreen implements Screen {
                 if (entry.getValue() == 2) { // Exit tile
                     int exitX = entry.getKey().getKey() * 64;
                     int exitY = entry.getKey().getValue() * 64;
+                    targetPosition.set(exitX, exitY);
 
                     Rectangle exitRectangle = new Rectangle(exitX, exitY, 64, 64);
                     if (game.collisionCheck(game.getPlayer(), exitRectangle)) {
-                            game.setScreen(new YouWin(game)); // Transition to YouWin screen
-                            Won = true;
+                        game.setScreen(new YouWin(game)); // Transition to YouWin screen
+                        Won = true;
                         return; // Stop further rendering
                     }
                 }
@@ -273,8 +275,6 @@ public class GameScreen implements Screen {
         float cameraX = Math.max(minX+64 + Gdx.graphics.getWidth() / 2, Math.min(playerX, maxX-64 - Gdx.graphics.getWidth() / 2));
         float cameraY = Math.max(minY+64 + Gdx.graphics.getHeight() / 2, Math.min(playerY, maxY-64 - Gdx.graphics.getHeight() / 2));
 
-
-        game.getSpriteBatch().setProjectionMatrix(camera.combined);
 
         game.getSpriteBatch().setProjectionMatrix(camera.combined);
 
@@ -338,12 +338,13 @@ public class GameScreen implements Screen {
 //            showMainMenuButton = true;
         }
         if(keyCollected) {
-
-            if(timeSinceCollection > 200) currentEvent.eventHandler(game, delta);
-            for(AnimatedMazeObj animatedMazeObj: game.getAnimatedMazeObjs()){
-                animatedMazeObj.trigger(delta);
-                animatedMazeObj.deactivateHitbox();
+            if (timeSinceCollection > 50) {
+                for (AnimatedMazeObj animatedMazeObj : game.getAnimatedMazeObjs()) {
+                    animatedMazeObj.trigger(delta);
+                    animatedMazeObj.deactivateHitbox();
+                }
             }
+            if(timeSinceCollection > 300) currentEvent.eventHandler(game, delta);
         }
        //game.hitboxTesting(game.getSpriteBatch()); // activate if you want to test out hitboxes
 
@@ -398,7 +399,6 @@ public class GameScreen implements Screen {
             game.getPlayer().move(delta * 0.5f);  // Normal speed
         }
 
-        camera.update();
         updateCamera(delta);
         game.getSpriteBatch().end();
         game.getSpriteBatch().setProjectionMatrix(guiCamera.combined);
@@ -478,15 +478,17 @@ public class GameScreen implements Screen {
 
         if(keyCollected) {
             timeSinceCollection++;
-            if (timeSinceCollection < 199) {
+            if (timeSinceCollection < 150) {
+                cameraState = CameraState.SHOW_EXIT;
                 game.setPaused(true);
                 eventPause = true;
-                font.draw(game.getSpriteBatch(),"NEW EVENT", Gdx.graphics.getWidth() / 2 - 100, Gdx.graphics.getHeight() / 2);
+            }
+            if(timeSinceCollection > 150 && timeSinceCollection < 300) {
+                cameraState = CameraState.FOLLOW_PLAYER;
+                font.draw(game.getSpriteBatch(), "NEW EVENT", Gdx.graphics.getWidth() / 2 - 100, Gdx.graphics.getHeight() / 2);
                 font.draw(game.getSpriteBatch(), currentEvent.EventInfo(), Gdx.graphics.getWidth() / 2 - 100, Gdx.graphics.getHeight() / 2 - 50);
-
-
-
-            } else if (timeSinceCollection == 200){
+            }
+            else if (timeSinceCollection == 300){
                 game.setPaused(false);
                 eventPause = false;
             }
@@ -529,15 +531,16 @@ public class GameScreen implements Screen {
                     transitionTriggered = true;
                 }
 
-                cameraTransitionTimer += delta;
-                float progressToExit = Math.min(cameraTransitionTimer / TRANSITION_DURATION, 1f);
+                cameraTransitionTimer += delta/2;
+                float progressToExit = (cameraTransitionTimer / TRANSITION_DURATION);
+                if(progressToExit > 1f) progressToExit = 1f;
 
                 // Smoothly move camera towards exit door
                 camera.position.x = MathUtils.lerp(camera.position.x, targetPosition.x, progressToExit);
                 camera.position.y = MathUtils.lerp(camera.position.y, targetPosition.y, progressToExit);
 
                 // Transition complete
-                if (progressToExit >= 1f) {
+                if (progressToExit == 1f) {
                     cameraState = CameraState.FOLLOW_PLAYER;
                     cameraTransitionTimer = 0;
                     targetPosition.set(game.getPlayer().getX(), game.getPlayer().getY()); // Set target back to player
