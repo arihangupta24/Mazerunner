@@ -32,13 +32,12 @@ public class GameScreen implements Screen {
     private SoundEffects sound;
 
     private int keys = 0;  // Persistent key count
-    private int lives = 1; // Persistent life count
+    private int lives = 2; // Persistent life count
     private SoundEffects soundEffects;
 
     private TextureRegion keyIcon;
     private TextureRegion keyBef;
-//    private TextureRegion lifeIcon;
-//    private TextureRegion lifeBef;
+
     private TextureRegion flashIcon;
     private TextureRegion flashBef;
 
@@ -58,8 +57,6 @@ public class GameScreen implements Screen {
     private float timeUpCounter = 0f; // Timer for showing the message
     private boolean showMainMenuButton = false; // Flag to control the button visibility
 
-    //max health of player
-//    public static int maxHealth = 100;
 
     //power up initial
     public int initialPower = 0;
@@ -126,8 +123,8 @@ public class GameScreen implements Screen {
         flash0Icon = new TextureRegion(flash0Texture);
 
         // Initialize health and lives
-        lives = 1; // Set initial lives to 1
-        game.setHealth(2); // 2 half-hearts = 1 full heart (adjust according to your health system)
+//        lives = 3; // Set initial lives to 1
+        game.setHealth(4); // 2 half-hearts = 1 full heart (adjust according to your health system)
 
         // Initialize full heart texture
         Texture fullHeartTexture = new Texture("heart_full.png");
@@ -153,12 +150,6 @@ public class GameScreen implements Screen {
         keyIcon = new TextureRegion(keyIconTexture);
         Texture keyIconBef = new Texture("key_bef.png");
         keyBef = new TextureRegion(keyIconBef);
-
-        //rendering the heart on Bar below
-        Texture lifeIconTexture = new Texture("heart_full.png");
-        lifeIcon = new TextureRegion(lifeIconTexture);
-        Texture lifeIconBef = new Texture("heart_empty.png");
-        lifeBef = new TextureRegion(lifeIconBef);
 
     }
 
@@ -280,7 +271,6 @@ public class GameScreen implements Screen {
 
         if (game.getPlayer().isDead()){
             game.getPlayer().stopMovement();
-//            showMainMenuButton = true;
         }
         if(keyCollected) {
             for(AnimatedMazeObj animatedMazeObj: game.getAnimatedMazeObjs()){

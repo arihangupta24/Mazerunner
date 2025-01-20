@@ -309,7 +309,7 @@ public class MazeRunnerGame extends Game {
 
                             // Check if the attack hitbox overlaps with the player
                             if (collisionCheck(character, trap.getAttackRectangle())) {
-                                character.healthChange(-1); // Damage the player
+                                reduceHealth();
                             }
                         } else check = false;
                     }
@@ -358,19 +358,18 @@ public class MazeRunnerGame extends Game {
      */
     private void reduceHealth() {
         // Decrease health by half a heart (assuming full health is represented as an integer)
-        if(!player.isInvincible())
+        if(!activePlayer.isInvincible())
         setHealth(gethealth() - 1);
-        player.grantInvincibility();
+        activePlayer.grantInvincibility();
 
         // If health drops to 0, decrease lives and reset health if lives remain
         if (gethealth() <= 0) {
-            player.setLives(player.getLives() - 1); // Reduce a life
-            if (player.getLives() > 0) {
+            activePlayer.setLives(activePlayer.getLives() - 1); // Reduce a life
+            if (activePlayer.getLives() > 0) {
                 // Reset health for the next life (e.g., full health is 6)
                 setHealth(6);
             } else {
                 // If no lives left, the player is dead
-//                player.setDead(true);
                 goToYouLose(); // Switch to the "You Lose" screen
             }
         }
@@ -385,20 +384,17 @@ public class MazeRunnerGame extends Game {
         for (Character enemy : characters) {
             if (enemy instanceof Enemy) {
                 // Player attacks enemy
-                if (collisionCheck(enemy, player.getAttackHitbox())) {
+                if (collisionCheck(enemy, activePlayer.getAttackHitbox())) {
                     enemy.healthChange(-1); // Damage the enemy
                 }
 
                 // Enemy attacks player
-                if (collisionCheck(player, enemy.getHitbox())) {
+                if (collisionCheck(activePlayer, enemy.getHitbox())) {
                     reduceHealth(); // Reduce player's health by half a heart
                 }
             }
         }
     }
-
-
-
 
 
     //Testing-related methods
