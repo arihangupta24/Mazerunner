@@ -65,7 +65,7 @@ public class GameScreen implements Screen {
     private float sprintTimer = 0f;
     private final float maxSprintDuration = 5f; // Sprint lasts for 10 seconds
 
-    private int health = 4; // 2 full hearts (4 half-heart units)
+//    private int health = 4; // 2 full hearts (4 half-heart units)
     private TextureRegion fullHeartIcon;
     private TextureRegion halfHeartIcon;
     private TextureRegion emptyHeartIcon;
@@ -98,12 +98,12 @@ public class GameScreen implements Screen {
         keyCollected = false;
 
         //rendering flash on maze
-        Texture flashTexture = new Texture("flash.png");
+        Texture flashTexture = new Texture("flash_100%.png");
         TextureRegion flashRegion = new TextureRegion(flashTexture);
         flashItem = new Collectables(64, 440, flashRegion, false);
 
         // Initialize the flash textures in the constructor
-        Texture flash100Texture = new Texture("flash.png");
+        Texture flash100Texture = new Texture("flash_100%.png");
         flash100Icon = new TextureRegion(flash100Texture);
 
         Texture flash75Texture = new Texture("flash_75%.png");
@@ -120,7 +120,7 @@ public class GameScreen implements Screen {
 
         // Initialize health and lives
         lives = 1; // Set initial lives to 1
-        health = 2; // 2 half-hearts = 1 full heart (adjust according to your health system)
+        game.setHealth(2); // 2 half-hearts = 1 full heart (adjust according to your health system)
 
         // Initialize full heart texture
         Texture fullHeartTexture = new Texture("heart_full.png");
@@ -258,20 +258,10 @@ public class GameScreen implements Screen {
         }
 
 
-//        if (game.collisionCheck(game.getPlayer(), enemy)) {
-//            reduceHealth();  // Reduce health by half a heart
-//        }
-
-
-//        if (game.collisionCheck(game.getPlayer(), lifeItem.getMazeRectangle()) && !lifeCollected) {
-//            lifeCollected = true;
-//            lives++;
-//        }
-
         if (game.collisionCheck(game.getPlayer(), lifeItem.getMazeRectangle()) && !lifeCollected) {
             lifeCollected = true;
             lives++;  // Increase lives
-            health = Math.min(6, health + 2);  // Increment health by 2 (for full heart)
+            game.setHealth(Math.min(6, game.gethealth()) + 2);  // Increment health by 2 (for full heart)
         }
 
 
@@ -351,8 +341,8 @@ public class GameScreen implements Screen {
         // Render health as full, half, and empty hearts
         font.draw(game.getSpriteBatch(), "Health: ", 10, Gdx.graphics.getHeight() - 10);
 
-        int fullHearts = health / 2;  // Number of full hearts
-        int halfHearts = health % 2;  // Half a heart if the remainder is 1
+        int fullHearts = game.gethealth() / 2;  // Number of full hearts
+        int halfHearts = game.gethealth() % 2;  // Half a heart if the remainder is 1
 
         // Render full hearts
         for (int i = 0; i < fullHearts; i++) {
@@ -408,12 +398,6 @@ public class GameScreen implements Screen {
         game.getSpriteBatch().end();
     }
 
-    // Call this method when the player gets attacked
-    public void reduceHealth() {
-        if (health > 0) {
-            health--;  // Decrease health by 1 half-heart
-        }
-    }
 
 
     @Override

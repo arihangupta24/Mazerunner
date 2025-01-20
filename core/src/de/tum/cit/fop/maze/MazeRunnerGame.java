@@ -62,6 +62,8 @@ public class MazeRunnerGame extends Game {
 
     private String Filename;
 
+    private int health;
+
     /**
      * Constructor for MazeRunnerGame.
      *
@@ -312,33 +314,57 @@ public class MazeRunnerGame extends Game {
             }
         }
 
-        //checks for the health of the player and displays the corresponding amount of hearts to the UI (not yet implemented)
-//        public void healthCheck ( int delta){
-//            player.healthChange(delta);
-//            hearts.clear();
-//            for (int i = 0; i < 6; i++) {
-//                if (i < player.getLives()) hearts.add(fullhearts);
-//                else hearts.add(emptyhearts);
-//            }
-//        }
 
 
-    public void attackCheck(){
-        for(Character enemy : characters){
-            if (enemy instanceof Enemy){
-                if(collisionCheck(enemy, player.getAttackHitbox())){
-                    enemy.healthChange(-1);
+    /**
+     * Reduces the player's health by half a heart and handles life count and game-over conditions.
+     */
+    private void reduceHealth() {
+        // Decrease health by half a heart (assuming full health is represented as an integer)
+        if(!player.isInvincible())
+        setHealth(gethealth() - 1);
+        player.grantInvincibility();
+
+        // If health drops to 0, decrease lives and reset health if lives remain
+        if (gethealth() <= 0) {
+            player.setLives(player.getLives() - 1); // Reduce a life
+            if (player.getLives() > 0) {
+                // Reset health for the next life (e.g., full health is 6)
+                setHealth(6);
+            } else {
+                // If no lives left, the player is dead
+//                player.setDead(true);
+                goToYouLose(); // Switch to the "You Lose" screen
+            }
+        }
+    }
+
+
+    /**
+     * Checks if the player is attacking an enemy or being attacked by one.
+     * Handles damage to enemies and the player.
+     */
+    public void attackCheck() {
+        for (Character enemy : characters) {
+            if (enemy instanceof Enemy) {
+                // Player attacks enemy
+                if (collisionCheck(enemy, player.getAttackHitbox())) {
+                    enemy.healthChange(-1); // Damage the enemy
                 }
-                if(collisionCheck(player, enemy.getHitbox())){
-                    player.healthChange(-1);
-//                    gameScreen.reduceHealth();
+
+                // Enemy attacks player
+                if (collisionCheck(player, enemy.getHitbox())) {
+                    reduceHealth(); // Reduce player's health by half a heart
                 }
             }
         }
     }
 
 
-        //Testing-related methods
+
+
+
+    //Testing-related methods
         //Not important for final code, made to debug some stuff
 
 
@@ -354,13 +380,6 @@ public class MazeRunnerGame extends Game {
             }
             rectRenderer.end();
         }
-
-        //also for testing hitbox stuff
-//        private void loadHearts () {
-//            fullhearts = new TextureRegion(new Texture(Gdx.files.internal("heart_full.png")));
-//            emptyhearts = new TextureRegion(new Texture(Gdx.files.internal("heart_empty.png")));
-//            healthCheck(0);
-//        }
 
 
         /**
@@ -419,5 +438,13 @@ public class MazeRunnerGame extends Game {
         }
     public void setFilename(String filename) {
         Filename = filename;
+    }
+
+    public void setHealth(int health) {
+        this.health = health;
+    }
+
+    public int gethealth() {
+        return health;
     }
 }
