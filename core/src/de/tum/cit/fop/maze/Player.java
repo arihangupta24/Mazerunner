@@ -210,4 +210,8 @@ public class Player extends Character {
     public void isMoving(boolean canMove) {
         this.isMoving = canMove;
     }
+
+    public boolean isInvincible(){
+        return iFrames > 0;
+    }
 }
