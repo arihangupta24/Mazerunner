@@ -261,7 +261,7 @@ public class GameScreen implements Screen {
                         game.getPlayer().setCanMove(false);
                         game.setScreen(new YouWin(game)); // Transition to YouWin screen
                         Won = true;
-                        return; // Stop further rendering
+
                     }
                 }
             }
