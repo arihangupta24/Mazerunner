@@ -28,19 +28,19 @@ public class Collectables extends MazeObjects {
     }
 
     // Method to check if the player has collected the item
-    public boolean checkCollection(Player player) {
-        // Check if the player's rectangle intersects with the collectible's rectangle
-        if (!isCollected && player.getHitbox().overlaps(getMazeRectangle())) {
-            isCollected = true;  // Mark as collected
-            // You can add more functionality here like updating the game state or triggering an event
-
-            // increase players lives
-            if (isLife) {
-                player.totalLives(1); // inscrease player's live by 1
-            }
-        }
-        return isCollected;
-    }
+//    public boolean checkCollection(Player player) {
+//        // Check if the player's rectangle intersects with the collectible's rectangle
+//        if (!isCollected && player.getHitbox().overlaps(getMazeRectangle())) {
+//            isCollected = true;  // Mark as collected
+//            // You can add more functionality here like updating the game state or triggering an event
+//
+//            // increase players lives
+//            if (isLife) {
+//                player.totalLives(1); // inscrease player's live by 1
+//            }
+//        }
+//        return isCollected;
+//    }
 
 
 

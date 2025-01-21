@@ -272,6 +272,7 @@ public class GameScreen implements Screen {
         if (game.getPlayer().isDead()){
             game.getPlayer().stopMovement();
         }
+
         if(keyCollected) {
             for(AnimatedMazeObj animatedMazeObj: game.getAnimatedMazeObjs()){
                 animatedMazeObj.trigger(delta);
@@ -434,7 +435,7 @@ public class GameScreen implements Screen {
         }
 
         game.hitboxTesting(game.getSpriteBatch());
-//        game.renderAllElements(game.getSpriteBatch(), delta);
+
         // Switch back to the game world rendering matrix
         game.getSpriteBatch().end();
     }

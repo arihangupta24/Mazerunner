@@ -97,7 +97,7 @@ public class MazeRunnerGame extends Game {
         keyRegion = new TextureRegion(new Texture(Gdx.files.internal("key.png")));
         sound = new SoundEffects();
 
-//        loadHearts();
+
         loadWallTextures();
         loadAnimatedTextures();
 
@@ -134,7 +134,7 @@ public class MazeRunnerGame extends Game {
         sound.stopWalkingSound(); // Stop walking sound
     }
 
-    // MazeRunnerGame.java
+
     public void goToYouLose() {
         this.setScreen(new YouLose(this));
     }
@@ -154,8 +154,7 @@ public class MazeRunnerGame extends Game {
         sound.stopWalkingSound();
     }
 
-    // MazeRunnerGame.java
-    // MazeRunnerGame.java
+
     public void goToLevel(String levelFile) {
         // Reset player state only if it's not already at default
         if (activePlayer != null && (activePlayer.getLives() < 6 || !activePlayer.canMove)) {
@@ -276,10 +275,11 @@ public class MazeRunnerGame extends Game {
                     characters.add(new Enemy(activePlayer, column, row));
                     break;
                 case 5: // Collectable
-                    objects.add(new Collectables(column, row, keyRegion, true, false));
+                    Collectables key = new Collectables(column, row, keyRegion, true, false);
+                    objects.add(key);
                     break;
-
-
+//                    objects.add(new Collectables(column, row, keyRegion, true, false));
+//                    break;
             }
         }
 
@@ -359,7 +359,7 @@ public class MazeRunnerGame extends Game {
     private void reduceHealth() {
         // Decrease health by half a heart (assuming full health is represented as an integer)
         if(!activePlayer.isInvincible())
-        setHealth(gethealth() - 1);
+            setHealth(gethealth() - 1);
         activePlayer.grantInvincibility();
 
         // If health drops to 0, decrease lives and reset health if lives remain
