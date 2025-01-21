@@ -21,7 +21,6 @@ public class MazeObjects {
         mazeTexture = textureregion;
         mazeRectangle = new Rectangle(x,y,64,64);
         position = new Vector2(x,y);
-
     }
 
 

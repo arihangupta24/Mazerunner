@@ -27,6 +27,7 @@ public class MenuScreen implements Screen {
     private Animation<TextureRegion> characterAnimation; // Walking animation
     private float animationTime; // Time tracker for the animation
     private SpriteBatch batch;
+    private float scale;
 
     private float leftTreeAngle = 0f;  // Rotation angle for the left tree
     private float rightTreeAngle = 0f; // Rotation angle for the right tree
@@ -41,6 +42,8 @@ public class MenuScreen implements Screen {
 
         stage = new Stage(new ScreenViewport(), game.getSpriteBatch());
         Gdx.input.setInputProcessor(stage);
+
+        scale = Gdx.graphics.getHeight() / 1080f;
 
         // Load textures
         backgroundTexture = new Texture(Gdx.files.internal("menu_background.png")); // Background image
@@ -192,7 +195,7 @@ public class MenuScreen implements Screen {
         TextureRegion currentFrame = characterAnimation.getKeyFrame(animationTime); // Get current animation frame
         float x = (Gdx.graphics.getWidth() - currentFrame.getRegionWidth() * 8) / 2; // Center horizontally (scaled 4x)
         float y = Gdx.graphics.getHeight() / 9.4f; // Position in the bottom half
-        batch.draw(currentFrame, x, y, currentFrame.getRegionWidth() * 8, currentFrame.getRegionHeight() * 8); // Scale 4x
+        batch.draw(currentFrame, x, y, currentFrame.getRegionWidth() * 8*scale, currentFrame.getRegionHeight() * 8*scale); // Scale 4x
 
         // Draw stationary or rotating trees
         drawTree(batch, treeTexture, 0, -Gdx.graphics.getHeight(), leftTreeAngle -1, true); // Left tree
@@ -219,7 +222,7 @@ public class MenuScreen implements Screen {
         float screenHeight = Gdx.graphics.getHeight();
 
         // Calculate the scaling factor based on the screen height
-        float scale = screenHeight / 1080f; // Assuming 1080p is the baseline for scaling
+         // Assuming 1080p is the baseline for scaling
 
         float treeWidth = texture.getWidth();
         float treeHeight = texture.getHeight();
