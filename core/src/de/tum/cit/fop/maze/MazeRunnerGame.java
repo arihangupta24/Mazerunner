@@ -85,8 +85,6 @@ public class MazeRunnerGame extends Game {
 
     }
 
-
-
     /**
      * Called when the game is created. Initializes the SpriteBatch and Skin.
      */
@@ -115,7 +113,7 @@ public class MazeRunnerGame extends Game {
 
         sound = new SoundEffects();
 
-//        loadHearts();
+
         loadWallTextures();
         loadAnimatedTextures();
 
@@ -172,8 +170,7 @@ public class MazeRunnerGame extends Game {
         sound.stopWalkingSound();
     }
 
-    // MazeRunnerGame.java
-    // MazeRunnerGame.java
+
     public void goToLevel(String levelFile) {
         // Reset player state only if it's not already at default
         if (activePlayer != null && (activePlayer.getLives() < 6 || !activePlayer.canMove)) {
@@ -184,6 +181,7 @@ public class MazeRunnerGame extends Game {
         this.setScreen(new GameScreen(this, levelFile));
         setFilename(levelFile); // Store the selected level's filename
     }
+
 
     // Resets the player's attributes to the default state
     private void resetPlayerState() {
@@ -303,14 +301,17 @@ public class MazeRunnerGame extends Game {
                 case 4: // Enemy
                     characters.add(new Enemy(activePlayer, column, row));
                     break;
-                case 5: // KEY
-                    objects.add(new Collectables(column, row, keyRegion, true, false));
+                case 5: // Collectable
+                    Collectables key = new Collectables(column, row, keyRegion, true, false);
+                    objects.add(key);
                     break;
 
 
             }
         }
+
         characters.add(activePlayer);
+
     }
 
     public Map<Map.Entry<Integer, Integer>, Integer> getMazeLayout() {
@@ -395,7 +396,7 @@ public class MazeRunnerGame extends Game {
     public void reduceHealth() {
         // Decrease health by half a heart (assuming full health is represented as an integer)
         if(!activePlayer.isInvincible())
-        setHealth(gethealth() - 1);
+            setHealth(gethealth() - 1);
         activePlayer.grantInvincibility();
 
         // If health drops to 0, decrease lives and reset health if lives remain

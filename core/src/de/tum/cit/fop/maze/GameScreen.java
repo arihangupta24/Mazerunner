@@ -46,7 +46,9 @@ public class GameScreen implements Screen {
 
     private Collectables keyItem;  // Declare the key item
     private Collectables lifeItem; // Declare the life item
-    private Collectables flashItem;
+    private Collectables flashItem; // Declare the flash item
+    private Collectables timeItem; // Declare the time item
+    private boolean timeCollected; // Track if the time has been collected
     private boolean keyCollected;  // Track if the key has been collected
     private boolean lifeCollected = false; // Track if the life has been collected
     private boolean flashCollected = false;
@@ -70,6 +72,7 @@ public class GameScreen implements Screen {
     private TextureRegion flash0Icon;
 
     private float barHeight = 80;  // Height of the floating bar
+
     public float sinusInput = 0f;
 
     // Timer for level completion
@@ -93,7 +96,6 @@ public class GameScreen implements Screen {
     private TextureRegion fullHeartIcon;
     private TextureRegion halfHeartIcon;
     private TextureRegion emptyHeartIcon;
-
 
 
     public GameScreen(MazeRunnerGame game, String levelFile) {
@@ -120,6 +122,13 @@ public class GameScreen implements Screen {
         levelData = LevelLoader.loadLevel(levelFile); // Load level from the file
         game.setMazeLayout(levelData);
         game.loadAllMazeElements();
+
+        //rendering the time item on maze
+        Texture timeTexture = new Texture("time.png");
+        TextureRegion timeRegion = new TextureRegion(timeTexture);
+        timeItem = new Collectables(128, 640, timeRegion, true);
+        timeCollected = false;
+
 
         //rendering the key on maze
         Texture keyTexture = new Texture("key.png");
@@ -202,8 +211,6 @@ public class GameScreen implements Screen {
         game.getPlayer().stopMovement(); // Ensure player is stationary
 
 
-
-
         // Reset timers and level variables
         levelTime = 100f; // Reset timer to 2 minutes
         timeUp = false;
@@ -237,6 +244,7 @@ public class GameScreen implements Screen {
     }
 
 
+
     @Override
     public void render(float delta) {
 
@@ -247,7 +255,6 @@ public class GameScreen implements Screen {
             game.getPlayer().setCanMove(!game.isPaused());
         }
         // Check if the player has won
-
 
         if (keyCollected) {
             for (Map.Entry<Map.Entry<Integer, Integer>, Integer> entry : game.getMazeLayout().entrySet()) {
@@ -261,18 +268,10 @@ public class GameScreen implements Screen {
                         game.getPlayer().setCanMove(false);
                         game.setScreen(new YouWin(game)); // Transition to YouWin screen
                         Won = true;
-
                     }
                 }
             }
         }
-
-
-
-
-
-
-
 
         if (game.getPlayer().isDead()) { // Check if the player has no lives left
             game.setScreen(new YouLose(game));  // Transition to the "You Lose" screen
@@ -282,8 +281,6 @@ public class GameScreen implements Screen {
         }
 
         ScreenUtils.clear(0, 0, 0, 1);
-
-
 
         // Update camera position
         float playerX = game.getPlayer().getX();
@@ -376,6 +373,7 @@ public class GameScreen implements Screen {
         if (game.getPlayer().isDead()){
             game.getPlayer().stopMovement();
         }
+
         if(keyCollected) {
             if (timeSinceCollection > 50) {
                 for (AnimatedMazeObj animatedMazeObj : game.getAnimatedMazeObjs()) {
@@ -385,8 +383,8 @@ public class GameScreen implements Screen {
             }
             if(timeSinceCollection > 300) currentEvent.eventHandler(game, delta);
         }
+        game.renderAllElements(game.getSpriteBatch(), delta);
        //game.hitboxTesting(game.getSpriteBatch()); // activate if you want to test out hitboxes
-
 
 
         if (!keyCollected) {
@@ -419,6 +417,15 @@ public class GameScreen implements Screen {
         if (game.collisionCheck(game.getPlayer(), flashItem.getMazeRectangle()) && !flashItem.isCollected()) {
             flashCollected =true; // Mark flash item as collected
             initialPower += 1; // Increase the power-up count
+        }
+
+        if (!timeCollected) {
+            timeItem.render(game.getSpriteBatch());
+        }
+
+        if (game.collisionCheck(game.getPlayer(), timeItem.getMazeRectangle()) && !timeCollected) {
+            timeCollected = true;
+            levelTime += 10; // Add 10 seconds to the remaining time
         }
 
 
