@@ -61,8 +61,20 @@ public class GameScreen implements Screen {
     private TextureRegion keyIcon;
     private TextureRegion keyBef;
 
-    private TextureRegion flashIcon;
-    private TextureRegion flashBef;
+
+
+    private Collectables scoreItem1;  // Declare the first score item
+    private Collectables scoreItem2;  // Declare the second score item
+    private Collectables scoreItem3;  // Declare the third score item
+    private boolean scoreItem1Collected = false;  // Track if the first score item has been collected
+    private boolean scoreItem2Collected = false;  // Track if the second score item has been collected
+    private boolean scoreItem3Collected = false;  // Track if the third score item has been collected
+
+    private TextureRegion scItem1;
+    private TextureRegion scItem2;
+    private TextureRegion scItem3;
+    private int score = 0;  // Persistent score count
+
 
     private TextureRegion infiniteFlash;
     private TextureRegion flash100Icon;
@@ -70,6 +82,8 @@ public class GameScreen implements Screen {
     private TextureRegion flash50Icon;
     private TextureRegion flash25Icon;
     private TextureRegion flash0Icon;
+
+//    private PauseMenu pauseMenu;
 
     private float barHeight = 80;  // Height of the floating bar
 
@@ -98,6 +112,7 @@ public class GameScreen implements Screen {
     private TextureRegion emptyHeartIcon;
 
 
+
     public GameScreen(MazeRunnerGame game, String levelFile) {
         this.game = game;
 
@@ -122,6 +137,21 @@ public class GameScreen implements Screen {
         levelData = LevelLoader.loadLevel(levelFile); // Load level from the file
         game.setMazeLayout(levelData);
         game.loadAllMazeElements();
+
+
+        // Create the texture for the score item
+        Texture scItem1Texture = new Texture("oval_item.png");
+        scItem1 = new TextureRegion(scItem1Texture);
+        scoreItem1 = new Collectables(300,500, scItem1,false);
+
+        Texture scItem2Texture = new Texture("circle_item.png");
+        scItem2 = new TextureRegion(scItem2Texture);
+        scoreItem2 = new Collectables(250,750, scItem2,false);
+
+        Texture scItem3Texture = new Texture("square_item.png");
+        scItem3 = new TextureRegion(scItem3Texture);
+        scoreItem3 = new Collectables(500,300, scItem3,false);
+
 
         //rendering the time item on maze
         Texture timeTexture = new Texture("time.png");
@@ -180,12 +210,15 @@ public class GameScreen implements Screen {
         TextureRegion lifeRegion = new TextureRegion(lifeTexture);
         lifeItem = new Collectables(400, 750, lifeRegion, false, true);
 
+        //rendering
 
         //rendering key icon on the Bar below
         Texture keyIconTexture = new Texture("key.png");
         keyIcon = new TextureRegion(keyIconTexture);
         Texture keyIconBef = new Texture("key_bef.png");
         keyBef = new TextureRegion(keyIconBef);
+
+
 
     }
 
@@ -253,7 +286,26 @@ public class GameScreen implements Screen {
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             game.setPaused(!game.isPaused());
             game.getPlayer().setCanMove(!game.isPaused());
+
         }
+
+        // In your game's render method
+//        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+//            game.setPaused(!game.isPaused());
+//            game.getPlayer().setCanMove(!game.isPaused());
+//
+//            if (game.isPaused()) {
+//                pauseMenu.show();
+//            } else {
+//                pauseMenu.hide();
+//            }
+//        }
+//
+//        if (game.isPaused()) {
+//            // Render pause menu
+//            pauseMenu.getStage().draw();
+//        }
+
         // Check if the player has won
 
         if (keyCollected) {
@@ -428,6 +480,32 @@ public class GameScreen implements Screen {
             levelTime += 10; // Add 10 seconds to the remaining time
         }
 
+        //check collision of score items with player
+        if (!scoreItem1Collected){
+            scoreItem1.render(game.getSpriteBatch());
+        }
+
+        if (game.collisionCheck(game.getPlayer(), scoreItem1.getMazeRectangle()) && !scoreItem1Collected) {
+            scoreItem1Collected = true;
+            score += 100;
+        }
+
+        if (!scoreItem2Collected){
+            scoreItem2.render(game.getSpriteBatch());
+        }
+        if (game.collisionCheck(game.getPlayer(), scoreItem2.getMazeRectangle())) {
+            scoreItem2Collected = true;
+            score += 100;
+        }
+
+        if (!scoreItem3Collected){
+            scoreItem3.render(game.getSpriteBatch());
+        }
+        if (game.collisionCheck(game.getPlayer(), scoreItem3.getMazeRectangle())) {
+            scoreItem3Collected = true;
+            score += 100;
+        }
+
 
         // Check if the player collects the flash item
       /*  if (game.collisionCheck(game.getPlayer(), flashItem.getMazeRectangle()) && !flashItem.isCollected()) {
@@ -490,6 +568,8 @@ public class GameScreen implements Screen {
             font.draw(game.getSpriteBatch(), "Time: " + (int) levelTime, 10, Gdx.graphics.getHeight() - 100);
         }
 
+        // Render Score
+        font.draw(game.getSpriteBatch(), "Score: " + score, 10, Gdx.graphics.getHeight() - 140);
 
         // Render health as full, half, and empty hearts
         font.draw(game.getSpriteBatch(), "Health: ", 10, Gdx.graphics.getHeight() - 10);
