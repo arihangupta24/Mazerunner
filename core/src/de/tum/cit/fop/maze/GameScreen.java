@@ -111,8 +111,6 @@ public class GameScreen implements Screen {
     private TextureRegion halfHeartIcon;
     private TextureRegion emptyHeartIcon;
 
-
-
     public GameScreen(MazeRunnerGame game, String levelFile) {
         this.game = game;
 
