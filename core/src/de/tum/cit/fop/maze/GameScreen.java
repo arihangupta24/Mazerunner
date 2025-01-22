@@ -73,7 +73,7 @@ public class GameScreen implements Screen {
     public float sinusInput = 0f;
 
     // Timer for level completion
-    private float levelTime = 10f; // 2 minutes in seconds
+    private float levelTime = 90f; // 2 minutes in seconds
     private boolean timeUp = false; // Flag to control message display
     private float timeUpCounter = 0f; // Timer for showing the message
     private boolean showMainMenuButton = false; // Flag to control the button visibility
