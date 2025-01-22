@@ -73,7 +73,7 @@ public class GameScreen implements Screen {
     public float sinusInput = 0f;
 
     // Timer for level completion
-    private float levelTime = 90f; // 2 minutes in seconds
+    private float levelTime = 10f; // 2 minutes in seconds
     private boolean timeUp = false; // Flag to control message display
     private float timeUpCounter = 0f; // Timer for showing the message
     private boolean showMainMenuButton = false; // Flag to control the button visibility
@@ -455,28 +455,16 @@ public class GameScreen implements Screen {
                 levelTime = 0; // Prevent negative time display
                 timeUpCounter = 5f; // Start the 5-second counter
             }
-        } else {
-            // Stop player movement when time is up
-            game.getPlayer().stopMovement();
+        } else if (timeUp) {
             timeUpCounter -= delta;
             if (timeUpCounter <= 0) {
-                showMainMenuButton = true;
+                showMainMenuButton = false;
             }
         }
 
         // Display the "Time Up" message if time has run out
-        if (timeUp) {
-            font.draw(game.getSpriteBatch(), "Time's Up!", Gdx.graphics.getWidth() / 2 - 100, Gdx.graphics.getHeight() / 2);
-
-            if (showMainMenuButton) {
-                // Draw a simple button (for demo purposes, a rectangle)
-                font.draw(game.getSpriteBatch(), "Main Menu", Gdx.graphics.getWidth() / 2 - 70, Gdx.graphics.getHeight() / 2 - 50);
-
-                // Check if the user clicks the button
-                if (Gdx.input.justTouched()) {
-                    game.goToMenu();  // Go to main menu if clicked
-                }
-            }
+        if (showMainMenuButton) {
+            font.draw(game.getSpriteBatch(), "Time's Up!, lost 1 star!", Gdx.graphics.getWidth() / 2 - 100, Gdx.graphics.getHeight() / 2);
         }
         else {
             // Display remaining time
@@ -558,13 +546,16 @@ public class GameScreen implements Screen {
                 game.setPaused(true);
                 game.getPlayer().stopMovement();
                 eventPause = true;
-            }
-            if(timeSinceCollection > 150 && timeSinceCollection < 300) {
-                cameraState = CameraState.FOLLOW_PLAYER;
+            } else if (timeSinceCollection == 150) {
+                transitionTriggered = false;
+            } else if(timeSinceCollection > 150 && timeSinceCollection < 300) {
+
+                cameraState = CameraState.RETURN_TO_PLAYER;
                 font.draw(game.getSpriteBatch(), "NEW EVENT", Gdx.graphics.getWidth() / 2 - 100, Gdx.graphics.getHeight() / 2);
                 font.draw(game.getSpriteBatch(), currentEvent.EventInfo(), Gdx.graphics.getWidth() / 2 - 100, Gdx.graphics.getHeight() / 2 - 50);
             }
             else if (timeSinceCollection == 300){
+                cameraState = CameraState.FOLLOW_PLAYER;
                 game.setPaused(false);
                 game.getPlayer().startMovement();
                 eventPause = false;
@@ -616,18 +607,33 @@ public class GameScreen implements Screen {
                 camera.position.x = MathUtils.lerp(camera.position.x, targetPosition.x, progressToExit);
                 camera.position.y = MathUtils.lerp(camera.position.y, targetPosition.y, progressToExit);
 
-                // Transition complete
-                if (progressToExit == 1f) {
-                    cameraState = CameraState.FOLLOW_PLAYER;
-                    cameraTransitionTimer = 0;
-                    targetPosition.set(game.getPlayer().getX(), game.getPlayer().getY()); // Set target back to player
-                    transitionTriggered = false;
-                }
                 break;
+
+            case RETURN_TO_PLAYER:
+                if(!transitionTriggered){
+                    cameraTransitionTimer = 0;
+                    transitionTriggered = true;
+                }
+
+                targetPosition.set(game.getPlayer().getPosition().x, game.getPlayer().getPosition().y); // Set target back to player
+                cameraTransitionTimer += delta/3;
+                float progressToPlayer = (cameraTransitionTimer / TRANSITION_DURATION);
+                if(progressToPlayer > 1f) progressToPlayer = 1f;
+
+                // Smoothly move camera towards exit door
+                camera.position.x = MathUtils.lerp(camera.position.x, targetPosition.x, progressToPlayer);
+                camera.position.y = MathUtils.lerp(camera.position.y, targetPosition.y, progressToPlayer);
+
+                // Transition complete
+                if (progressToPlayer >= 1f) {
+                    targetPosition.set(game.getPlayer().getPosition().x, game.getPlayer().getPosition().y); // Set target back to player
+                    cameraState = CameraState.FOLLOW_PLAYER;
+                }
         }
 
         camera.update(); // Apply changes to the camera
     }
+
 
 
 
