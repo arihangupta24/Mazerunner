@@ -182,6 +182,7 @@ public class MazeRunnerGame extends Game {
         setFilename(levelFile); // Store the selected level's filename
     }
 
+
     // Resets the player's attributes to the default state
     private void resetPlayerState() {
         activePlayer.setLives(6); // Reset lives
