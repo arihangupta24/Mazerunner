@@ -1,6 +1,7 @@
 package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
@@ -28,7 +29,7 @@ public class SplashScreen implements Screen {
     @Override
     public void show() {
         batch = new SpriteBatch();
-        splashTexture = new Texture(Gdx.files.internal("Skibidi Sigma.jpg")); // Ensure the path is correct
+        splashTexture = new Texture(Gdx.files.internal("monkey.jpg")); // Ensure the path is correct
         viewport = new FitViewport(800, 600); // Set a virtual width and height
         viewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
     }
@@ -70,7 +71,7 @@ public class SplashScreen implements Screen {
         batch.end();
 
         // Transition to the menu screen after the total duration
-        if (timer >= TOTAL_DURATION) {
+        if (timer >= TOTAL_DURATION || Gdx.input.isKeyPressed(Input.Keys.SPACE)) {
             game.goToMenu();
         }
     }

@@ -2,13 +2,16 @@ package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.utils.Array;
 import games.spooky.gdx.nativefilechooser.NativeFileChooser;
@@ -35,9 +38,11 @@ public class MazeRunnerGame extends Game {
 
     // UI Skin
     private Skin skin;
-    private Player activePlayer;
     private Player templatePlayer;
+    private Player activePlayer;
     private Rectangle bounds;
+    private Vector2 exitPosition;
+    private Rectangle exitBounds;
     private Array<TextureRegion> hearts;
     private TextureRegion fullhearts;
     private TextureRegion emptyhearts;
@@ -46,6 +51,11 @@ public class MazeRunnerGame extends Game {
     private List<MazeObjects> objects;
     private ShapeRenderer rectRenderer;
     private Array<AnimatedMazeObj> animatedMazeObjs;
+    private Collectables keyItem;  // Declare the key item
+    private float gameTime;
+
+    private int Score = 0;
+
 
     // Character animation downwards
     private Texture jungleWalls;
@@ -55,15 +65,29 @@ public class MazeRunnerGame extends Game {
     private TextureRegion floorRegion2;
     private TextureRegion trapRegion;
     private TextureRegion keyRegion;
+    private TextureRegion explosionRegion;
 
     private TextureRegion closedGateRegion;
     private Animation<TextureRegion> doorAnimation;
+    private  Animation<TextureRegion> explosionAnimation;
 
     private Animation<TextureRegion> trapAnimation;
     private Music backgroundMusic;
 
+    private Shadow testShadow;
     private String Filename;
     private boolean isMusicMuted = false; // Global mute state
+    private boolean isPaused;
+
+    private int health;
+    private TextureRegion timeRegion;
+    private TextureRegion infiniteFlash;
+    private TextureRegion lifeRegion;
+    private TextureRegion scItem1;
+    private TextureRegion scItem2;
+    private TextureRegion scItem3;
+    private final char[] powerUpList = {'f', 'h', 't', 's', 's', 's', 'c', 'c', 'c', 'c', 'd', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n' , 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n' , 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n'};
+
 
     /**
      * Constructor for MazeRunnerGame.
@@ -86,6 +110,9 @@ public class MazeRunnerGame extends Game {
         hearts = new Array<>();
         templatePlayer = new Player();
         activePlayer = new Player(); // Initialize the active player
+        testShadow = new Shadow(0,0);
+
+        testShadow.loadWalkAnimations();
         templatePlayer.loadWalkAnimations();
         templatePlayer.loadAttackAnimations();
         objects = new ArrayList<>();
@@ -93,16 +120,22 @@ public class MazeRunnerGame extends Game {
         characters = new ArrayList<>();
         rectRenderer = new ShapeRenderer();
         keyRegion = new TextureRegion(new Texture(Gdx.files.internal("key.png")));
+        exitPosition = new Vector2();
+        exitBounds = new Rectangle();
+        isPaused = false;
+
+
         sound = new SoundEffects();
 
-//        loadHearts();
+
+        loadCollectibleTexture();
         loadWallTextures();
         loadAnimatedTextures();
 
         // Initialize background music
         backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("sunshineskirmish.mp3"));
         backgroundMusic.setLooping(true);
-        backgroundMusic.setVolume(0.2f);
+        backgroundMusic.setVolume(0.1f);
         backgroundMusic.play();
 
 
@@ -152,8 +185,7 @@ public class MazeRunnerGame extends Game {
         sound.stopWalkingSound();
     }
 
-    // MazeRunnerGame.java
-    // MazeRunnerGame.java
+
     public void goToLevel(String levelFile) {
         // Reset player state only if it's not already at default
         if (activePlayer != null && (activePlayer.getLives() < 6 || !activePlayer.canMove)) {
@@ -164,6 +196,7 @@ public class MazeRunnerGame extends Game {
         this.setScreen(new GameScreen(this, levelFile));
         setFilename(levelFile); // Store the selected level's filename
     }
+
 
     // Resets the player's attributes to the default state
     private void resetPlayerState() {
@@ -188,11 +221,13 @@ public class MazeRunnerGame extends Game {
         floorRegion2 = new TextureRegion((jungleWalls), 22 * 7, 22, 22, 22);
         closedGateRegion = new TextureRegion((jungleWalls), 0, 22 * 3, 22, 22);
         trapRegion = new TextureRegion(new Texture(Gdx.files.internal("Spike_Traps.png")));
+        explosionRegion = new TextureRegion(new Texture(Gdx.files.internal("explosion.png")));
     }
 
     private void loadAnimatedTextures() {
         Array<TextureRegion> animatedTrapTextures = new Array<>();
         Array<TextureRegion> animatedGateTextures = new Array<>();
+        Array<TextureRegion> animatedExplosionTextures = new Array<>();
         int offset;
         for (int i = 0; i < 8; i++) {
             if (i == 0) offset = 0;
@@ -200,8 +235,37 @@ public class MazeRunnerGame extends Game {
             animatedTrapTextures.add(new TextureRegion(trapRegion, (i * 32) + offset, 0, 32, 32));
             animatedGateTextures.add(new TextureRegion(jungleWalls, i * 22, 3*22, 22, 22));
         }
+        for (int i = 0; i < 10; i++) {
+            animatedExplosionTextures.add(new TextureRegion(explosionRegion, i * 128, 0, 128, 80));
+        }
         trapAnimation = new Animation(0.1f, animatedTrapTextures);
         doorAnimation = new Animation(0.1f, animatedGateTextures);
+        explosionAnimation = new Animation<>(0.1f, animatedExplosionTextures);
+    }
+
+    private void loadCollectibleTexture() {
+        Texture timeTexture = new Texture("time.png");
+         timeRegion = new TextureRegion(timeTexture);
+
+        //rendering flash on maze
+        Texture flashTexture = new Texture("flash_powerup.png");
+        infiniteFlash = new TextureRegion(flashTexture);
+
+        Texture lifeTexture = new Texture("heart_full.png");
+        lifeRegion = new TextureRegion(lifeTexture);
+        Texture keyTexture = new Texture("key.png");
+        TextureRegion keyRegion = new TextureRegion(keyTexture);
+        keyItem = new Collectables(64, 640, keyRegion, true);
+        Texture fullHeartTexture = new Texture("heart_full.png");
+        fullhearts = new TextureRegion(fullHeartTexture);
+        Texture scItem1Texture = new Texture("diamond.png");
+        scItem1 = new TextureRegion(scItem1Texture);
+
+        Texture scItem2Texture = new Texture("10.png");
+        scItem2 = new TextureRegion(scItem2Texture);
+
+        Texture scItem3Texture = new Texture("5.png");
+        scItem3 = new TextureRegion(scItem3Texture);
     }
 
     public boolean collisionCheck(Character character, Rectangle wall) {
@@ -242,10 +306,13 @@ public class MazeRunnerGame extends Game {
 
 
     public void loadAllMazeElements() {
+        activePlayer = templatePlayer;
         objects.clear();
         characters.clear();
         animatedMazeObjs.clear();
-        activePlayer = templatePlayer;
+        activePlayer.setLives(6);
+        gameTime = 90f;
+
         // Ensure the quadrilateral processing is done
         processQuadrilateralAndAddFloors(mazeLayout);
 
@@ -266,6 +333,8 @@ public class MazeRunnerGame extends Game {
                 case 2: // Exit
                     animatedMazeObjs.add(new AnimatedMazeObj(column, row, closedGateRegion, doorAnimation));
                     objects.add(animatedMazeObjs.get(animatedMazeObjs.size - 1));
+                    exitPosition.set(column, row);
+                    exitBounds.set(exitPosition.x, exitPosition.y, 64, 64);
                     break;
                 case 3: // Trap
                     objects.add(new Trap(column, row, trapRegion, trapAnimation));
@@ -274,9 +343,17 @@ public class MazeRunnerGame extends Game {
                     characters.add(new Enemy(activePlayer, column, row));
                     break;
                 case 5: // Collectable
-                    objects.add(new Collectables(column, row, keyRegion, true, false));
+                    keyItem.position.set(column, row);
+                    keyItem.setMazeRectangle(column,row);
                     break;
-
+                case 6:
+                    char randompower = powerUpList[MathUtils.random(powerUpList.length-1)];
+                    if(randompower == 'f') objects.add(new Collectables(column, row, infiniteFlash, 'f', false, false ));
+                    else if(randompower == 'h') objects.add(new Collectables(column, row, fullhearts, 'h', false, false ));
+                    else if (randompower == 't') objects.add(new Collectables(column, row, timeRegion, 't', false, false ));
+                    else if (randompower == 's') objects.add(new Collectables(column, row, scItem2, 's', false, false ));
+                    else if (randompower == 'c') objects.add(new Collectables(column, row, scItem3, 'c', false, false ));
+                    else if (randompower == 'd') objects.add(new Collectables(column, row, scItem1, 'd', false, false ));
 
             }
         }
@@ -297,19 +374,24 @@ public class MazeRunnerGame extends Game {
                 boolean check = true;
                 for (MazeObjects object : objects) {
                     if ((collisionCheck(character, object.getMazeRectangle()))) {
-                        if (object instanceof Trap && character instanceof Player) {
-                            Trap trap = (Trap) object;
+                        if (character instanceof Player) {
+                            if(object instanceof Trap) {
+                                Trap trap = (Trap) object;
 
-                            // Only activate the trap if it is not already triggered
-                            if (!trap.isTriggered()) {
-                                trap.activate();
-                            }
+                                // Only activate the trap if it is not already triggered
+                                if (!trap.isTriggered()) {
+                                    trap.activate();
+                                }
 
-                            // Check if the attack hitbox overlaps with the player
-                            if (collisionCheck(character, trap.getAttackRectangle())) {
-                                character.healthChange(-1); // Damage the player
-                            }
-                        } else check = false;
+                                // Check if the attack hitbox overlaps with the player
+                                if (collisionCheck(character, trap.getAttackRectangle())) {
+                                    reduceHealth();
+                                }
+                            } else if (object instanceof Collectables) {
+                                ((Collectables) object).activatePowerup(this, delta);
+                            } else check = false;
+                        }
+                        else check = false;
                     }
                 }
                 character.moveSuccess(check);
@@ -332,7 +414,17 @@ public class MazeRunnerGame extends Game {
 
         }
 
-        public void check () {
+    public void renderPauseMenu(){
+        rectRenderer.setProjectionMatrix(spriteBatch.getProjectionMatrix());
+        rectRenderer.begin(ShapeRenderer.ShapeType.Filled);
+        rectRenderer.setColor(0, 0, 0, 0.5f); // Black with 50% opacity
+        rectRenderer.rect(0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        rectRenderer.end();
+    }
+
+
+
+    public void check () {
             boolean collisionDetected;
             for (Map.Entry<Map.Entry<Integer, Integer>, Integer> entry : mazeLayout.entrySet()) {
                 Map.Entry<Integer, Integer> position = entry.getKey();
@@ -349,32 +441,53 @@ public class MazeRunnerGame extends Game {
             }
         }
 
-        //checks for the health of the player and displays the corresponding amount of hearts to the UI (not yet implemented)
-        public void healthCheck ( int delta){
-            activePlayer.healthChange(delta);
-            hearts.clear();
-            for (int i = 0; i < 6; i++) {
-                if (i < activePlayer.getLives()) hearts.add(fullhearts);
-                else hearts.add(emptyhearts);
+
+
+    /**
+     * Reduces the player's health by half a heart and handles life count and game-over conditions.
+     */
+    public void reduceHealth() {
+        // Decrease health by half a heart (assuming full health is represented as an integer)
+        if(!activePlayer.isInvincible())
+            setHealth(gethealth() - 1);
+        activePlayer.grantInvincibility();
+
+        // If health drops to 0, decrease lives and reset health if lives remain
+        if (gethealth() <= 0) {
+            activePlayer.setLives(activePlayer.getLives() - 1); // Reduce a life
+            if (activePlayer.getLives() > 0) {
+                // Reset health for the next life (e.g., full health is 6)
+                setHealth(6);
+            } else {
+                // If no lives left, the player is dead
+                goToYouLose(); // Switch to the "You Lose" screen
             }
         }
+    }
 
 
-    public void attackCheck(){
-        for(Character enemy : characters){
-            if (enemy instanceof Enemy){
-                if(collisionCheck(enemy, activePlayer.getAttackHitbox())){
-                    enemy.healthChange(-1);
+    /**
+     * Checks if the player is attacking an enemy or being attacked by one.
+     * Handles damage to enemies and the player.
+     */
+    public void attackCheck() {
+        for (Character enemy : characters) {
+            if (enemy instanceof Enemy) {
+                // Player attacks enemy
+                if (collisionCheck(enemy, activePlayer.getAttackHitbox())) {
+                    enemy.healthChange(-1); // Damage the enemy
                 }
-                if(collisionCheck(activePlayer, enemy.getHitbox())){
-                    activePlayer.healthChange(-1);
+
+                // Enemy attacks player
+                if (collisionCheck(activePlayer, enemy.getHitbox()) && !enemy.isDead()) {
+                    reduceHealth(); // Reduce player's health by half a heart
                 }
             }
         }
     }
 
 
-        //Testing-related methods
+    //Testing-related methods
         //Not important for final code, made to debug some stuff
 
 
@@ -388,14 +501,6 @@ public class MazeRunnerGame extends Game {
             for (Character character : characters) {
                 rectRenderer.rect(character.getHitbox().x, character.getHitbox().y, character.getHitbox().width, character.getHitbox().height);
             }
-            rectRenderer.end();
-        }
-
-        //also for testing hitbox stuff
-        private void loadHearts () {
-            fullhearts = new TextureRegion(new Texture(Gdx.files.internal("heart_full.png")));
-            emptyhearts = new TextureRegion(new Texture(Gdx.files.internal("heart_empty.png")));
-
         }
 
 
@@ -424,6 +529,7 @@ public class MazeRunnerGame extends Game {
     }
 
 
+
     public Skin getSkin () {
             return skin;
         }
@@ -439,6 +545,13 @@ public class MazeRunnerGame extends Game {
 
         public SpriteBatch getSpriteBatch () {
             return spriteBatch;
+        }
+
+        public Vector2 getExitPosition(){
+            return exitPosition;
+        }
+        public Rectangle getExitBounds(){
+            return exitBounds;
         }
 
         public Player getPlayer () {
@@ -466,6 +579,14 @@ public class MazeRunnerGame extends Game {
         Filename = filename;
     }
 
+    public void setHealth(int health) {
+        this.health = health;
+    }
+
+    public int gethealth() {
+        return health;
+    }
+
     public String getFilename() {
         return Filename;
     }
@@ -473,4 +594,44 @@ public class MazeRunnerGame extends Game {
         return isMusicMuted;
     }
 
+    public boolean isPaused() {
+        return isPaused;
+    }
+    public void setPaused (boolean paused) {
+            isPaused = paused;
+    }
+
+    public ShapeRenderer getRectRenderer() {
+        return rectRenderer;
+    }
+
+    public Shadow getTestShadow() {
+        return testShadow;
+    }
+    public Animation<TextureRegion> getExplosionAnimation(){
+            return explosionAnimation;
+    }
+    public Collectables getKey(){
+            return keyItem;
+    }
+    public float getGameTime(){
+            return gameTime;
+    }
+    public void setGameTime(float gameTime){
+            this.gameTime = gameTime;
+    }
+
+    public int getScore() {
+        return Score;
+    }
+
+    public void setScore(int score) {
+        Score = score;
+    }
+
+    public void addToScore(int score){
+            Score += score;
+    }
 }
+
+
