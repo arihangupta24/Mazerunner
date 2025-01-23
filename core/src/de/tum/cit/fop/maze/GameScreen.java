@@ -60,8 +60,20 @@ public class GameScreen implements Screen {
     private TextureRegion keyIcon;
     private TextureRegion keyBef;
 
-    private TextureRegion flashIcon;
-    private TextureRegion flashBef;
+
+
+    private Collectables scoreItem1;  // Declare the first score item
+    private Collectables scoreItem2;  // Declare the second score item
+    private Collectables scoreItem3;  // Declare the third score item
+    private boolean scoreItem1Collected = false;  // Track if the first score item has been collected
+    private boolean scoreItem2Collected = false;  // Track if the second score item has been collected
+    private boolean scoreItem3Collected = false;  // Track if the third score item has been collected
+
+    private TextureRegion scItem1;
+    private TextureRegion scItem2;
+    private TextureRegion scItem3;
+    private int score = 0;  // Persistent score count
+
 
 
     private TextureRegion flash100Icon;
@@ -123,20 +135,27 @@ public class GameScreen implements Screen {
         game.setMazeLayout(levelData);
         game.loadAllMazeElements();
 
-        /*//rendering the time item on maze
+
+        // Create the texture for the score item
+        Texture scItem1Texture = new Texture("oval_item.png");
+        scItem1 = new TextureRegion(scItem1Texture);
+        scoreItem1 = new Collectables(300,500, scItem1,false);
+
+        Texture scItem2Texture = new Texture("circle_item.png");
+        scItem2 = new TextureRegion(scItem2Texture);
+        scoreItem2 = new Collectables(250,750, scItem2,false);
+
+        Texture scItem3Texture = new Texture("square_item.png");
+        scItem3 = new TextureRegion(scItem3Texture);
+        scoreItem3 = new Collectables(500,300, scItem3,false);
+
+
+        //rendering the time item on maze
         Texture timeTexture = new Texture("time.png");
         TextureRegion timeRegion = new TextureRegion(timeTexture);
         timeItem = new Collectables(128, 640, timeRegion, true);
         timeCollected = false;
 
-        //rendering flash on maze
-        Texture flashTexture = new Texture("flash_powerup.png");
-         infiniteFlash = new TextureRegion(flashTexture);
-        flashItem = new Collectables(64, 440, infiniteFlash, false);
-
-        Texture lifeTexture = new Texture("heart_full.png");
-        TextureRegion lifeRegion = new TextureRegion(lifeTexture);
-        lifeItem = new Collectables(400, 750, lifeRegion, false, true); */
 
         //rendering the key on maze
         Texture keyTexture = new Texture("key.png");
@@ -398,24 +417,33 @@ public class GameScreen implements Screen {
 
 
 
-        // Check if the player collects the flash item
-      /*  if (game.collisionCheck(game.getPlayer(), flashItem.getMazeRectangle()) && !flashItem.isCollected()) {
-            flashCollected = true; // Mark flash item as collected
-            canSprint = true;      // Enable sprinting
-            sprintTimer = maxSprintDuration; // Set sprint time, but it won't start decreasing yet
+        //check collision of score items with player
+        if (!scoreItem1Collected){
+            scoreItem1.render(game.getSpriteBatch());
         }
 
-        // Sprinting logic: Timer only decreases when Shift is pressed
-        if (Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT) && canSprint && sprintTimer > 0) {
-            game.getPlayer().move(delta * 1.5f);  // Sprint speed
-            sprintTimer -= delta;              // Decrease timer while sprinting
-            if (sprintTimer <= 0) {
-                canSprint = false;             // Disable sprinting when time runs out
-                sprintTimer = 0;               // Prevent negative values
-            }
-        } else {
-            game.getPlayer().move(delta * 0.5f);  // Normal speed
-        } */
+        if (game.collisionCheck(game.getPlayer(), scoreItem1.getMazeRectangle()) && !scoreItem1Collected) {
+            scoreItem1Collected = true;
+            score += 100;
+        }
+
+        if (!scoreItem2Collected){
+            scoreItem2.render(game.getSpriteBatch());
+        }
+        if (game.collisionCheck(game.getPlayer(), scoreItem2.getMazeRectangle())) {
+            scoreItem2Collected = true;
+            score += 100;
+        }
+
+        if (!scoreItem3Collected){
+            scoreItem3.render(game.getSpriteBatch());
+        }
+        if (game.collisionCheck(game.getPlayer(), scoreItem3.getMazeRectangle())) {
+            scoreItem3Collected = true;
+            score += 100;
+        }
+
+
 
         updateCamera(delta);
         game.getSpriteBatch().end();
@@ -447,6 +475,8 @@ public class GameScreen implements Screen {
             font.draw(game.getSpriteBatch(), "Time: " + (int) game.getGameTime(), 10, Gdx.graphics.getHeight() - 100);
         }
 
+        // Render Score
+        font.draw(game.getSpriteBatch(), "Score: " + score, 10, Gdx.graphics.getHeight() - 140);
 
         // Render health as full, half, and empty hearts
         font.draw(game.getSpriteBatch(), "Health: ", 10, Gdx.graphics.getHeight() - 10);
@@ -597,7 +627,6 @@ public class GameScreen implements Screen {
 
         camera.update(); // Apply changes to the camera
     }
-
 
 
 
