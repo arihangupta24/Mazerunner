@@ -44,7 +44,6 @@ public class GameScreen implements Screen {
     private int maxX;
     private int maxY;
 
-    private Collectables keyItem;  // Declare the key item
     private Collectables lifeItem; // Declare the life item
     private Collectables flashItem; // Declare the flash item
     private Collectables timeItem; // Declare the time item
@@ -64,19 +63,20 @@ public class GameScreen implements Screen {
     private TextureRegion flashIcon;
     private TextureRegion flashBef;
 
-    private TextureRegion infiniteFlash;
+
     private TextureRegion flash100Icon;
     private TextureRegion flash75Icon;
     private TextureRegion flash50Icon;
     private TextureRegion flash25Icon;
     private TextureRegion flash0Icon;
+    private TextureRegion infiniteFlash;
 
     private float barHeight = 80;  // Height of the floating bar
 
     public float sinusInput = 0f;
 
     // Timer for level completion
-    private float levelTime = 90f; // 2 minutes in seconds
+
     private boolean timeUp = false; // Flag to control message display
     private float timeUpCounter = 0f; // Timer for showing the message
     private boolean showMainMenuButton = false; // Flag to control the button visibility
@@ -123,24 +123,27 @@ public class GameScreen implements Screen {
         game.setMazeLayout(levelData);
         game.loadAllMazeElements();
 
-        //rendering the time item on maze
+        /*//rendering the time item on maze
         Texture timeTexture = new Texture("time.png");
         TextureRegion timeRegion = new TextureRegion(timeTexture);
         timeItem = new Collectables(128, 640, timeRegion, true);
         timeCollected = false;
 
-
-        //rendering the key on maze
-        Texture keyTexture = new Texture("key.png");
-        TextureRegion keyRegion = new TextureRegion(keyTexture);
-        keyItem = new Collectables(64, 640, keyRegion, true);
-        keyCollected = false;
-        soundEffects = new SoundEffects();
-
         //rendering flash on maze
         Texture flashTexture = new Texture("flash_powerup.png");
          infiniteFlash = new TextureRegion(flashTexture);
         flashItem = new Collectables(64, 440, infiniteFlash, false);
+
+        Texture lifeTexture = new Texture("heart_full.png");
+        TextureRegion lifeRegion = new TextureRegion(lifeTexture);
+        lifeItem = new Collectables(400, 750, lifeRegion, false, true); */
+
+        //rendering the key on maze
+        Texture keyTexture = new Texture("key.png");
+        TextureRegion keyRegion = new TextureRegion(keyTexture);
+
+        keyCollected = false;
+        soundEffects = new SoundEffects();
 
         // Initialize the flash textures in the constructor
         Texture flash100Texture = new Texture("flash_100%.png");
@@ -176,9 +179,7 @@ public class GameScreen implements Screen {
 
 
         //rendering the heart on maze
-        Texture lifeTexture = new Texture("heart_full.png");
-        TextureRegion lifeRegion = new TextureRegion(lifeTexture);
-        lifeItem = new Collectables(400, 750, lifeRegion, false, true);
+
 
 
         //rendering key icon on the Bar below
@@ -212,7 +213,7 @@ public class GameScreen implements Screen {
 
 
         // Reset timers and level variables
-        levelTime = 100f; // Reset timer to 2 minutes
+        game.setGameTime(100f); // Reset timer to 2 minutes
         timeUp = false;
         timeUpCounter = 0f;
         showMainMenuButton = false;
@@ -225,13 +226,8 @@ public class GameScreen implements Screen {
         game.loadAllMazeElements(); // Reload all game elements (e.g., enemies, traps, collectibles)
 
         // Reinitialize key and life items
-        Texture keyTexture = new Texture("key.png");
-        TextureRegion keyRegion = new TextureRegion(keyTexture);
-        keyItem = new Collectables(64, 640, keyRegion, true);
 
-        Texture lifeTexture = new Texture("heart_full.png");
-        TextureRegion lifeRegion = new TextureRegion(lifeTexture);
-        lifeItem = new Collectables(400, 750, lifeRegion, false, true);
+
     }
 
     /**
@@ -240,7 +236,7 @@ public class GameScreen implements Screen {
      * @return true if the level was completed within the time limit, false otherwise.
      */
     public boolean isCompletedOnTime() {
-        return levelTime > 0; // Level completed with time remaining.
+        return game.getGameTime() > 0; // Level completed with time remaining.
     }
 
 
@@ -383,50 +379,23 @@ public class GameScreen implements Screen {
             }
             if(timeSinceCollection > 300) currentEvent.eventHandler(game, delta);
         }
-        game.renderAllElements(game.getSpriteBatch(), delta);
+
        //game.hitboxTesting(game.getSpriteBatch()); // activate if you want to test out hitboxes
 
 
         if (!keyCollected) {
-            keyItem.render(game.getSpriteBatch());
+            game.getKey().render(game.getSpriteBatch());
         }
 
-        if (!lifeCollected) {
-            lifeItem.render(game.getSpriteBatch());
-        }
 
-        if (game.collisionCheck(game.getPlayer(), keyItem.getMazeRectangle()) && !keyCollected) {
+
+        if (game.collisionCheck(game.getPlayer(), game.getKey().getMazeRectangle()) && !keyCollected) {
             keyCollected = true;
             keys++;
         }
 
 
-        if (game.collisionCheck(game.getPlayer(), lifeItem.getMazeRectangle()) && !lifeCollected) {
-            lifeCollected = true;
-            lives++;  // Increase lives
-            game.setHealth(Math.min(6, game.gethealth()) + 2);  // Increment health by 2 (for full heart)
-        }
 
-
-        // Render the flash item if it has not been collected
-        if (!flashCollected) {
-            flashItem.render(game.getSpriteBatch());
-        }
-
-        // Check if the player collects the flash item
-        if (game.collisionCheck(game.getPlayer(), flashItem.getMazeRectangle()) && !flashItem.isCollected()) {
-            flashCollected =true; // Mark flash item as collected
-            initialPower += 1; // Increase the power-up count
-        }
-
-        if (!timeCollected) {
-            timeItem.render(game.getSpriteBatch());
-        }
-
-        if (game.collisionCheck(game.getPlayer(), timeItem.getMazeRectangle()) && !timeCollected) {
-            timeCollected = true;
-            levelTime += 10; // Add 10 seconds to the remaining time
-        }
 
 
         // Check if the player collects the flash item
@@ -456,10 +425,10 @@ public class GameScreen implements Screen {
 
         //  Total time to complete the Level
         if (!timeUp && !game.isPaused()) {
-            levelTime -= delta;
-            if (levelTime <= 0) {
+            game.setGameTime(game.getGameTime() - delta);
+            if (game.getGameTime() <= 0) {
                 timeUp = true;
-                levelTime = 0; // Prevent negative time display
+                game.setGameTime(0); // Prevent negative time display
                 timeUpCounter = 5f; // Start the 5-second counter
             }
         } else if (timeUp) {
@@ -475,7 +444,7 @@ public class GameScreen implements Screen {
         }
         else {
             // Display remaining time
-            font.draw(game.getSpriteBatch(), "Time: " + (int) levelTime, 10, Gdx.graphics.getHeight() - 100);
+            font.draw(game.getSpriteBatch(), "Time: " + (int) game.getGameTime(), 10, Gdx.graphics.getHeight() - 100);
         }
 
 
@@ -502,20 +471,9 @@ public class GameScreen implements Screen {
 
 
         // Display the remaining sprint time using flash images
-        if (flashCollected) {
-            sprintTimer+= delta;
-            if(sprintTimer < 10f) {
-                game.getPlayer().setSprintPower(true);
-                game.getSpriteBatch().draw(infiniteFlash, 130, Gdx.graphics.getHeight() - 220, 48, 48);
 
-            }
-            else{
-                game.getPlayer().setSprintPower(false);
-                flashCollected = false;
-                sprintTimer = 0;
-            }
-        }
-        else{
+
+
             if (game.getPlayer().getSprintClock() >= 160) {
                 game.getSpriteBatch().draw(flash100Icon, 130, Gdx.graphics.getHeight() - 220, 48, 48);
             }
@@ -529,7 +487,6 @@ public class GameScreen implements Screen {
                 game.getSpriteBatch().draw(flash0Icon, 130, Gdx.graphics.getHeight() - 220, 48, 48);
             }
 
-        }
 
         // Add text "Sprint left"
         font.draw(game.getSpriteBatch(), "Sprint:", 10, Gdx.graphics.getHeight() - 180);

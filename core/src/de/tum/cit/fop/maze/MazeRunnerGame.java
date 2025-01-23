@@ -9,6 +9,7 @@ import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
@@ -50,6 +51,9 @@ public class MazeRunnerGame extends Game {
     private List<MazeObjects> objects;
     private ShapeRenderer rectRenderer;
     private Array<AnimatedMazeObj> animatedMazeObjs;
+    private Collectables keyItem;  // Declare the key item
+    private float gameTime;
+
 
     // Character animation downwards
     private Texture jungleWalls;
@@ -74,6 +78,11 @@ public class MazeRunnerGame extends Game {
     private boolean isPaused;
 
     private int health;
+    private TextureRegion timeRegion;
+    private TextureRegion infiniteFlash;
+    private TextureRegion lifeRegion;
+    private final char[] powerUpList = {'f', 'h', 't', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n' , 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n' , 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n'};
+
 
     /**
      * Constructor for MazeRunnerGame.
@@ -114,6 +123,7 @@ public class MazeRunnerGame extends Game {
         sound = new SoundEffects();
 
 
+        loadCollectibleTexture();
         loadWallTextures();
         loadAnimatedTextures();
 
@@ -228,6 +238,23 @@ public class MazeRunnerGame extends Game {
         explosionAnimation = new Animation<>(0.1f, animatedExplosionTextures);
     }
 
+    private void loadCollectibleTexture() {
+        Texture timeTexture = new Texture("time.png");
+         timeRegion = new TextureRegion(timeTexture);
+
+        //rendering flash on maze
+        Texture flashTexture = new Texture("flash_powerup.png");
+        infiniteFlash = new TextureRegion(flashTexture);
+
+        Texture lifeTexture = new Texture("heart_full.png");
+        lifeRegion = new TextureRegion(lifeTexture);
+        Texture keyTexture = new Texture("key.png");
+        TextureRegion keyRegion = new TextureRegion(keyTexture);
+        keyItem = new Collectables(64, 640, keyRegion, true);
+        Texture fullHeartTexture = new Texture("heart_full.png");
+        fullhearts = new TextureRegion(fullHeartTexture);
+    }
+
     public boolean collisionCheck(Character character, Rectangle wall) {
 
         if (character.getHitbox().overlaps(wall)) {
@@ -271,6 +298,7 @@ public class MazeRunnerGame extends Game {
         characters.clear();
         animatedMazeObjs.clear();
         activePlayer.setLives(6);
+        gameTime = 90f;
 
         // Ensure the quadrilateral processing is done
         processQuadrilateralAndAddFloors(mazeLayout);
@@ -302,11 +330,14 @@ public class MazeRunnerGame extends Game {
                     characters.add(new Enemy(activePlayer, column, row));
                     break;
                 case 5: // Collectable
-                    Collectables key = new Collectables(column, row, keyRegion, true, false);
-                    objects.add(key);
+                    keyItem.position.set(column, row);
+                    keyItem.setMazeRectangle(column,row);
                     break;
-
-
+                case 6:
+                    char randompower = powerUpList[MathUtils.random(powerUpList.length-1)];
+                    if(randompower == 'f') objects.add(new Collectables(column, row, infiniteFlash, 'f', false, false ));
+                    else if(randompower == 'h') objects.add(new Collectables(column, row, fullhearts, 'h', false, false ));
+                    else if (randompower == 't') objects.add(new Collectables(column, row, timeRegion, 't', false, false ));
             }
         }
 
@@ -326,19 +357,24 @@ public class MazeRunnerGame extends Game {
                 boolean check = true;
                 for (MazeObjects object : objects) {
                     if ((collisionCheck(character, object.getMazeRectangle()))) {
-                        if (object instanceof Trap && character instanceof Player) {
-                            Trap trap = (Trap) object;
+                        if (character instanceof Player) {
+                            if(object instanceof Trap) {
+                                Trap trap = (Trap) object;
 
-                            // Only activate the trap if it is not already triggered
-                            if (!trap.isTriggered()) {
-                                trap.activate();
-                            }
+                                // Only activate the trap if it is not already triggered
+                                if (!trap.isTriggered()) {
+                                    trap.activate();
+                                }
 
-                            // Check if the attack hitbox overlaps with the player
-                            if (collisionCheck(character, trap.getAttackRectangle())) {
-                                reduceHealth();
-                            }
-                        } else check = false;
+                                // Check if the attack hitbox overlaps with the player
+                                if (collisionCheck(character, trap.getAttackRectangle())) {
+                                    reduceHealth();
+                                }
+                            } else if (object instanceof Collectables) {
+                                ((Collectables) object).activatePowerup(this, delta);
+                            } else check = false;
+                        }
+                        else check = false;
                     }
                 }
                 character.moveSuccess(check);
@@ -476,6 +512,7 @@ public class MazeRunnerGame extends Game {
     }
 
 
+
     public Skin getSkin () {
             return skin;
         }
@@ -556,6 +593,15 @@ public class MazeRunnerGame extends Game {
     }
     public Animation<TextureRegion> getExplosionAnimation(){
             return explosionAnimation;
+    }
+    public Collectables getKey(){
+            return keyItem;
+    }
+    public float getGameTime(){
+            return gameTime;
+    }
+    public void setGameTime(float gameTime){
+            this.gameTime = gameTime;
     }
 }
 
