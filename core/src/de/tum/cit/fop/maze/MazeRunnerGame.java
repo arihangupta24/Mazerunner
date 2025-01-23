@@ -54,6 +54,8 @@ public class MazeRunnerGame extends Game {
     private Collectables keyItem;  // Declare the key item
     private float gameTime;
 
+    private int Score = 0;
+
 
     // Character animation downwards
     private Texture jungleWalls;
@@ -81,7 +83,10 @@ public class MazeRunnerGame extends Game {
     private TextureRegion timeRegion;
     private TextureRegion infiniteFlash;
     private TextureRegion lifeRegion;
-    private final char[] powerUpList = {'f', 'h', 't', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n' , 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n' , 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n'};
+    private TextureRegion scItem1;
+    private TextureRegion scItem2;
+    private TextureRegion scItem3;
+    private final char[] powerUpList = {'f', 'h', 't', 's', 's', 's', 'c', 'c', 'c', 'c', 'd', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n' , 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n' , 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n'};
 
 
     /**
@@ -253,6 +258,14 @@ public class MazeRunnerGame extends Game {
         keyItem = new Collectables(64, 640, keyRegion, true);
         Texture fullHeartTexture = new Texture("heart_full.png");
         fullhearts = new TextureRegion(fullHeartTexture);
+        Texture scItem1Texture = new Texture("diamond.png");
+        scItem1 = new TextureRegion(scItem1Texture);
+
+        Texture scItem2Texture = new Texture("10.png");
+        scItem2 = new TextureRegion(scItem2Texture);
+
+        Texture scItem3Texture = new Texture("5.png");
+        scItem3 = new TextureRegion(scItem3Texture);
     }
 
     public boolean collisionCheck(Character character, Rectangle wall) {
@@ -338,6 +351,10 @@ public class MazeRunnerGame extends Game {
                     if(randompower == 'f') objects.add(new Collectables(column, row, infiniteFlash, 'f', false, false ));
                     else if(randompower == 'h') objects.add(new Collectables(column, row, fullhearts, 'h', false, false ));
                     else if (randompower == 't') objects.add(new Collectables(column, row, timeRegion, 't', false, false ));
+                    else if (randompower == 's') objects.add(new Collectables(column, row, scItem2, 's', false, false ));
+                    else if (randompower == 'c') objects.add(new Collectables(column, row, scItem3, 'c', false, false ));
+                    else if (randompower == 'd') objects.add(new Collectables(column, row, scItem1, 'd', false, false ));
+
             }
         }
 
@@ -602,6 +619,18 @@ public class MazeRunnerGame extends Game {
     }
     public void setGameTime(float gameTime){
             this.gameTime = gameTime;
+    }
+
+    public int getScore() {
+        return Score;
+    }
+
+    public void setScore(int score) {
+        Score = score;
+    }
+
+    public void addToScore(int score){
+            Score += score;
     }
 }
 

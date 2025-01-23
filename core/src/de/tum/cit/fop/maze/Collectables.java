@@ -17,6 +17,7 @@ public class Collectables extends MazeObjects {
     private boolean isLife; // To distinguish life-giving collectable from others
     private char currentPowerUp;
     private float sprintTimer;
+    private int customsize = 48;
 
 
     // Constructor to initialize a collectible item (key or life), with default isLife as false
@@ -33,6 +34,7 @@ public class Collectables extends MazeObjects {
         this.isLife = isLife;
         currentPowerUp = powerchar;
         sprintTimer = 0f;
+        if(currentPowerUp == 'c' || currentPowerUp == 's') customsize = 28;
     }
 
 
@@ -48,6 +50,14 @@ public class Collectables extends MazeObjects {
                 case 't':
                     game.setGameTime(game.getGameTime() + 10); // Add 10 seconds to the remaining time
                     break;
+                case 'd':
+                    game.addToScore(150);
+                    break;
+                case 's':
+                    game.addToScore(10);
+                    break;
+                case 'c':
+                    game.addToScore(5);
                 default:
                     break;
             }
@@ -67,23 +77,6 @@ public class Collectables extends MazeObjects {
     }
 
 
-    // Method to check if the player has collected the item
-//    public boolean checkCollection(Player player) {
-//        // Check if the player's rectangle intersects with the collectible's rectangle
-//        if (!isCollected && player.getHitbox().overlaps(getMazeRectangle())) {
-//            isCollected = true;  // Mark as collected
-//            // You can add more functionality here like updating the game state or triggering an event
-//
-//            // increase players lives
-//            if (isLife) {
-//                player.totalLives(1); // inscrease player's live by 1
-//            }
-//        }
-//        return isCollected;
-//    }
-
-
-
     // Method to check if the item is a key
     public boolean isKey() {
         return isKey;
@@ -93,7 +86,7 @@ public class Collectables extends MazeObjects {
     @Override
     public void render(SpriteBatch batch) {
         if (!isCollected) {  // Only render if the item is not collected
-            super.render(batch);  // Use parent render logic
+            batch.draw(mazeTexture, position.x, position.y, customsize, customsize);
         }
     }
 
