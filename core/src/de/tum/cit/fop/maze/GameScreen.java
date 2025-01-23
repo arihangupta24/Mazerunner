@@ -30,9 +30,6 @@ public class GameScreen implements Screen {
     private int completeTimer = 0;
 
 
-
-
-
     private final BitmapFont font;
     private final Rectangle hitboxTest;
     private boolean Won = false;
@@ -435,7 +432,6 @@ public class GameScreen implements Screen {
             }
             if(timeSinceCollection > 300) currentEvent.eventHandler(game, delta);
         }
-        game.renderAllElements(game.getSpriteBatch(), delta);
        //game.hitboxTesting(game.getSpriteBatch()); // activate if you want to test out hitboxes
 
 
