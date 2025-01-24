@@ -75,12 +75,7 @@ public class YouLose implements Screen {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 // Reset player state
-                Player player = game.getPlayer();
-                player.setLives(6); // Reset lives
-                player.setPosition(0, 0); // Reset position to the starting point
-                player.setIFrames(0); // Reset invincibility frames
-                player.startMovement(); // Ensure player can move
-                player.getHitbox().setPosition(player.getPosition().x + 10, player.getPosition().y + 30); // Update hitbox
+                game.resetPlayerState();
 
                 // Reset level and collectibles
                 String currentFilename = game.getFilename();

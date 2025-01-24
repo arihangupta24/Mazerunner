@@ -474,8 +474,6 @@ public class GameScreen implements Screen {
         }
         if(completeTimer == 1) game.setPaused(true);
 
-
-//        game.renderAllElements(game.getSpriteBatch(), delta);
         // Switch back to the game world rendering matrix
 
         currentEvent.timerBomb(game);
@@ -538,8 +536,6 @@ public class GameScreen implements Screen {
 
         camera.update(); // Apply changes to the camera
     }
-
-
 
 
     @Override
