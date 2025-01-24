@@ -16,10 +16,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.utils.Array;
 import games.spooky.gdx.nativefilechooser.NativeFileChooser;
 
-import java.util.AbstractMap;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * The MazeRunnerGame class represents the core of the Maze Runner game.
@@ -55,6 +52,7 @@ public class MazeRunnerGame extends Game {
     private float gameTime;
 
     private int Score = 0;
+    private float scoreTimer = 0f; // Tracks time for score increment
 
 
     // Character animation downwards
@@ -487,11 +485,14 @@ public class MazeRunnerGame extends Game {
      */
     public void attackCheck() {
         for (Character enemy : characters) {
-            if (enemy instanceof Enemy) {
+            if (enemy instanceof Enemy && !enemy.isDead()) {
                 // Player attacks enemy
                 if (collisionCheck(enemy, activePlayer.getAttackHitbox())) {
                     enemy.healthChange(-1); // Damage the enemy
-                    if(enemy.isDead()) addToScore(20);
+                    if(enemy.isDead()) {
+                        addToScore(20);
+//                        gameScreen.setTextTimer(2);
+                    }
                 }
 
                 // Enemy attacks player
@@ -652,5 +653,3 @@ public class MazeRunnerGame extends Game {
             Score += score;
     }
 }
-
-
