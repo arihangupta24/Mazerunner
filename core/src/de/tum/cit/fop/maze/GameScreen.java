@@ -201,6 +201,7 @@ public class GameScreen implements Screen {
         game.getPlayer().stopMovement(); // Ensure player is stationary
 
 
+
         // Reset timers and level variables
         game.setGameTime(100f); // Reset timer to 2 minutes
         timeUp = false;

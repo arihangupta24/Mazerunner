@@ -176,8 +176,11 @@ public class MazeRunnerGame extends Game {
     public void goToGame() {
         if(Filename == null){
             Filename = "maps/Level-1.properties";
+            this.setScreen(new Intro(this));
+
         }
-        this.setScreen(new GameScreen(this,Filename)); // Set the current screen to GameScreen
+        else this.setScreen(new GameScreen(this,Filename));
+         // Set the current screen to GameScreen
         if (menuScreen != null) {
             menuScreen.dispose(); // Dispose the menu screen if it exists
             menuScreen = null;
@@ -199,12 +202,13 @@ public class MazeRunnerGame extends Game {
 
 
     // Resets the player's attributes to the default state
-    private void resetPlayerState() {
+    public void resetPlayerState() {
         activePlayer.setLives(6); // Reset lives
         activePlayer.setPosition(0, 0); // Reset position
         activePlayer.setIFrames(0); // Clear invincibility frames
         activePlayer.startMovement(); // Enable movement
         testShadow.clearPlayerMovement();
+        setScore(0);
     }
 
 

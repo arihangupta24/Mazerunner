@@ -74,7 +74,8 @@ public class LevelSelector implements Screen {
                 public void changed(ChangeEvent event, Actor actor) {
                     String levelFile = "maps/Level-" + level + ".properties"; // Construct the file path
                     sound.playClicking();
-                    game.goToLevel(levelFile); // Trigger the level transition and reset logic
+                    game.goToLevel(levelFile);
+                    dispose();// Trigger the level transition and reset logic
                 }
             });
             buttonTable.add(levelButton).pad(10).width(250).height(50); // Add the button with padding

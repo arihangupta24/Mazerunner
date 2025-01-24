@@ -69,7 +69,7 @@ public class MenuScreen implements Screen {
                 .row();
 
         // "Go to Game" button
-        TextButton goToGameButton = new TextButton("Go To Game", game.getSkin());
+        TextButton goToGameButton = new TextButton("Start Game", game.getSkin());
         table.add(goToGameButton)
                 .width(300)
                 .padBottom(10)  // Padding between buttons
