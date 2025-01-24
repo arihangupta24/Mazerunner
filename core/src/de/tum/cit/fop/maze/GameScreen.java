@@ -151,7 +151,6 @@ public class GameScreen implements Screen {
         emptyHeartIcon = new TextureRegion(emptyHeartTexture);
 
 
-
         //rendering key icon on the Bar below
         Texture keyIconTexture = new Texture("key.png");
         keyIcon = new TextureRegion(keyIconTexture);
