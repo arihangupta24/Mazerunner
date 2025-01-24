@@ -361,6 +361,7 @@ public class GameScreen implements Screen {
         //  Total time to complete the Level
         if (!timeUp && !game.isPaused()) {
             game.setGameTime(game.getGameTime() - delta);
+
             if (game.getGameTime() <= 0) {
                 timeUp = true;
                 game.setGameTime(0); // Prevent negative time display
@@ -411,7 +412,10 @@ public class GameScreen implements Screen {
 
 
 
-        if (game.getPlayer().getSprintClock() >= 160) {
+        if (game.getPlayer().getSprintClock() >= 202) {
+            game.getSpriteBatch().draw(game.getInfiniteFlash(), 130, Gdx.graphics.getHeight() - 220, 48, 48);
+        }
+        else if (game.getPlayer().getSprintClock() >= 160) {
             game.getSpriteBatch().draw(flash100Icon, 130, Gdx.graphics.getHeight() - 220, 48, 48);
         }
         else if (game.getPlayer().getSprintClock() > 120) {

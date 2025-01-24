@@ -62,6 +62,10 @@ public class Shadow extends Character {
         }
     }
 
+    public void clearPlayerMovement() {
+         movementQueue.clear();
+    }
+
 
 
     @Override
