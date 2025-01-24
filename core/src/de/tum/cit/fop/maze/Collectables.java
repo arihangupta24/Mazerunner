@@ -66,8 +66,6 @@ public class Collectables extends MazeObjects {
     }
 
 
-
-
     // Method to check if the item is a key
     public boolean isKey() {
         return isKey;

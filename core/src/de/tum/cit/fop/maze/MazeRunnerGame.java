@@ -52,6 +52,7 @@ public class MazeRunnerGame extends Game {
     private float gameTime;
 
     private int Score = 0;
+    private float scoreTimer = 0f; // Tracks time for score increment
 
 
     // Character animation downwards
@@ -487,6 +488,7 @@ public class MazeRunnerGame extends Game {
                     enemy.healthChange(-1); // Damage the enemy
                     if(enemy.isDead()) {
                         addToScore(20);
+//                        gameScreen.setTextTimer(2);
                     }
                 }
 
@@ -648,5 +650,3 @@ public class MazeRunnerGame extends Game {
             Score += score;
     }
 }
-
-
