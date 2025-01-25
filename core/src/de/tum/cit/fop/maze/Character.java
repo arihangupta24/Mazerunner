@@ -45,6 +45,7 @@ public class Character {
     protected Animation<TextureRegion> nextAnimation;
     protected int attackClock;
     protected Texture charsheet;
+    protected SoundEffects sound;
 
     protected float animationTimer;   // Timer for animation state updates
 
@@ -68,6 +69,8 @@ public class Character {
         this.speed = 3*64;// Default walking speed
         this.lives = lives;
         currentDirection = 'i';
+
+        sound = new SoundEffects();
 
         //Character animation relevant stuff
         this.charsheet = new Texture(Gdx.files.internal(sheetfile));
@@ -238,6 +241,7 @@ public class Character {
     public void healthChange(int delta) {
         if (delta < 0 && iFrames == 0){
             grantInvincibility();
+            sound.playHurt();
         } else if (delta < 0 && iFrames > 0) {
             return;
         }

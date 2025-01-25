@@ -396,6 +396,7 @@ public class MazeRunnerGame extends Game {
                                 // Check if the attack hitbox overlaps with the player
                                 if (collisionCheck(character, trap.getAttackRectangle())) {
                                     reduceHealth();
+                                    activePlayer.healthChange(-1);
                                 }
                             } else if (object instanceof Collectables) {
                                 ((Collectables) object).activatePowerup(this);
@@ -467,7 +468,7 @@ public class MazeRunnerGame extends Game {
 
         // If health drops to 0, decrease lives and reset health if lives remain
         if (gethealth() <= 0) {
-            activePlayer.setLives(activePlayer.getLives() - 1); // Reduce a life
+            activePlayer.healthChange(-1); // Reduce a life
             if (activePlayer.getLives() > 0) {
                 // Reset health for the next life (e.g., full health is 6)
                 setHealth(6);
@@ -497,6 +498,7 @@ public class MazeRunnerGame extends Game {
 
                 // Enemy attacks player
                 if (collisionCheck(activePlayer, enemy.getHitbox()) && !enemy.isDead()) {
+                    activePlayer.healthChange(-1);
                     reduceHealth(); // Reduce player's health by half a heart
                 }
             }

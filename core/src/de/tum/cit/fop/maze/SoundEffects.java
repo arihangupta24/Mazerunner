@@ -46,10 +46,10 @@ public class SoundEffects {
     /**
      * Play hitting sound effect.
      */
-    private void handleHittingSound() {
-        if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
+    public void handleHittingSound() {
+
             hittingSound.play(); // Play hitting sound
-        }
+
     }
 
     /**
@@ -68,7 +68,7 @@ public class SoundEffects {
     }
 
     public void playHurt() {
-        HurtSound.play(1.0f);
+        HurtSound.play(1f);
     }
 
     /**

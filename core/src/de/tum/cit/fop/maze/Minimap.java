@@ -13,7 +13,7 @@ import java.util.Map;
 public class Minimap {
     private final ShapeRenderer shapeRenderer;
     private final Map<Map.Entry<Integer, Integer>, Integer> mazeLayout;
-    private final float minimapSize = 150; // Minimap dimensions (square)
+    private final float minimapSize = 200; // Minimap dimensions (square)
     private final float tileScale;
     private final float padding = 160; // Spacing from top-left corner
     private final OrthographicCamera minimapCamera;

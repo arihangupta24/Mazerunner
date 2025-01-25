@@ -24,7 +24,7 @@ public class Player extends Character {
     private int lives;
     private int initialLives;
     boolean canMove = true;
-    private SoundEffects sound;
+
     boolean isMoving = false;
     boolean sprintPower = false;
 
@@ -34,7 +34,6 @@ public class Player extends Character {
         lives = 6;
         sprintClock = 120;
         this.lives = initialLives;
-        sound = new SoundEffects();
         sprintdelay = 0;
     }
 
@@ -140,6 +139,7 @@ public class Player extends Character {
     private boolean attackCheck() {
         if (Gdx.input.isKeyJustPressed(Input.Keys.E) && super.attackClock == 0) {
             super.attackClock = 20;
+            sound.handleHittingSound();
             isAttacking = true;
             return true;
         } else if (super.attackClock != 0) {

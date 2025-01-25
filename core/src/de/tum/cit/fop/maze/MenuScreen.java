@@ -36,7 +36,10 @@ public class MenuScreen implements Screen {
     private float stationaryTime = 0f; // Timer for keeping the trees stationary
     private boolean isMusicMuted = false; // State for music mute/unmute
     private SoundEffects sound;
-
+    private boolean isTransitioningToGame = false; // Transition state
+    private float characterX; // Character's x position during transition
+    private float transitionSpeed; // Speed of the character's horizontal movement
+    private final float transitionDuration = 2.5f; // Total transition time in seconds
     public MenuScreen(MazeRunnerGame game) {
         this.game = game;
 
@@ -79,6 +82,7 @@ public class MenuScreen implements Screen {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 sound.playClicking(); // Play clicking sound
+                startTransitionToGame(); // Start the transition
                 game.goToGame();
             }
         });
@@ -166,8 +170,62 @@ public class MenuScreen implements Screen {
         }
     }
 
+
     @Override
     public void render(float delta) {
+        if (isTransitioningToGame) {
+            renderTransition(delta); // Render the transition scene
+        } else {
+            renderMenu(delta); // Render the main menu
+        }
+    }
+
+    /**
+     * Renders the transition scene with only the walking player and a stationary background.
+     */
+    private void renderTransition(float delta) {
+        // Clear the screen
+        Gdx.gl.glClearColor(0, 0, 0, 1);
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+
+        batch.begin();
+
+        // Draw stationary background
+        drawScrollingBackground(batch);
+
+        // Move the character to the right
+        characterX += transitionSpeed * delta; // Move based on calculated speed
+
+        // Draw the walking character animation
+        TextureRegion currentFrame = characterAnimation.getKeyFrame(animationTime);
+        float y = Gdx.graphics.getHeight() / 9.4f; // Same vertical position as before
+        batch.draw(currentFrame, characterX, y, currentFrame.getRegionWidth() * 8 * scale, currentFrame.getRegionHeight() * 8 * scale);
+
+        batch.end();
+
+        // Check if the character has reached the edge of the screen
+        if (characterX > Gdx.graphics.getWidth()) {
+            game.goToGame(); // Switch to the game screen
+        }
+    }
+
+    /**
+     * Triggered when the "Go to Game" button is pressed.
+     * Hides the UI and starts the transition scene.
+     */
+    private void startTransitionToGame() {
+        isTransitioningToGame = true; // Start the transition
+        characterX = -characterSheet.getWidth() * 8; // Start character off-screen
+
+        // Calculate the speed to ensure the transition lasts the specified duration
+        float screenWidth = Gdx.graphics.getWidth();
+        transitionSpeed = screenWidth / transitionDuration; // Pixels per second
+
+        stage.clear(); // Remove all UI elements
+    }
+
+
+    public void renderMenu(float delta) {
         // Update stationary time
         stationaryTime += delta;
 
