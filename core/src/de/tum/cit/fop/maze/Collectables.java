@@ -38,11 +38,11 @@ public class Collectables extends MazeObjects {
     }
 
 
-    public void activatePowerup(MazeRunnerGame game, float delta) {
+    public void activatePowerup(MazeRunnerGame game) {
         if(!isCollected){
             switch (currentPowerUp){
                 case 'f':
-                    flashPowerup(game, delta);
+                    game.getPlayer().setSprintClock(600);
                     break;
                 case 'h':
                     game.setHealth(Math.min(6, game.gethealth()) + 2);
@@ -62,17 +62,6 @@ public class Collectables extends MazeObjects {
                     break;
             }
             isCollected = true;
-        }
-    }
-
-    public void flashPowerup(MazeRunnerGame game, float delta) {
-        sprintTimer += delta;
-        if(sprintTimer < 10f) {
-            game.getPlayer().setSprintPower(true);
-        }
-        else{
-            game.getPlayer().setSprintPower(false);
-            sprintTimer = 0;
         }
     }
 

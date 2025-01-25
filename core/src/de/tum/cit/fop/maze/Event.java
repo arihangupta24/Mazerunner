@@ -64,6 +64,7 @@ public class Event {
     }
 
     public void shadowEvent(MazeRunnerGame game, float delta) {
+        if(game.isPaused()) return;
         eventClock++;
         if (eventClock == 1){
             eventShadow = game.getTestShadow();
@@ -79,8 +80,7 @@ public class Event {
             eventShadow.render(game.getSpriteBatch(), delta);
         }
 
-        if(game.collisionCheck(game.getPlayer(), eventShadow.getHitbox()) && !game.isPaused())
-            game.reduceHealth();
+        if(game.collisionCheck(game.getPlayer(), eventShadow.getHitbox()) && !game.isPaused()) game.reduceHealth();
     }
 
     public void bananaEvent(MazeRunnerGame game, float delta) {

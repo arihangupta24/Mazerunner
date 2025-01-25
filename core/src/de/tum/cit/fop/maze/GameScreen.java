@@ -3,7 +3,6 @@ package de.tum.cit.fop.maze;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
-import com.badlogic.gdx.graphics.Camera;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -29,8 +28,8 @@ public class GameScreen implements Screen {
     private boolean hasShownExit = false; // Tracks whether the exit has been showcased
     private int completeTimer = 0;
 
-
-
+    private float scoreTimer = 0f;
+    private float textTimer = 0f;
 
 
     private final BitmapFont font;
@@ -38,11 +37,6 @@ public class GameScreen implements Screen {
     private boolean Won = false;
     private boolean Lost = false;
     private Map<Map.Entry<Integer, Integer>, Integer> levelData;
-
-    private int minX;
-    private int minY;
-    private int maxX;
-    private int maxY;
 
     private Collectables lifeItem; // Declare the life item
     private Collectables flashItem; // Declare the flash item
@@ -61,10 +55,6 @@ public class GameScreen implements Screen {
     private TextureRegion keyBef;
 
 
-
-
-
-
     private TextureRegion flash100Icon;
     private TextureRegion flash75Icon;
     private TextureRegion flash50Icon;
@@ -72,9 +62,6 @@ public class GameScreen implements Screen {
     private TextureRegion flash0Icon;
     private TextureRegion infiniteFlash;
 
-    private float barHeight = 80;  // Height of the floating bar
-
-    public float sinusInput = 0f;
 
     // Timer for level completion
 
@@ -87,13 +74,7 @@ public class GameScreen implements Screen {
     public static int maxHealth = 100;
     private Minimap minimap;
 
-    //power up initial
-    public int initialPower = 0;
-
     // Add these variables at the top of your class
-    private boolean canSprint = false;
-    private float sprintTimer = 0f;
-    private final float maxSprintDuration = 5f;// Sprint lasts for 10 seconds
     private int timeSinceCollection;
 
     //    private int health = 4; // 2 full hearts (4 half-heart units)
@@ -110,7 +91,7 @@ public class GameScreen implements Screen {
         guiCamera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
 
         camera.setToOrtho(false);
-        camera.zoom = 0.3f;
+        camera.zoom = 0.5f;
 
 
         // Get the font from the game's skin
@@ -175,7 +156,6 @@ public class GameScreen implements Screen {
         emptyHeartIcon = new TextureRegion(emptyHeartTexture);
 
 
-
         //rendering key icon on the Bar below
         Texture keyIconTexture = new Texture("key.png");
         keyIcon = new TextureRegion(keyIconTexture);
@@ -204,6 +184,7 @@ public class GameScreen implements Screen {
         game.getPlayer().setPosition(0, 0); // Reset player position to the starting point
         game.getPlayer().setIFrames(0); // Clear invincibility frames
         game.getPlayer().stopMovement(); // Ensure player is stationary
+
 
 
         // Reset timers and level variables
@@ -356,7 +337,6 @@ public class GameScreen implements Screen {
         }
 
 
-
         updateCamera(delta);
         game.getSpriteBatch().end();
 
@@ -369,9 +349,30 @@ public class GameScreen implements Screen {
         game.getSpriteBatch().begin();
 
 
+        // add 10 to score every 10 sec of game play
+        scoreTimer += delta;
+        if (scoreTimer>=10f){
+            game.addToScore(10);
+            scoreTimer = 0f;
+            textTimer = 2f;
+        }
+
+        //displaying the text on screen for 2 sec
+        if (textTimer>=0f){
+            textTimer -= delta;
+            font.draw(game.getSpriteBatch(), "+10", Gdx.graphics.getWidth() / 2 - 100, Gdx.graphics.getHeight() / 2);
+        }
+
+//        if (game.collisionCheck(game.getPlayer(), game.getTime().getMazeRectangle())) {
+//            textTimer = 2f;
+//            textTimer -= delta;
+//            font.draw(game.getSpriteBatch(), "+10s", Gdx.graphics.getWidth() / 2 - 100, Gdx.graphics.getHeight() / 2);
+//        }
+
         //  Total time to complete the Level
         if (!timeUp && !game.isPaused()) {
             game.setGameTime(game.getGameTime() - delta);
+
             if (game.getGameTime() <= 0) {
                 timeUp = true;
                 game.setGameTime(0); // Prevent negative time display
@@ -420,9 +421,10 @@ public class GameScreen implements Screen {
 
         // Display the remaining sprint time using flash images
 
-
-
-        if (game.getPlayer().getSprintClock() >= 160) {
+        if (game.getPlayer().getSprintClock() >= 202) {
+            game.getSpriteBatch().draw(game.getInfiniteFlash(), 130, Gdx.graphics.getHeight() - 220, 48, 48);
+        }
+        else if (game.getPlayer().getSprintClock() >= 160) {
             game.getSpriteBatch().draw(flash100Icon, 130, Gdx.graphics.getHeight() - 220, 48, 48);
         }
         else if (game.getPlayer().getSprintClock() > 120) {
@@ -481,8 +483,6 @@ public class GameScreen implements Screen {
         }
         if(completeTimer == 1) game.setPaused(true);
 
-
-//        game.renderAllElements(game.getSpriteBatch(), delta);
         // Switch back to the game world rendering matrix
 
         currentEvent.timerBomb(game);
@@ -547,8 +547,6 @@ public class GameScreen implements Screen {
     }
 
 
-
-
     @Override
     public void resize(int width, int height) {
 
@@ -581,7 +579,16 @@ public class GameScreen implements Screen {
         minimap.dispose();
 
     }
+
+    public float getTextTimer() {
+        return textTimer;
+    }
+
+    public void setTextTimer(float textTimer) {
+        this.textTimer = textTimer;
+    }
 }
+
 
 
 

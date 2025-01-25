@@ -105,16 +105,16 @@ public class Player extends Character {
 
     public boolean sprint() {
         if (Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT) || Gdx.input.isKeyPressed(Input.Keys.SHIFT_RIGHT)) {
-            if(sprintPower) return true;
+
             sprintdelay = 0;
-            if(sprintClock > 0 && currentDirection != 'i'){
+            if((sprintClock > 0 && currentDirection != 'i')) {
                 sprintClock--;
                 return true;
             }
         }
+        else if(sprintClock > 200) sprintClock--;
         sprintdelay++;
         if(sprintdelay > 50) sprintClock++;
-        if (sprintClock > 200) sprintClock = 200;
         return false;
     }
 
@@ -224,13 +224,13 @@ public class Player extends Character {
     public int getSprintClock() {
         return sprintClock;
     }
+    public void setSprintClock(int sprintClock) {
+        this.sprintClock = sprintClock;
+    }
     public void setCanMove(boolean move){
         this.canMove = move;
     }
     public boolean getCanMove(){
         return canMove;
-    }
-    public void setSprintPower(boolean sprintPower) {
-        this.sprintPower = sprintPower;
     }
 }

@@ -16,10 +16,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.utils.Array;
 import games.spooky.gdx.nativefilechooser.NativeFileChooser;
 
-import java.util.AbstractMap;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * The MazeRunnerGame class represents the core of the Maze Runner game.
@@ -55,6 +52,7 @@ public class MazeRunnerGame extends Game {
     private float gameTime;
 
     private int Score = 0;
+    private float scoreTimer = 0f; // Tracks time for score increment
 
 
     // Character animation downwards
@@ -86,7 +84,7 @@ public class MazeRunnerGame extends Game {
     private TextureRegion scItem1;
     private TextureRegion scItem2;
     private TextureRegion scItem3;
-    private final char[] powerUpList = {'f', 'h', 't', 's', 's', 's', 'c', 'c', 'c', 'c', 'd', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n' , 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n' , 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n'};
+    private final char[] powerUpList = {'f', 'h', 'h', 't', 's', 's', 's', 'c', 'c', 'c', 'c', 'd'};
 
 
     /**
@@ -176,8 +174,11 @@ public class MazeRunnerGame extends Game {
     public void goToGame() {
         if(Filename == null){
             Filename = "maps/Level-1.properties";
+            this.setScreen(new Intro(this));
+
         }
-        this.setScreen(new GameScreen(this,Filename)); // Set the current screen to GameScreen
+        else this.setScreen(new GameScreen(this,Filename));
+         // Set the current screen to GameScreen
         if (menuScreen != null) {
             menuScreen.dispose(); // Dispose the menu screen if it exists
             menuScreen = null;
@@ -199,11 +200,13 @@ public class MazeRunnerGame extends Game {
 
 
     // Resets the player's attributes to the default state
-    private void resetPlayerState() {
+    public void resetPlayerState() {
         activePlayer.setLives(6); // Reset lives
         activePlayer.setPosition(0, 0); // Reset position
         activePlayer.setIFrames(0); // Clear invincibility frames
         activePlayer.startMovement(); // Enable movement
+        testShadow.clearPlayerMovement();
+        setScore(0);
     }
 
 
@@ -348,13 +351,20 @@ public class MazeRunnerGame extends Game {
                     break;
                 case 6:
                     char randompower = powerUpList[MathUtils.random(powerUpList.length-1)];
-                    if(randompower == 'f') objects.add(new Collectables(column, row, infiniteFlash, 'f', false, false ));
-                    else if(randompower == 'h') objects.add(new Collectables(column, row, fullhearts, 'h', false, false ));
-                    else if (randompower == 't') objects.add(new Collectables(column, row, timeRegion, 't', false, false ));
-                    else if (randompower == 's') objects.add(new Collectables(column, row, scItem2, 's', false, false ));
-                    else if (randompower == 'c') objects.add(new Collectables(column, row, scItem3, 'c', false, false ));
-                    else if (randompower == 'd') objects.add(new Collectables(column, row, scItem1, 'd', false, false ));
-
+                    if(MathUtils.random(100) > 95) {
+                        if (randompower == 'f')
+                            objects.add(new Collectables(column, row, infiniteFlash, 'f', false, false));
+                        else if (randompower == 'h')
+                            objects.add(new Collectables(column, row, fullhearts, 'h', false, false));
+                        else if (randompower == 't')
+                            objects.add(new Collectables(column, row, timeRegion, 't', false, false));
+                        else if (randompower == 's')
+                            objects.add(new Collectables(column, row, scItem2, 's', false, false));
+                        else if (randompower == 'c')
+                            objects.add(new Collectables(column, row, scItem3, 'c', false, false));
+                        else if (randompower == 'd')
+                            objects.add(new Collectables(column, row, scItem1, 'd', false, false));
+                    }
             }
         }
 
@@ -388,10 +398,13 @@ public class MazeRunnerGame extends Game {
                                     reduceHealth();
                                 }
                             } else if (object instanceof Collectables) {
-                                ((Collectables) object).activatePowerup(this, delta);
+                                ((Collectables) object).activatePowerup(this);
                             } else check = false;
                         }
-                        else check = false;
+
+                        else{
+                            if(!((object instanceof Trap) || (object instanceof Collectables))) check = false;
+                        }
                     }
                 }
                 character.moveSuccess(check);
@@ -472,10 +485,14 @@ public class MazeRunnerGame extends Game {
      */
     public void attackCheck() {
         for (Character enemy : characters) {
-            if (enemy instanceof Enemy) {
+            if (enemy instanceof Enemy && !enemy.isDead()) {
                 // Player attacks enemy
                 if (collisionCheck(enemy, activePlayer.getAttackHitbox())) {
                     enemy.healthChange(-1); // Damage the enemy
+                    if(enemy.isDead()) {
+                        addToScore(20);
+//                        gameScreen.setTextTimer(2);
+                    }
                 }
 
                 // Enemy attacks player
@@ -608,6 +625,9 @@ public class MazeRunnerGame extends Game {
     public Shadow getTestShadow() {
         return testShadow;
     }
+    public TextureRegion getInfiniteFlash(){
+            return infiniteFlash;
+    }
     public Animation<TextureRegion> getExplosionAnimation(){
             return explosionAnimation;
     }
@@ -633,5 +653,3 @@ public class MazeRunnerGame extends Game {
             Score += score;
     }
 }
-
-
