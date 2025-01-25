@@ -10,12 +10,14 @@ public class Event {
     private int eventClock;
     private Shadow eventShadow;
     private float bombTimer;
+    private SoundEffects sound;
 
     public Event() {
         eventClock = 0;
         currentEvent = eventList[MathUtils.random(eventList.length-1)];
         eventShadow = new Shadow(0,0);
         bombTimer = 30f;
+        sound = new SoundEffects();
     }
 
     public void drawEventInfo(String info){
@@ -94,7 +96,12 @@ public class Event {
     public void rainEvent(MazeRunnerGame game, float delta) {}
 
     public void timerEvent(MazeRunnerGame game, float delta) {
+
+        if(bombTimer == 0){
+            sound.playExplosionSound();
+        }
         if (!game.isPaused()) bombTimer -= delta;
+
         if(bombTimer <= 0){
             game.getSpriteBatch().draw(game.getExplosionAnimation().getKeyFrame(-bombTimer),0,0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         }

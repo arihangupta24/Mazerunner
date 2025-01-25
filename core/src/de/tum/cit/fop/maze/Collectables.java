@@ -18,11 +18,13 @@ public class Collectables extends MazeObjects {
     private char currentPowerUp;
     private float sprintTimer;
     private int customsize = 48;
+    private SoundEffects sound;
 
 
     // Constructor to initialize a collectible item (key or life), with default isLife as false
     public Collectables(int x, int y, TextureRegion textureRegion, boolean isKey) {
         this(x, y, textureRegion, 'k', isKey, false);  // Default isLife to false for non-life items
+        sound = new SoundEffects();
     }
 
 
@@ -55,9 +57,12 @@ public class Collectables extends MazeObjects {
                     break;
                 case 's':
                     game.addToScore(10);
+                    sound.playCoinSound();
+
                     break;
                 case 'c':
                     game.addToScore(5);
+                    sound.playCoinSound();
                 default:
                     break;
             }

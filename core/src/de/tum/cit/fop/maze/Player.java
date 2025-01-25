@@ -137,7 +137,7 @@ public class Player extends Character {
     }
 
     private boolean attackCheck() {
-        if (Gdx.input.isKeyJustPressed(Input.Keys.E) && super.attackClock == 0) {
+        if ((Gdx.input.isKeyJustPressed(Input.Keys.SPACE) || Gdx.input.isButtonPressed(Input.Buttons.LEFT)) && super.attackClock == 0) {
             super.attackClock = 20;
             sound.handleHittingSound();
             isAttacking = true;

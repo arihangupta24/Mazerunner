@@ -199,6 +199,7 @@ public class Character {
     public void grantInvincibility(){
         if(iFrames == 0){
             iFrames = 60;
+            sound.playHurt();
         }
     }
 
