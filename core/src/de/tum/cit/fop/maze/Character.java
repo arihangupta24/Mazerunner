@@ -10,10 +10,14 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 
 /**
- * Generic class used for representing all characters, whether it is the player or the enemies, into the Maze Runner game.
+ * Generic class used for representing all characters, whether it is the player or the enemies, in the Maze Runner game.
+ *
+ * <p>
+ *     This class handles position, movement, animations, health, and other core attributes of characters in the game.
+ * </p>
+ *
  * @author Ansar Ahmad, Luca Aquilani
  * @since Version 1.0
- * All 1.x versions cover the development of the character class and its subclasses
  */
 public class Character {
 
@@ -50,15 +54,15 @@ public class Character {
     protected float animationTimer;   // Timer for animation state updates
 
     /**
-     * Constructor to initialize the character's position, animations and behaviour.
+     * Constructor to initialize the character's position, animations, and behavior.
      *
-     * @param startX The starting x-coordinate.
-     * @param lives the amount of lives for the character
-     * @param startY The starting y-coordinate.
-     * @param sheetfile The image Texture where our animation will be contained --> charsheet contains the texture of said file
-     * @param animHeight The height of each frame of animation
-     * @param animWidth The width of each frame of animation
-     * @param animFrames The amount of frames each animation has
+     * @param startX     The starting x-coordinate.
+     * @param startY     The starting y-coordinate.
+     * @param sheetfile  The path to the texture sheet file.
+     * @param animHeight The height of each frame of animation.
+     * @param animWidth  The width of each frame of animation.
+     * @param lives      The number of lives the character starts with.
+     * @param animFrames The number of frames in each animation.
      */
     public Character(int startX, int startY, String sheetfile, int animHeight, int animWidth, int lives, int animFrames) {
 
@@ -87,9 +91,8 @@ public class Character {
     /**
      * Updates the character's animation timer.
      *
+     * @param deltaTime The time elapsed since the last frame, in seconds.
      */
-
-
     public void update(float deltaTime) {
         // Update animation timer
         animationTimer += deltaTime;
@@ -98,10 +101,7 @@ public class Character {
     /**
      * Properly loads and defines all types of walking animation for the selected character
      * Definition of animations as seen in the project's sample code
-     *
-     *
      */
-
     protected void loadWalkAnimations() {
 
         Array<TextureRegion> upFrames = new Array<>();
@@ -132,9 +132,10 @@ public class Character {
     }
 
     /**
+     * Moves the character based on the given direction.
      *
-     * @param delta
-     * @param direction selects which direction the player needs to go
+     * @param delta     The time elapsed since the last frame, in seconds.
+     * @param direction The direction to move ('u', 'd', 'l', 'r').
      */
     public void move(float delta, char direction) {
         if(isDead()){
@@ -186,6 +187,11 @@ public class Character {
 
     }
 
+    /**
+     * Finalizes the character's movement if it is successful.
+     *
+     * @param success True if the movement was successful; false otherwise.
+     */
     public void moveSuccess(boolean success) {
         if (success) {
             position.add(nextPosition);
@@ -196,6 +202,9 @@ public class Character {
     }
 
 
+    /**
+     * Grants the character temporary invincibility.
+     */
     public void grantInvincibility(){
         if(iFrames == 0){
             iFrames = 60;
@@ -204,19 +213,25 @@ public class Character {
     }
 
     /**
-     * Important definition for subclasses of character
-     * Each subclass  has a move(float: delta) method that defines how the direction of moevement is determined
-     * @param delta same as before
+     * Moves the character. This method should be implemented by subclasses.
+     *
+     * @param delta The time elapsed since the last frame, in seconds.
      */
-
     public void move(float delta) {
     }
 
 
     public void render(SpriteBatch spriteBatch, float delta){}
+
     /**
+     * Renders the character on the screen.
      *
-     * @param spriteBatch the window in which our character will be drawn
+     * @param spriteBatch The SpriteBatch used to render the character.
+     * @param delta       The time elapsed since the last frame, in seconds.
+     * @param width       The width of the character's sprite.
+     * @param height      The height of the character's sprite.
+     * @param offsetX     The x-offset for rendering.
+     * @param offsetY     The y-offset for rendering.
      */
     public void render(SpriteBatch spriteBatch, float delta, int width, int height, float offsetX, float offsetY) {
         if(iFrames > 0) iFrames--;
@@ -229,15 +244,11 @@ public class Character {
             spriteBatch.draw(currentFrame, position.x + offsetX, position.y + offsetY, width, height);
         }
     }
-    /**
-     * Moves the character by the specified amount.
-     *
-     * @param deltaX The change in x-coordinate.
-     * @param deltaY The change in y-coordinate.
-     */
 
     /**
-     * Decreases the character's lives by the defined delta.
+     * Modifies the character's health by the specified delta.
+     *
+     * @param delta The change in health (positive or negative).
      */
     public void healthChange(int delta) {
         if (delta < 0 && iFrames == 0){
@@ -250,21 +261,18 @@ public class Character {
         if (lives > 3) lives = 3;
     }
 
-
-
     /**
      * Checks if the character is out of lives.
      *
-     * @return True if the character has no lives left, false otherwise.
+     * @return True if the character has no lives left, otherwise false.
      */
     public boolean isDead() {
         return lives <= 0;
     }
 
     /**
-     *  The following are Getters and setters that may or may not be of use
-      */
-
+     *  The following are Getters and setters that are used in some classes
+     */
     public float getX() {
         return position.x;
     }
@@ -273,47 +281,115 @@ public class Character {
         return position.y;
     }
 
+    /**
+     * Gets the number of lives the character currently has.
+     *
+     * @return The current number of lives.
+     */
     public int getLives() {
         return lives;
     }
 
-    public int getSpeed(){
+    /**
+     * Gets the speed of the character.
+     *
+     * @return The current speed value.
+     */
+    public int getSpeed() {
         return speed;
     }
 
+    /**
+     * Sets the number of lives for the character.
+     *
+     * @param lives The new number of lives to set.
+     */
     public void setLives(int lives) {
         this.lives = lives;
     }
+
+    /**
+     * Gets the current position of the character.
+     *
+     * @return A Vector2 object representing the character's position.
+     */
     public Vector2 getPosition() {
         return position;
     }
-    public Vector2 getNextPosition(){
+
+    /**
+     * Gets the next position of the character before confirming movement.
+     *
+     * @return A Vector2 object representing the character's next position.
+     */
+    public Vector2 getNextPosition() {
         return nextPosition;
     }
+
+    /**
+     * Gets the hitbox of the character for collision detection.
+     *
+     * @return A Rectangle object representing the character's hitbox.
+     */
     public Rectangle getHitbox() {
         return hitbox;
     }
-    public int getiFrames(){
+
+    /**
+     * Gets the remaining invincibility frames (iFrames) for the character.
+     *
+     * @return The current count of iFrames.
+     */
+    public int getiFrames() {
         return iFrames;
     }
+
+    /**
+     * Gets the current animation of the character, updating the animation state.
+     *
+     * @param delta The time elapsed since the last frame.
+     * @return The current Animation<TextureRegion> object.
+     */
     public Animation<TextureRegion> getCurrentAnimation(float delta) {
         Animation<TextureRegion> tempAnimation = currentAnimation;
         update(delta);
         return currentAnimation;
     }
+
+    /**
+     * Sets the speed of the character.
+     *
+     * @param speed The new speed value to set.
+     */
     public void setSpeed(int speed) {
         this.speed = speed;
     }
-    public void setPosition(float x, float y){
-        this.position.set(x,y);// Ensure hitbox aligns with the new position
+
+    /**
+     * Sets the position of the character.
+     *
+     * @param x The x-coordinate to set.
+     * @param y The y-coordinate to set.
+     */
+    public void setPosition(float x, float y) {
+        this.position.set(x, y); // Ensure hitbox aligns with the new position
     }
 
+    /**
+     * Sets the invincibility frames (iFrames) for the character.
+     *
+     * @param iFrames The new value for iFrames.
+     */
     public void setIFrames(int iFrames) {
         this.iFrames = iFrames;
     }
 
+    /**
+     * Gets the current movement direction of the character.
+     *
+     * @return A character representing the current direction ('u', 'd', 'l', 'r', or 'i').
+     */
     public char getCurrentDirection() {
         return currentDirection;
     }
 }
-
