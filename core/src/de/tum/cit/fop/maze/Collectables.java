@@ -71,7 +71,6 @@ public class Collectables extends MazeObjects {
         this(x, y, textureRegion, 'k', isKey, false);
     }
 
-
     /**
      * Constructor initializes a collectible item with specific properties.
      *
