@@ -10,7 +10,13 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
 import java.util.Map;
 
@@ -61,6 +67,9 @@ public class GameScreen implements Screen {
     private TextureRegion flash25Icon;
     private TextureRegion flash0Icon;
     private TextureRegion infiniteFlash;
+    private Stage pauseStage; // Stage for managing pause menu UI
+    private boolean pauseInitialized = false; // Ensure pause UI is only initialized once
+
 
 
     // Timer for level completion
@@ -205,6 +214,25 @@ public class GameScreen implements Screen {
 
     }
 
+    private void drawDimOverlay() {
+        game.getSpriteBatch().begin();
+
+        // Set a semi-transparent black color
+        game.getSpriteBatch().setColor(0, 0, 0, 0.5f); // RGBA (50% transparency)
+
+        // Draw a rectangle over the entire screen
+        game.getSpriteBatch().draw(game.getSkin().getRegion("white"), // Use a plain white texture from the skin
+                0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+
+        // Reset the color to avoid affecting other renders
+        game.getSpriteBatch().setColor(1, 1, 1, 1);
+
+        game.getSpriteBatch().end();
+    }
+
+
+
+
     /**
      * Checks if the level was completed on time.
      *
@@ -214,6 +242,52 @@ public class GameScreen implements Screen {
         return game.getGameTime() > 0; // Level completed with time remaining.
     }
 
+    private void initializePauseMenu() {
+        pauseStage = new Stage(new ScreenViewport(), game.getSpriteBatch());
+        Gdx.input.setInputProcessor(pauseStage);
+
+        Table table = new Table();
+        table.setFillParent(true);
+        table.center();
+
+        // Resume Button
+        TextButton resumeButton = new TextButton("Resume", game.getSkin());
+        resumeButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                game.setPaused(false);
+                game.getPlayer().setCanMove(true);
+                Gdx.input.setInputProcessor(null); // Return input to game logic
+            }
+        });
+
+        // Main Menu Button
+        TextButton mainMenuButton = new TextButton("Main Menu", game.getSkin());
+        mainMenuButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                game.setPaused(false);
+                game.setScreen(new MenuScreen(game)); // Navigate to the main menu
+            }
+        });
+
+        // Quit Button
+        TextButton quitButton = new TextButton("Quit", game.getSkin());
+        quitButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                Gdx.app.exit(); // Exit the application
+            }
+        });
+
+        // Add buttons to the table
+        table.add(resumeButton).width(200).padBottom(20).row();
+        table.add(mainMenuButton).width(200).padBottom(20).row();
+        table.add(quitButton).width(200).padBottom(20);
+
+        pauseStage.addActor(table);
+        pauseInitialized = true;
+    }
 
 
     @Override
@@ -222,7 +296,18 @@ public class GameScreen implements Screen {
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             game.setPaused(!game.isPaused());
             game.getPlayer().setCanMove(!game.isPaused());
+
+            // Initialize pause menu if not already done
+            if (game.isPaused() && !eventPause) {
+                if (!pauseInitialized) {
+                    initializePauseMenu(); // Initialize pause menu only once
+                }
+                Gdx.input.setInputProcessor(pauseStage); // Set input processor for the pause menu
+            } else {
+                Gdx.input.setInputProcessor(null); // Reset input processor for game logic
+            }
         }
+
 
         // Check if the player has won
 
@@ -340,10 +425,19 @@ public class GameScreen implements Screen {
         updateCamera(delta);
         game.getSpriteBatch().end();
 
+        // If paused, draw dim overlay and pause menu
+        if (game.isPaused() && !eventPause) {
+            drawDimOverlay(); // Draw a semi-transparent dim overlay
+            pauseStage.act(delta); // Update the pause stage (UI logic)
+            pauseStage.draw();     // Render the pause stage
+            return;                // Skip further game rendering when paused
+        }
+
         // Render the minimap
         minimap.render(game.getPlayer().getX(), game.getPlayer().getY());
 
         game.getSpriteBatch().setProjectionMatrix(guiCamera.combined);
+
 
         //******************Start GUI***************
         game.getSpriteBatch().begin();
@@ -499,52 +593,98 @@ public class GameScreen implements Screen {
     }
 
     private void updateCamera(float delta) {
+        // Calculate map bounds (bounding box)
+        int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE;
+        int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE;
+
+        for (Map.Entry<Map.Entry<Integer, Integer>, Integer> entry : game.getMazeLayout().entrySet()) {
+            int x = entry.getKey().getKey() * 64;
+            int y = entry.getKey().getValue() * 64;
+            minX = Math.min(minX, x);
+            minY = Math.min(minY, y);
+            maxX = Math.max(maxX, x + 64);
+            maxY = Math.max(maxY, y + 64);
+        }
+
+        float halfViewportWidth = camera.viewportWidth / 2;
+        float halfViewportHeight = camera.viewportHeight / 2;
 
         switch (cameraState) {
             case FOLLOW_PLAYER:
-                camera.position.set(game.getPlayer().position.x, game.getPlayer().position.y, 0);
+                // Get player position
+                float playerX = game.getPlayer().getX();
+                float playerY = game.getPlayer().getY();
+
+                // Clamp camera to stay inside the map bounds
+                float cameraX = MathUtils.clamp(playerX, minX + halfViewportWidth, maxX - halfViewportWidth);
+                float cameraY = MathUtils.clamp(playerY, minY + halfViewportHeight, maxY - halfViewportHeight);
+
+                // Update camera position
+                camera.position.set(cameraX, cameraY, 0);
+                camera.update();
                 break;
 
             case SHOW_EXIT:
                 if (!transitionTriggered) {
-                    cameraTransitionTimer = 0; // Reset timer when entering this state
+                    // Set up the transition to the exit
+                    cameraTransitionTimer = 0; // Reset the timer
                     transitionTriggered = true;
+
+                    // Find the exit position
+                    for (Map.Entry<Map.Entry<Integer, Integer>, Integer> entry : game.getMazeLayout().entrySet()) {
+                        if (entry.getValue() == 2) { // 2 represents the exit tile
+                            int exitX = entry.getKey().getKey() * 64;
+                            int exitY = entry.getKey().getValue() * 64;
+                            targetPosition.set(exitX, exitY);
+                            break;
+                        }
+                    }
                 }
 
-                cameraTransitionTimer += delta/2;
-                float progressToExit = (cameraTransitionTimer / TRANSITION_DURATION);
-                if(progressToExit > 1f) progressToExit = 1f;
+                // Smoothly move the camera to the exit
+                cameraTransitionTimer += delta;
+                float progressToExit = MathUtils.clamp(cameraTransitionTimer / TRANSITION_DURATION, 0, 1);
 
-                // Smoothly move camera towards exit door
                 camera.position.x = MathUtils.lerp(camera.position.x, targetPosition.x, progressToExit);
                 camera.position.y = MathUtils.lerp(camera.position.y, targetPosition.y, progressToExit);
 
+                camera.update();
+
+                // Transition complete
+                if (progressToExit >= 1f) {
+                    cameraState = CameraState.RETURN_TO_PLAYER;
+                    transitionTriggered = false; // Prepare for the next transition
+                }
                 break;
 
             case RETURN_TO_PLAYER:
-                if(!transitionTriggered){
+                if (!transitionTriggered) {
+                    // Set up the transition back to the player
                     cameraTransitionTimer = 0;
                     transitionTriggered = true;
                 }
 
-                targetPosition.set(game.getPlayer().getPosition().x, game.getPlayer().getPosition().y); // Set target back to player
-                cameraTransitionTimer += delta/3;
-                float progressToPlayer = (cameraTransitionTimer / TRANSITION_DURATION);
-                if(progressToPlayer > 1f) progressToPlayer = 1f;
+                // Smoothly move the camera back to the player
+                cameraTransitionTimer += delta;
+                float progressToPlayer = MathUtils.clamp(cameraTransitionTimer / TRANSITION_DURATION, 0, 1);
 
-                // Smoothly move camera towards exit door
-                camera.position.x = MathUtils.lerp(camera.position.x, targetPosition.x, progressToPlayer);
-                camera.position.y = MathUtils.lerp(camera.position.y, targetPosition.y, progressToPlayer);
+                float returnX = MathUtils.clamp(game.getPlayer().getX(), minX + halfViewportWidth, maxX - halfViewportWidth);
+                float returnY = MathUtils.clamp(game.getPlayer().getY(), minY + halfViewportHeight, maxY - halfViewportHeight);
+
+                camera.position.x = MathUtils.lerp(camera.position.x, returnX, progressToPlayer);
+                camera.position.y = MathUtils.lerp(camera.position.y, returnY, progressToPlayer);
+
+                camera.update();
 
                 // Transition complete
                 if (progressToPlayer >= 1f) {
-                    targetPosition.set(game.getPlayer().getPosition().x, game.getPlayer().getPosition().y); // Set target back to player
                     cameraState = CameraState.FOLLOW_PLAYER;
+                    transitionTriggered = false;
                 }
+                break;
         }
-
-        camera.update(); // Apply changes to the camera
     }
+
 
 
     @Override
