@@ -8,7 +8,8 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
  * The {@code Collectables} class represents collectible items in the maze runner game.
  * These items can provide various power-ups, such as increasing the player's health,
  * adding time, boosting score, or enabling special abilities like sprinting.
- * @author Ansar Ahmad
+ *
+ * @author
  * <p>
  * Each collectible has properties such as its position, type, and whether it has
  * already been collected by the player or not. It also contains logic for rendering the

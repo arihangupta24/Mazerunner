@@ -15,8 +15,7 @@ import com.badlogic.gdx.utils.Array;
  * <p>
  *     This class handles position, movement, animations, health, and other core attributes of characters in the game.
  * </p>
- *
- * @author Ansar Ahmad, Luca Aquilani
+ * @author
  * @since Version 1.0
  */
 public class Character {
@@ -24,9 +23,9 @@ public class Character {
     /**
      * Player position and initial behaviour
      */
-    protected Vector2 position; //x and y position handled using the libGDX Vector2 variable
-    protected int speed; // The movement speed of the character
-    protected int lives; // Number of lives the character has
+    protected Vector2 position;
+    protected int speed;
+    protected int lives;
     protected boolean isAttacking = false;
     protected Rectangle hitbox;
     protected int iFrames;
