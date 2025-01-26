@@ -1,6 +1,7 @@
 package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -60,6 +61,10 @@ public class Intro implements Screen {
         game.getSpriteBatch().draw(backgroundTexture, 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
 
         game.getSpriteBatch().end();
+
+        if (Gdx.input.isKeyPressed(Input.Keys.ENTER)) {
+            game.goToGame();
+        }
 
         stage.act(delta);
         stage.draw();
