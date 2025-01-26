@@ -1,43 +1,103 @@
 package de.tum.cit.fop.maze;
 
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.math.MathUtils;
-import com.badlogic.gdx.math.Rectangle;
-import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
-import java.util.Random;
+
+/**
+ * The {@code Collectables} class represents collectible items in the maze runner game.
+ * These items can provide various power-ups, such as increasing the player's health,
+ * adding time, boosting score, or enabling special abilities like sprinting.
+ * @author Ansar Ahmad
+ * <p>
+ * Each collectible has properties such as its position, type, and whether it has
+ * already been collected by the player or not. It also contains logic for rendering the
+ * collectible and activating its corresponding power-up effect when collected.
+ * </p>
+ */
 
 public class Collectables extends MazeObjects {
 
-    private boolean isCollected; // To check if the item has been collected by the player
-    private boolean isKey; // To distinguish the key from other collectibles
-    private boolean isLife; // To distinguish life-giving collectable from others
+    /**
+     * indicates whether the collectable has been collected by the Player or not.
+     */
+    private boolean isCollected;
+
+    /**
+     * indicates whether the collectable is a Key.
+     */
+    private boolean isKey;
+
+    /**
+     * indicates whether the collectable is a Life/Heart.
+     */
+    private boolean isLife;
+
+    /**
+     * character representation of current power-up type.
+     * possible values:
+     * <ul>
+     *     <li>'f': Sprint power-up</li>
+     *     <li>'h': Health power-up</li>
+     *     <li>'t': Time extension power-up</li>
+     *     <li>'d': Diamond Score boost (+150 points)</li>
+     *     <li>'s': Coin score boost (+10 points)</li>
+     *     <li>'c': Coin score boost (+5 points)</li>
+     * </ul>
+     */
     private char currentPowerUp;
+
+    /**
+     * Timer used for sprint power-ups.(???)
+     */
     private float sprintTimer;
+
+    /**
+     * the default size of collectables, when rendered.
+     */
     private int customsize = 48;
 
 
-    // Constructor to initialize a collectible item (key or life), with default isLife as false
+    /**
+     * Constructor to initialize a collectible item as a key or other type, with default
+     * {@code isLife} as {@code false}.
+     *
+     * @param x             The x-coordinate of the collectible's position.
+     * @param y             The y-coordinate of the collectible's position.
+     * @param textureRegion The texture region representing the collectible's image.
+     * @param isKey         {@code true} if the collectible is a key; {@code false} otherwise.
+     */
     public Collectables(int x, int y, TextureRegion textureRegion, boolean isKey) {
-        this(x, y, textureRegion, 'k', isKey, false);  // Default isLife to false for non-life items
+        this(x, y, textureRegion, 'k', isKey, false);
     }
 
 
-    // Constructor to initialize a collectible item (key)
-    public Collectables(int x, int y, TextureRegion textureRegion, char powerchar, boolean isKey, boolean isLife) {
+    /**
+     * Constructor initializes a collectible item with specific properties.
+     *
+     * @param x             The x-coordinate of the collectible's position.
+     * @param y             The y-coordinate of the collectible's position.
+     * @param textureRegion The texture region representing the collectible's image.
+     * @param powerChar     The character representing the type of power-up.
+     * @param isKey         {@code true} if the collectible is a key; {@code false} otherwise.
+     * @param isLife        {@code true} if the collectible is life/Heart; {@code false} otherwise.
+     */
+    public Collectables(int x, int y, TextureRegion textureRegion, char powerChar, boolean isKey, boolean isLife) {
         super(x, y, textureRegion);  // Call parent constructor
         this.isCollected = false;
         this.isKey = isKey;
         this.isLife = isLife;
-        currentPowerUp = powerchar;
+        currentPowerUp = powerChar;
         sprintTimer = 0f;
         if(currentPowerUp == 'c' || currentPowerUp == 's') customsize = 28;
     }
 
 
+    /**
+     * Activates the power-up effect of the collectible when collected by the player.
+     *
+     * @param game The current instance of the {@code MazeRunnerGame}.
+     */
     public void activatePowerup(MazeRunnerGame game) {
         if(!isCollected){
             switch (currentPowerUp){
@@ -48,7 +108,7 @@ public class Collectables extends MazeObjects {
                     game.setHealth(Math.min(6, game.gethealth()) + 2);
                     break;
                 case 't':
-                    game.setGameTime(game.getGameTime() + 10); // Add 10 seconds to the remaining time
+                    game.setGameTime(game.getGameTime() + 10);
                     break;
                 case 'd':
                     game.addToScore(150);
@@ -66,12 +126,20 @@ public class Collectables extends MazeObjects {
     }
 
 
-    // Method to check if the item is a key
+    /**
+     * Checks whether the collectible is a key.
+     *
+     * @return {@code true} if the collectible is a key; {@code false} otherwise.
+     */
     public boolean isKey() {
         return isKey;
     }
 
-    // Render the collectible item (only if it's not collected)
+    /**
+     * Renders the collectible item if it has not been collected.
+     *
+     * @param batch The {@code SpriteBatch} used to draw the collectible.
+     */
     @Override
     public void render(SpriteBatch batch) {
         if (!isCollected) {  // Only render if the item is not collected
@@ -79,15 +147,31 @@ public class Collectables extends MazeObjects {
         }
     }
 
-    // Getter for isCollected status
+    /**
+     * Checks whether the collectible has been collected.
+     *
+     * @return {@code true} if the collectible has been collected; {@code false} otherwise.
+     */
     public boolean isCollected() {
         return isCollected;
     }
 
+
+    /**
+     * Checks whether the collectible gives life/Heart to the player.
+     *
+     * @return {@code true} if the collectible gives life; {@code false} otherwise.
+     */
     public boolean isLife() {
         return isLife;
     }
 
+
+    /**
+     * Boosts the player's speed when the collectible is collected.
+     *
+     * @param player The player to boost.
+     */
     public void boostPlayer(Player player) {
         if (this.isCollected) {
             player.setSpeed(384);
