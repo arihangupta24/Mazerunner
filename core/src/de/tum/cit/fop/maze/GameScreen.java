@@ -298,7 +298,7 @@ public class GameScreen implements Screen {
             game.getPlayer().setCanMove(!game.isPaused());
 
             // Initialize pause menu if not already done
-            if (game.isPaused()) {
+            if (game.isPaused() && !eventPause) {
                 if (!pauseInitialized) {
                     initializePauseMenu(); // Initialize pause menu only once
                 }
@@ -426,7 +426,7 @@ public class GameScreen implements Screen {
         game.getSpriteBatch().end();
 
         // If paused, draw dim overlay and pause menu
-        if (game.isPaused()) {
+        if (game.isPaused() && !eventPause) {
             drawDimOverlay(); // Draw a semi-transparent dim overlay
             pauseStage.act(delta); // Update the pause stage (UI logic)
             pauseStage.draw();     // Render the pause stage
