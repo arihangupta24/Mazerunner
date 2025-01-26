@@ -145,7 +145,6 @@ public class Character {
         float deltaX = 0;
         float deltaY = 0;
 
-        // Check for movement keys and set appropriate animation
             if (direction == 'u') {
                 deltaY += speed * delta;
                 currentAnimation = moveUpAnimation; // upward animation

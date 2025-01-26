@@ -53,8 +53,6 @@ public class Intro implements Screen {
         });
     }
 
-
-
     public void render(float delta) {
         game.getSpriteBatch().begin();
 

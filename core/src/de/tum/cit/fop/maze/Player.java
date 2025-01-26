@@ -53,7 +53,6 @@ public class Player extends Character {
     boolean canMove = true;
 
     boolean isMoving = false;
-    boolean sprintPower = false;
 
     /**
      * Sound effects for movement and actions.
@@ -64,8 +63,6 @@ public class Player extends Character {
      * Flags to control player behavior.
      */
     private boolean idle = false;
-    public boolean canMove = true;
-    private boolean isMoving = false;
 
     /**
      * Constructor to initialize the player.
