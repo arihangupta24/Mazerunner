@@ -188,7 +188,7 @@ public class MazeRunnerGame extends Game {
             LoseMusic.play();
         });
     }
-        this.setScreen(new SplashScreen(this));
+
 
     /** Plays the win music. */
     public void playWinMusic() {
