@@ -11,6 +11,10 @@ public class SoundEffects {
     private final Sound powerUpSound;
     private final Sound HurtSound;
     private final Sound explosionSound;
+    private final Sound coinSound;
+    private final Sound doorSound;
+    private final Sound trapSound;
+    private final Sound keySound;
     private GameScreen gameScreen;
     private boolean isWalkingPlaying = false; // Track if walking sound is playing
 
@@ -24,6 +28,11 @@ public class SoundEffects {
         powerUpSound = Gdx.audio.newSound(Gdx.files.internal("SoundEffects/powerUp.mp3"));
         HurtSound = Gdx.audio.newSound(Gdx.files.internal("SoundEffects/Hurt.mp3"));
         explosionSound = Gdx.audio.newSound(Gdx.files.internal("SoundEffects/explosion.mp3"));
+        coinSound = Gdx.audio.newSound(Gdx.files.internal("SoundEffects/coin.mp3"));
+        doorSound = Gdx.audio.newSound(Gdx.files.internal("SoundEffects/stone_door.mp3"));
+        keySound = Gdx.audio.newSound(Gdx.files.internal("SoundEffects/key.mp3"));
+        trapSound = Gdx.audio.newSound(Gdx.files.internal("SoundEffects/spike.mp3"));
+
     }
 
 
@@ -54,6 +63,19 @@ public class SoundEffects {
 
     }
 
+    public void playKeySound() {
+        keySound.play(1f);
+    }
+    public void playTrapSound() {
+        trapSound.play(1f);
+    }
+    public void playStoneDoorSound() {
+        doorSound.play(2f);
+    }
+    public void playCoinSound() {
+        coinSound.play(1f);
+    }
+
     /**
      * Play power-up sound effect.
      */
@@ -74,7 +96,7 @@ public class SoundEffects {
     }
 
     public void playExplosionSound(){
-        explosionSound.play();
+        explosionSound.play(1f);
     }
 
     /**

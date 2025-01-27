@@ -67,6 +67,7 @@ public class MazeRunnerGame extends Game {
     private TextureRegion trapRegion;
     private TextureRegion keyRegion;
     private TextureRegion explosionRegion;
+    private Texture gameBackround;
 
     private TextureRegion closedGateRegion;
     private Animation<TextureRegion> doorAnimation;
@@ -107,6 +108,7 @@ public class MazeRunnerGame extends Game {
     public void create() {
         spriteBatch = new SpriteBatch();
         jungleWalls = new Texture(Gdx.files.internal("Jungle_walls.png"));
+        gameBackround = new Texture(Gdx.files.internal("backround_game.png"));
         skin = new Skin(Gdx.files.internal("craft/craftacular-ui.json"));
         hearts = new Array<>();
         templatePlayer = new Player();
@@ -417,7 +419,7 @@ public class MazeRunnerGame extends Game {
 
                             /** Only activate the trap if it is not already triggered **/
                             if (!trap.isTriggered()) {
-                                trap.activate();
+                                trap.activate(this);
                             }
 
                             /** Check if the attack hitbox overlaps with the player and the damaging hitbox has been triggered **/
@@ -654,7 +656,15 @@ public class MazeRunnerGame extends Game {
             Score += score;
     }
 
+    public SoundEffects getSoundEffects() {
+            return sound;
+    }
+
     public Map<Map.Entry<Integer, Integer>, Integer> getMazeLayout() {
         return mazeLayout;
+    }
+
+    public Texture getGameBackround() {
+        return gameBackround;
     }
 }

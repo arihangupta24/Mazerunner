@@ -26,8 +26,6 @@ public class Event {
     private Shadow eventShadow;
     private float bombTimer;
     private float rainTimer;
-    private SoundEffects sound;
-
     /**
      * Constructor for the Event class.
      * Initializes the event list, selects a random event, and sets default timers.
@@ -38,7 +36,6 @@ public class Event {
         eventShadow = new Shadow(0, 0);
         bombTimer = 30f;
         rainTimer = 5f;
-        sound = new SoundEffects();
     }
 
     /**
@@ -177,7 +174,7 @@ public class Event {
      */
     public void timerEvent(MazeRunnerGame game, float delta) {
         if (bombTimer == 0) {
-            sound.playExplosionSound();
+            game.getSoundEffects().playExplosionSound();
         }
 
         if (!game.isPaused()) bombTimer -= delta;

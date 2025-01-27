@@ -103,21 +103,30 @@ public class Collectables extends MazeObjects {
             switch (currentPowerUp){
                 case 'f':
                     game.getPlayer().setSprintClock(600);
+                    game.getSoundEffects().playPowerUp();
                     break;
                 case 'h':
                     game.setHealth(Math.min(6, game.gethealth()) + 2);
+                    game.getSoundEffects().playPowerUp();
+
                     break;
                 case 't':
                     game.setGameTime(game.getGameTime() + 10);
+                    game.getSoundEffects().playPowerUp();
+
                     break;
                 case 'd':
                     game.addToScore(150);
+                    game.getSoundEffects().playPowerUp();
+
                     break;
                 case 's':
                     game.addToScore(10);
+                    game.getSoundEffects().playCoinSound();
                     break;
                 case 'c':
                     game.addToScore(5);
+                    game.getSoundEffects().playCoinSound();
                 default:
                     break;
             }

@@ -16,7 +16,6 @@ public class Trap extends AnimatedMazeObj {
         super(x, y, region, trapAnimation);
         mazeTexture = trapAnimation.getKeyFrame(0, false); // Set initial idle frame
         this.attackRectangle = new Rectangle(x, y, 0, 0);
-
         isTriggered = false;
         triggerClock = 0;
     }
@@ -24,10 +23,12 @@ public class Trap extends AnimatedMazeObj {
     /**
      * Activates the trap when the player steps on it.
      */
-    public void activate() {
+    public void activate(MazeRunnerGame game) {
         if (!isTriggered) {
+            game.getSoundEffects().playTrapSound();
             isTriggered = true;
             triggerClock = 0; // Reset the clock
+
             System.out.println("Trap activated!");
         }
     }
@@ -45,6 +46,7 @@ public class Trap extends AnimatedMazeObj {
 
             if (triggerClock >= HITBOX_DELAY && triggerClock < RESET_TIME) {
                 // Show active animation during the hitbox phase
+
                 mazeTexture = OptionalAnimation.getKeyFrame(triggerClock - HITBOX_DELAY, true);
                 attackRectangle.setSize(64, 64); // Activate hitbox
                 System.out.println("Hitbox active!");
