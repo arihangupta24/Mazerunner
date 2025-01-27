@@ -320,7 +320,9 @@ public class MenuScreen implements Screen {
     }
 
     @Override
-    public void show() {}
+    public void show() {
+        game.playMenuMusic(); // Play menu music
+    }
 
     @Override
     public void pause() {}
@@ -329,5 +331,7 @@ public class MenuScreen implements Screen {
     public void resume() {}
 
     @Override
-    public void hide() {}
+    public void hide() {
+        game.stopAllMusic(); // Stop music when leaving the screen
+    }
 }

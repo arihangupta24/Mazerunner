@@ -32,7 +32,7 @@ public class SoundEffects {
 
     public void Walking() {
         if (!isWalkingPlaying) {
-            walkingSound.loop(0.7f); // Use loop for continuous sound
+            walkingSound.loop(0.3f); // Use loop for continuous sound
             isWalkingPlaying = true;
         }
     }

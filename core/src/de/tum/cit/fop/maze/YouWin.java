@@ -188,11 +188,14 @@ public class YouWin implements Screen {
     public void resume() {}
 
     @Override
-    public void show() {}
+    public void show() {
+        game.playWinMusic(); // Play win music
+    }
 
     @Override
     public void hide() {
         sound.stopWalkingSound();
+        game.stopAllMusic();
     }
 
     @Override
