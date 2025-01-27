@@ -66,7 +66,7 @@ public class Trap extends AnimatedMazeObj {
      */
     @Override
     public void render(SpriteBatch batch) {
-        super.render(batch); // Draw the current mazeTexture
+        super.render(batch);
     }
 
     public boolean isTriggered() {
