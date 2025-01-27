@@ -10,8 +10,10 @@ public class SoundEffects {
     private final Sound hittingSound;
     private final Sound powerUpSound;
     private final Sound HurtSound;
+    private final Sound explosionSound;
     private GameScreen gameScreen;
     private boolean isWalkingPlaying = false; // Track if walking sound is playing
+
 
 
     public SoundEffects() {
@@ -21,7 +23,7 @@ public class SoundEffects {
         hittingSound = Gdx.audio.newSound(Gdx.files.internal("SoundEffects/Wip.mp3"));
         powerUpSound = Gdx.audio.newSound(Gdx.files.internal("SoundEffects/powerUp.mp3"));
         HurtSound = Gdx.audio.newSound(Gdx.files.internal("SoundEffects/Hurt.mp3"));
-
+        explosionSound = Gdx.audio.newSound(Gdx.files.internal("SoundEffects/explosion.mp3"));
     }
 
 
@@ -69,6 +71,10 @@ public class SoundEffects {
 
     public void playHurt() {
         HurtSound.play(1f);
+    }
+
+    public void playExplosionSound(){
+        explosionSound.play();
     }
 
     /**
