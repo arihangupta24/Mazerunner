@@ -8,7 +8,8 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
  * The {@code Collectables} class represents collectible items in the maze runner game.
  * These items can provide various power-ups, such as increasing the player's health,
  * adding time, boosting score, or enabling special abilities like sprinting.
- * @author Ansar Ahmad
+ *
+ * @author
  * <p>
  * Each collectible has properties such as its position, type, and whether it has
  * already been collected by the player or not. It also contains logic for rendering the
@@ -102,21 +103,30 @@ public class Collectables extends MazeObjects {
             switch (currentPowerUp){
                 case 'f':
                     game.getPlayer().setSprintClock(600);
+                    game.getSoundEffects().playPowerUp();
                     break;
                 case 'h':
                     game.setHealth(Math.min(6, game.gethealth()) + 2);
+                    game.getSoundEffects().playPowerUp();
+
                     break;
                 case 't':
                     game.setGameTime(game.getGameTime() + 10);
+                    game.getSoundEffects().playPowerUp();
+
                     break;
                 case 'd':
                     game.addToScore(150);
+                    game.getSoundEffects().playPowerUp();
+
                     break;
                 case 's':
                     game.addToScore(10);
+                    game.getSoundEffects().playCoinSound();
                     break;
                 case 'c':
                     game.addToScore(5);
+                    game.getSoundEffects().playCoinSound();
                 default:
                     break;
             }

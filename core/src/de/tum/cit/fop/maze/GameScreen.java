@@ -61,6 +61,7 @@ public class GameScreen implements Screen {
     private TextureRegion keyBef;
 
 
+
     private TextureRegion flash100Icon;
     private TextureRegion flash75Icon;
     private TextureRegion flash50Icon;
@@ -215,6 +216,7 @@ public class GameScreen implements Screen {
     }
 
     private void drawDimOverlay() {
+        game.getSpriteBatch().setProjectionMatrix(guiCamera.combined);
         game.getSpriteBatch().begin();
 
         // Set a semi-transparent black color
@@ -373,6 +375,8 @@ public class GameScreen implements Screen {
 
         game.getSpriteBatch().begin();
 
+        game.getSpriteBatch().draw(game.getGameBackround(), -1000,-1000, 4274, 4356);
+
 
         for (Map.Entry<Map.Entry<Integer, Integer>, Integer> entry : game.getMazeLayout().entrySet()) {
             if (entry.getValue() == 6 ||entry.getValue() == 4||entry.getValue() == 5||entry.getValue() == 1||entry.getValue() == 2) { // 6 represents the floor
@@ -398,6 +402,7 @@ public class GameScreen implements Screen {
         }
 
         if(keyCollected) {
+            if (timeSinceCollection == 50) sound.playStoneDoorSound();
             if (timeSinceCollection > 50) {
                 for (AnimatedMazeObj animatedMazeObj : game.getAnimatedMazeObjs()) {
                     animatedMazeObj.trigger(delta);
@@ -418,6 +423,7 @@ public class GameScreen implements Screen {
 
         if (game.collisionCheck(game.getPlayer(), game.getKey().getMazeRectangle()) && !keyCollected) {
             keyCollected = true;
+            sound.playKeySound();
             keys++;
         }
 
@@ -606,8 +612,8 @@ public class GameScreen implements Screen {
             maxY = Math.max(maxY, y + 64);
         }
 
-        float halfViewportWidth = camera.viewportWidth / 2;
-        float halfViewportHeight = camera.viewportHeight / 2;
+        float halfViewportWidth = camera.viewportWidth / 5;
+        float halfViewportHeight = camera.viewportHeight / 5;
 
         switch (cameraState) {
             case FOLLOW_PLAYER:
