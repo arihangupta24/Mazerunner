@@ -35,7 +35,6 @@ public class Event {
     public Event() {
         eventClock = 0;
         currentEvent = eventList[MathUtils.random(eventList.length - 1)];
-        currentEvent = 'r';
         eventShadow = new Shadow(0, 0);
         bombTimer = 30f;
         rainTimer = 5f;
