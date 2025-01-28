@@ -9,6 +9,11 @@ import com.badlogic.gdx.math.Vector2;
 
 import java.util.List;
 
+/**
+ * MazeObject is the basis for every *static* object of the maze.
+ * Each tile has its own texture and hitbox, which can be used to handle their interactions with the characters
+ */
+
 public class MazeObjects {
     protected Animation<TextureRegion> OptionalAnimation;
     protected TextureRegion mazeTexture;
@@ -17,12 +22,20 @@ public class MazeObjects {
     protected boolean ignore;
 
 
+    /**
+     *
+     * Given the x and y position, the position Vector and hitbox Rectangle are handled accordingly
+     * @param textureregion the region used for rendering the Object.
+     */
     public MazeObjects(int x, int y, TextureRegion textureregion) {
         mazeTexture = textureregion;
         mazeRectangle = new Rectangle(x,y,64,64);
         position = new Vector2(x,y);
     }
 
+    public void render(SpriteBatch batch) {
+        batch.draw(mazeTexture, position.x, position.y, 64, 64);
+    }
 
 
     public TextureRegion getMazeTexture() {
@@ -42,11 +55,6 @@ public class MazeObjects {
         this.mazeRectangle.setPosition(1000, 1000);
     }
 
-    public void loadOptionalAnimation() {}
 
-    public void render(SpriteBatch batch) {
-
-        batch.draw(mazeTexture, position.x, position.y, 64, 64);
-    }
 }
 
