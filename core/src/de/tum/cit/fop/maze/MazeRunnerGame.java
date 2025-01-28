@@ -13,6 +13,10 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.utils.Array;
+import de.tum.cit.fop.maze.Behaviour.*;
+import de.tum.cit.fop.maze.Behaviour.Character;
+import de.tum.cit.fop.maze.Miscellaneous.SoundEffects;
+import de.tum.cit.fop.maze.Screens.*;
 import games.spooky.gdx.nativefilechooser.NativeFileChooser;
 
 import java.util.*;
@@ -47,7 +51,7 @@ public class MazeRunnerGame extends Game {
     private TextureRegion fullhearts;
     private TextureRegion emptyhearts;
     private Map<Map.Entry<Integer, Integer>, Integer> mazeLayout;
-    private List<Character> characters;
+    private List<de.tum.cit.fop.maze.Behaviour.Character> characters;
     private List<MazeObjects> objects;
     private ShapeRenderer rectRenderer;
     private Array<AnimatedMazeObj> animatedMazeObjs;
@@ -270,7 +274,7 @@ public class MazeRunnerGame extends Game {
      * @param levelFile
      */
     public void goToLevel(String levelFile) {
-        if (activePlayer != null && (activePlayer.getLives() < 6 || !activePlayer.canMove)) {
+        if (activePlayer != null && (activePlayer.getLives() < 6 || !activePlayer.getCanMove())) {
             resetPlayerState();
         }
 
@@ -467,7 +471,7 @@ public class MazeRunnerGame extends Game {
      * Checks if the hitbox of the player collides with a wall.
      * @return true if the collision occurs
      */
-    public boolean collisionCheck(Character character, Rectangle wall) {
+    public boolean collisionCheck(de.tum.cit.fop.maze.Behaviour.Character character, Rectangle wall) {
 
         if (character.getHitbox().overlaps(wall)) {
             return true;
@@ -485,7 +489,7 @@ public class MazeRunnerGame extends Game {
      * @param delta the functionality depends on the delta of the game.
      */
     public void allCollisionCheck ( float delta){
-        for (Character character : characters) {
+        for (de.tum.cit.fop.maze.Behaviour.Character character : characters) {
             boolean check = true;
             for (MazeObjects object : objects) {
                 if ((collisionCheck(character, object.getMazeRectangle()))) {
@@ -595,7 +599,7 @@ public class MazeRunnerGame extends Game {
      * Handles damage to enemies and the player.
      */
     public void attackCheck() {
-        for (Character enemy : characters) {
+        for (de.tum.cit.fop.maze.Behaviour.Character enemy : characters) {
             if (enemy instanceof Enemy && !enemy.isDead()) {
                 /** Player attacks enemy**/
                 if (collisionCheck(enemy, activePlayer.getAttackHitbox())) {
@@ -633,7 +637,7 @@ public class MazeRunnerGame extends Game {
      */
 
 
-        public List<Character> getCharacters() {
+        public List<de.tum.cit.fop.maze.Behaviour.Character> getCharacters() {
             return characters;
         }
     public GameScreen getGameScreen() {

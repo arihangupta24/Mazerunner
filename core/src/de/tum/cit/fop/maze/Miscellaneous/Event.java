@@ -1,8 +1,12 @@
-package de.tum.cit.fop.maze;
+package de.tum.cit.fop.maze.Miscellaneous;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
+import de.tum.cit.fop.maze.Behaviour.Character;
+import de.tum.cit.fop.maze.Behaviour.Enemy;
+import de.tum.cit.fop.maze.Behaviour.Player;
+import de.tum.cit.fop.maze.Behaviour.Shadow;
+import de.tum.cit.fop.maze.MazeRunnerGame;
 
 import java.util.Map;
 
@@ -119,7 +123,7 @@ public class Event {
         if (eventClock == 40) {
             eventShadow.setPosition(player.position.x, player.position.y);
         } else {
-            eventShadow.recordPlayerMovement(player.getX(), player.getY(), player.currentDirection);
+            eventShadow.recordPlayerMovement(player.getX(), player.getY(), player.getCurrentDirection());
             eventShadow.update(delta);
             eventShadow.render(game.getSpriteBatch(), delta);
         }

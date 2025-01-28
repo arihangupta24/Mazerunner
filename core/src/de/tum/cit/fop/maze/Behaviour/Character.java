@@ -1,4 +1,4 @@
-package de.tum.cit.fop.maze;
+package de.tum.cit.fop.maze.Behaviour;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
+import de.tum.cit.fop.maze.Miscellaneous.SoundEffects;
 
 /**
  * Generic class used for representing all characters, whether it is the player or the enemies, in the Maze Runner game.
@@ -23,7 +24,7 @@ public class Character {
     /**
      * Player position and initial behaviour
      */
-    protected Vector2 position;
+    public Vector2 position;
     protected int speed;
     protected int lives;
     protected boolean isAttacking = false;
@@ -101,7 +102,7 @@ public class Character {
      * Properly loads and defines all types of walking animation for the selected character
      * Definition of animations as seen in the project's sample code
      */
-    protected void loadWalkAnimations() {
+    public void loadWalkAnimations() {
 
         Array<TextureRegion> upFrames = new Array<>();
         Array<TextureRegion> downFrames = new Array<>();

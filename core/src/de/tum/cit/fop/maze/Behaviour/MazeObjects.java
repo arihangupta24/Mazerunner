@@ -1,13 +1,10 @@
-package de.tum.cit.fop.maze;
+package de.tum.cit.fop.maze.Behaviour;
 
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
-
-import java.util.List;
 
 /**
  * MazeObject is the basis for every *static* object of the maze.
@@ -15,10 +12,10 @@ import java.util.List;
  */
 
 public class MazeObjects {
+    public Vector2 position;
     protected Animation<TextureRegion> OptionalAnimation;
     protected TextureRegion mazeTexture;
     protected Rectangle mazeRectangle;
-    protected Vector2 position;
     protected boolean ignore;
 
 

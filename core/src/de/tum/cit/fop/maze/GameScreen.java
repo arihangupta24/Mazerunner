@@ -17,6 +17,17 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import de.tum.cit.fop.maze.Behaviour.AnimatedMazeObj;
+import de.tum.cit.fop.maze.Behaviour.Character;
+import de.tum.cit.fop.maze.Behaviour.Collectables;
+import de.tum.cit.fop.maze.Behaviour.Enemy;
+import de.tum.cit.fop.maze.Miscellaneous.Event;
+import de.tum.cit.fop.maze.Miscellaneous.LevelLoader;
+import de.tum.cit.fop.maze.Miscellaneous.Minimap;
+import de.tum.cit.fop.maze.Miscellaneous.SoundEffects;
+import de.tum.cit.fop.maze.Screens.MenuScreen;
+import de.tum.cit.fop.maze.Screens.YouLose;
+import de.tum.cit.fop.maze.Screens.YouWin;
 
 import java.util.Map;
 
