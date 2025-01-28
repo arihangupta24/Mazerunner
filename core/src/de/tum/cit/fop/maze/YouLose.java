@@ -178,7 +178,9 @@ public class YouLose implements Screen {
     }
 
     @Override
-    public void show() {}
+    public void show() {
+        game.playLoseMusicWithMonkey(); // Play monkey sound and lose music
+    }
 
     @Override
     public void pause() {}
@@ -187,7 +189,9 @@ public class YouLose implements Screen {
     public void resume() {}
 
     @Override
-    public void hide() {}
+    public void hide() {
+        game.stopAllMusic();
+    }
 
     @Override
     public void dispose() {

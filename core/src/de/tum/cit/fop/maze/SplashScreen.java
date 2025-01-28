@@ -32,6 +32,11 @@ public class SplashScreen implements Screen {
         splashTexture = new Texture(Gdx.files.internal("monkey.jpg")); // Ensure the path is correct
         viewport = new FitViewport(800, 600); // Set a virtual width and height
         viewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
+
+        game.getBackgroundMusic().stop(); // Stop background music if it's playing
+        game.getMenuMusic().setLooping(true);
+        game.getMenuMusic().setVolume(0.1f); // Adjust the volume as needed
+        game.getMenuMusic().play();
     }
 
     @Override

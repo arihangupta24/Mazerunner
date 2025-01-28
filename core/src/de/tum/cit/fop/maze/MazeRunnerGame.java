@@ -75,6 +75,10 @@ public class MazeRunnerGame extends Game {
 
     private Animation<TextureRegion> trapAnimation;
     private Music backgroundMusic;
+    private Music MenuSong;
+    private Music LoseMusic;
+    private Music WinMusic;
+    private Music MonkeySound;
 
     private String Filename;
     private boolean isMusicMuted = false;
@@ -136,14 +140,64 @@ public class MazeRunnerGame extends Game {
         loadAnimatedTextures();
 
         backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("sunshineskirmish.mp3"));
-        backgroundMusic.setLooping(true);
-        backgroundMusic.setVolume(0.1f);
-        backgroundMusic.play();
+        MenuSong = Gdx.audio.newMusic(Gdx.files.internal("adventuring_song.mp3"));
+        MonkeySound = Gdx.audio.newMusic(Gdx.files.internal("Monkey.mp3"));
+        LoseMusic = Gdx.audio.newMusic(Gdx.files.internal("Lose.mp3"));
+        WinMusic = Gdx.audio.newMusic(Gdx.files.internal("Win.mp3"));
 
 
+        // Set SplashScreen as the initial screen
         this.setScreen(new SplashScreen(this));
 
     }
+
+    // ...
+
+    /** Stops all music tracks. */
+    public void stopAllMusic() {
+        if (backgroundMusic.isPlaying()) backgroundMusic.stop();
+        if (MenuSong.isPlaying()) MenuSong.stop();
+        if (LoseMusic.isPlaying()) LoseMusic.stop();
+        if (WinMusic.isPlaying()) WinMusic.stop();
+        if (MonkeySound.isPlaying()) MonkeySound.stop();
+    }
+
+    /** Plays the game background music. */
+    public void playGameMusic() {
+        stopAllMusic();
+        backgroundMusic.setLooping(true);
+        backgroundMusic.setVolume(0.1f);
+        backgroundMusic.play();
+    }
+
+    /** Plays the menu music. */
+    public void playMenuMusic() {
+        stopAllMusic();
+        MenuSong.setLooping(true);
+        MenuSong.setVolume(0.1f);
+        MenuSong.play();
+    }
+
+    /** Plays the lose music with the monkey laugh. */
+    public void playLoseMusicWithMonkey() {
+        stopAllMusic();
+        MonkeySound.play();
+        MonkeySound.setOnCompletionListener(music -> {
+            LoseMusic.setLooping(true);
+            LoseMusic.setVolume(0.2f);
+            LoseMusic.play();
+        });
+    }
+
+
+    /** Plays the win music. */
+    public void playWinMusic() {
+        stopAllMusic();
+        WinMusic.setLooping(true);
+        WinMusic.setVolume(1f);
+        WinMusic.play();
+    }
+
 
     public void toggleMusic() {
         if (isMusicMuted) {
@@ -163,10 +217,21 @@ public class MazeRunnerGame extends Game {
             gameScreen.dispose();
             gameScreen = null;
         }
-        sound.stopWalkingSound();
+        sound.stopWalkingSound(); // Stop walking sound
+
+        // Stop background music and play menu music
+
+        backgroundMusic.stop();
+        MenuSong.setLooping(true);
+        MenuSong.setVolume(0.1f); // Adjust the volume as needed
+        MenuSong.play();
+        stopAllMusic();
+        playMenuMusic();
     }
 
     public void goToYouLose() {
+        stopAllMusic();
+        playLoseMusicWithMonkey();
         this.setScreen(new YouLose(this));
     }
 
@@ -186,6 +251,17 @@ public class MazeRunnerGame extends Game {
             menuScreen = null;
         }
         sound.stopWalkingSound();
+
+        MenuSong.stop();
+        backgroundMusic.setLooping(true);
+        backgroundMusic.setVolume(0.1f); // Adjust the volume as needed
+        backgroundMusic.play();
+    }
+
+    public void goToYouWin() {
+        stopAllMusic();
+        playWinMusic();
+        this.setScreen(new YouWin(this));
     }
 
 
@@ -654,6 +730,14 @@ public class MazeRunnerGame extends Game {
 
     public void addToScore(int score){
             Score += score;
+    }
+
+    public Music getBackgroundMusic() {
+        return backgroundMusic;
+    }
+
+    public Music getMenuMusic() {
+        return MenuSong;
     }
 
     public SoundEffects getSoundEffects() {

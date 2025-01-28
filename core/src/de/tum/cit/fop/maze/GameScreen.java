@@ -712,10 +712,12 @@ public class GameScreen implements Screen {
 
     @Override
     public void show() {
+        game.playGameMusic(); // Play game music
     }
 
     @Override
     public void hide() {
+        game.stopAllMusic(); // Stop music when leaving the screen
     }
 
     @Override
