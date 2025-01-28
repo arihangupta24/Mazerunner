@@ -88,7 +88,11 @@ public class YouLose implements Screen {
                 game.loadAllMazeElements(); // Reload enemies, traps, and collectibles
 
                 // Transition back to GameScreen
+
                 game.setScreen(new GameScreen(game, currentFilename));
+                table.clear();
+
+
             }
         });
 
@@ -98,6 +102,7 @@ public class YouLose implements Screen {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 game.goToMenu(); // Navigate to the main menu
+                table.clear();
             }
         });
 

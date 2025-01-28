@@ -33,6 +33,7 @@ public class Event {
     public Event() {
         eventClock = 0;
         currentEvent = eventList[MathUtils.random(eventList.length - 1)];
+        currentEvent = 't';
         eventShadow = new Shadow(0, 0);
         bombTimer = 30f;
         rainTimer = 5f;
@@ -173,7 +174,7 @@ public class Event {
      * @param delta The time elapsed since the last frame.
      */
     public void timerEvent(MazeRunnerGame game, float delta) {
-        if (bombTimer == 0) {
+        if (bombTimer == 0f) {
             game.getSoundEffects().playExplosionSound();
         }
 
