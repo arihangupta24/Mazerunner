@@ -85,6 +85,11 @@ public class GameScreen implements Screen {
     private Stage pauseStage; // Stage for managing pause menu UI
     private boolean pauseInitialized = false; // Ensure pause UI is only initialized once
 
+    private Texture arrowTexture;
+    private TextureRegion arrowIcon;
+
+//    private Vector2 exitPosition = new Vector2(); // Declare exit position
+
 
 
     // Timer for level completion
@@ -142,6 +147,9 @@ public class GameScreen implements Screen {
         TextureRegion timeRegion = new TextureRegion(timeTexture);
         timeItem = new Collectables(128, 640, timeRegion, true);
         timeCollected = false;
+
+        arrowTexture = new Texture("arrow.png"); // Load the arrow texture
+        arrowIcon = new TextureRegion(arrowTexture); // Wrap it in a TextureRegion
 
 
         //rendering the key on maze
@@ -439,7 +447,43 @@ public class GameScreen implements Screen {
                     animatedMazeObj.deactivateHitbox();
                 }
             }
-            if(timeSinceCollection > 300) currentEvent.eventHandler(game, delta);
+            if (timeSinceCollection > 300) currentEvent.eventHandler(game, delta);
+
+            if (keyCollected) {
+                // Find the exit position
+                for (Map.Entry<Map.Entry<Integer, Integer>, Integer> entry : game.getMazeLayout().entrySet()) {
+                    if (entry.getValue() == 2) { // Exit tile
+                        float exitCenterX = entry.getKey().getKey() * 64 + 32;  // Center of exit tile
+                        float exitCenterY = entry.getKey().getValue() * 64 + 32; // Center of exit tile
+
+                        // Get player's center position
+                        float playerPosX = game.getPlayer().getX() + game.getPlayer().getWidth() / 2;
+                        float playerPosY = game.getPlayer().getY() + game.getPlayer().getHeight() / 2 + 100; // Move arrow above head
+
+                        // Direction vector
+                        float dx = exitCenterX - playerPosX;
+                        float dy = exitCenterY - playerPosY;
+
+                        // Compute angle for rotation
+                        float angle = (float) Math.atan2(dy, dx) * MathUtils.radiansToDegrees;
+
+                        // Adjust rotation to align with the arrow orientation
+                        angle -= 90;
+
+                        // Draw the arrow
+                        game.getSpriteBatch().draw(
+                                arrowIcon,
+                                playerPosX - 24, playerPosY,  // Position the arrow
+                                24, 24,  // Origin for rotation (center of arrow)
+                                48, 48,  // Arrow size
+                                1f, 1f,  // Scale
+                                angle  // Rotate the arrow towards the exit
+                        );
+
+                        break; // Exit loop after finding the exit
+                    }
+                }
+            }
         }
 
         //game.hitboxTesting(game.getSpriteBatch()); // activate if you want to test out hitboxes
@@ -476,12 +520,13 @@ public class GameScreen implements Screen {
 
 
         //******************Start GUI***************
+
         game.getSpriteBatch().begin();
 
 
         // add 10 to score every 10 sec of game play
         scoreTimer += delta;
-        if (scoreTimer>=10f){
+        if (scoreTimer >= 10f){
             game.addToScore(10);
             scoreTimer = 0f;
             textTimer = 2f;
@@ -508,7 +553,8 @@ public class GameScreen implements Screen {
                 game.setGameTime(0); // Prevent negative time display
                 timeUpCounter = 5f; // Start the 5-second counter
             }
-        } else if (timeUp) {
+        }
+        else if (timeUp) {
             timeUpCounter -= delta;
             if (timeUpCounter <= 0) {
                 showMainMenuButton = false;
@@ -559,16 +605,19 @@ public class GameScreen implements Screen {
         }
         else if (game.getPlayer().getSprintClock() > 120) {
             game.getSpriteBatch().draw(flash75Icon, 130, Gdx.graphics.getHeight() - 220, 48, 48);
-        } else if (game.getPlayer().getSprintClock() > 80) {
+        }
+        else if (game.getPlayer().getSprintClock() > 80) {
             game.getSpriteBatch().draw(flash50Icon, 130, Gdx.graphics.getHeight() - 220, 48, 48);
-        } else if (game.getPlayer().getSprintClock() > 40) {
+        }
+        else if (game.getPlayer().getSprintClock() > 40) {
             game.getSpriteBatch().draw(flash25Icon, 130, Gdx.graphics.getHeight() - 220, 48, 48);
-        } else {
+        }
+        else {
             game.getSpriteBatch().draw(flash0Icon, 130, Gdx.graphics.getHeight() - 220, 48, 48);
         }
 
 
-        // Add text "Sprint left"
+        // Add text "Sprint "
         font.draw(game.getSpriteBatch(), "Sprint:", 10, Gdx.graphics.getHeight() - 180);
 
         // Render the key count text

@@ -341,4 +341,13 @@ public class Player extends Character {
     public boolean getCanMove() {
         return canMove;
     }
+
+    public float getWidth() {
+        return 64f; // Or sprite.getWidth() if using a Sprite
+    }
+
+    public float getHeight() {
+        return 64f; // Or sprite.getHeight() if using a Sprite
+    }
+
 }
