@@ -18,6 +18,7 @@ import de.tum.cit.fop.maze.Miscellaneous.SoundEffects;
 /**
  * One of the simpler screens. Provides information about the story of the game and the mechanics.
  * This screen is only rendered the first  time you press start game.
+ *
  * @author Luca Aquilani
  */
 public class Intro implements Screen {
@@ -43,13 +44,13 @@ public class Intro implements Screen {
         stage.addActor(table);
         table.add(goToGameButton)
                 .width(300)
-                .padBottom(20)  // Padding between buttons
+                .padBottom(20)
                 .row();
         goToGameButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                sound.playClicking(); // Play clicking sound
-                game.goToGame(); // Switch to Level Selector Screen
+                sound.playClicking();
+                game.goToGame();
             }
         });
     }
@@ -75,16 +76,20 @@ public class Intro implements Screen {
     }
 
     @Override
-    public void show() {}
+    public void show() {
+    }
 
     @Override
-    public void pause() {}
+    public void pause() {
+    }
 
     @Override
-    public void resume() {}
+    public void resume() {
+    }
 
     @Override
-    public void hide() {}
+    public void hide() {
+    }
 
     @Override
     public void resize(int width, int height) {
@@ -96,7 +101,6 @@ public class Intro implements Screen {
         stage.dispose();
         batch.dispose();
     }
-
 
 
 }

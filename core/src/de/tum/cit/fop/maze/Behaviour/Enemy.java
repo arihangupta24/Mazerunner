@@ -13,7 +13,6 @@ import com.badlogic.gdx.math.Vector2;
  * <p>This class extends the {@link Character} class, inheriting
  * animation and movement-related features, while adding specific behavior
  * for enemy interactions.
- *
  */
 public class Enemy extends Character {
     private Player player;
@@ -68,16 +67,13 @@ public class Enemy extends Character {
             Vector2 direction = playerPosition.sub(enemyPosition).nor();
             currDirect = Math.abs(direction.x) > Math.abs(direction.y) ?
                     (direction.x > 0 ? 'r' : 'l') : (direction.y > 0 ? 'u' : 'd');
-        }
-
-        else if (moveTimer >= 1.0f) {
+        } else if (moveTimer >= 1.0f) {
             setSpeed(40 * banana);
             char[] directions = {'u', 'd', 'l', 'r', 'i'};
             currDirect = directions[MathUtils.random(4)];
             moveTimer = 0;
         }
 
-        // Execute the movement
         super.move(delta, currDirect);
     }
 
@@ -96,11 +92,11 @@ public class Enemy extends Character {
      * Renders the enemy on the screen.
      *
      * @param spriteBatch The SpriteBatch used for rendering.
-     * @param delta Time elapsed since the last frame.
+     * @param delta       Time elapsed since the last frame.
      */
     @Override
     public void render(SpriteBatch spriteBatch, float delta) {
-        super.render(spriteBatch, delta, 64, 64, 0f, 32f); // Render the enemy
+        super.render(spriteBatch, delta, 64, 64, 0f, 32f);
     }
 
     /**
@@ -112,7 +108,7 @@ public class Enemy extends Character {
     @Override
     public void moveSuccess(boolean success) {
         super.moveSuccess(success);
-        if (!success) moveTimer += 1f; // Add delay before next random movement
+        if (!success) moveTimer += 1f;
     }
 
     /**

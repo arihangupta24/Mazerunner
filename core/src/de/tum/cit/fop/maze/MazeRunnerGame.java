@@ -22,29 +22,35 @@ import games.spooky.gdx.nativefilechooser.NativeFileChooser;
 import java.util.*;
 
 /**
- *
  * <h1>MazeRunnerGame: the brain of the game</h1>
  * The MazeRunnerGame class consists of all the methods that deal with interactions between the characters and walls of the Maze Runner.
  * It is essentially the core of the game, most of the behaviour between classes.
  * It manages the screens and global resources like SpriteBatch, Skin, and all the Objects in the maze.
- *
  */
 public class MazeRunnerGame extends Game {
-    /** Screens **/
+    /**
+     * Screens
+     **/
     private MenuScreen menuScreen;
     private GameScreen gameScreen;
 
-    /** Sprite Batch for rendering **/
+    /**
+     * Sprite Batch for rendering
+     **/
     private SpriteBatch spriteBatch;
 
 
-    /** Main Player **/
+    /**
+     * Main Player
+     **/
     private Skin skin;
     private Player templatePlayer;
     private Player activePlayer;
     private Shadow testShadow;
 
-    /** Maze Layout and object lists **/
+    /**
+     * Maze Layout and object lists
+     **/
     private Vector2 exitPosition;
     private Rectangle exitBounds;
     private Array<TextureRegion> hearts;
@@ -60,7 +66,9 @@ public class MazeRunnerGame extends Game {
     private int Score = 0;
 
 
-    /** Textures and Animations for the animated maze objects **/
+    /**
+     * Textures and Animations for the animated maze objects
+     **/
     private Texture jungleWalls;
     private SoundEffects sound;
     private TextureRegion wallRegion;
@@ -71,7 +79,7 @@ public class MazeRunnerGame extends Game {
 
     private TextureRegion closedGateRegion;
     private Animation<TextureRegion> doorAnimation;
-    private  Animation<TextureRegion> explosionAnimation;
+    private Animation<TextureRegion> explosionAnimation;
 
     private Animation<TextureRegion> trapAnimation;
     private Music backgroundMusic;
@@ -116,7 +124,7 @@ public class MazeRunnerGame extends Game {
         hearts = new Array<>();
         templatePlayer = new Player();
         activePlayer = new Player();
-        testShadow = new Shadow(0,0);
+        testShadow = new Shadow(0, 0);
 
         testShadow.loadWalkAnimations();
         templatePlayer.loadWalkAnimations();
@@ -144,14 +152,14 @@ public class MazeRunnerGame extends Game {
         WinMusic = Gdx.audio.newMusic(Gdx.files.internal("Music/Win.mp3"));
 
 
-        // Set SplashScreen as the initial screen
         this.setScreen(new SplashScreen(this));
 
     }
 
-    // ...
 
-    /** Stops all music tracks. */
+    /**
+     * Stops all music tracks.
+     */
     public void stopAllMusic() {
         if (backgroundMusic.isPlaying()) backgroundMusic.stop();
         if (MenuSong.isPlaying()) MenuSong.stop();
@@ -160,31 +168,37 @@ public class MazeRunnerGame extends Game {
         if (MonkeySound.isPlaying()) MonkeySound.stop();
     }
 
-    /** Plays the game background music. */
+    /**
+     * Plays the game background music.
+     */
     public void playGameMusic() {
 
         stopAllMusic();
-        if(!isMusicMuted) {
+        if (!isMusicMuted) {
             backgroundMusic.setLooping(true);
             backgroundMusic.setVolume(0.1f);
             backgroundMusic.play();
         }
     }
 
-    /** Plays the menu music. */
+    /**
+     * Plays the menu music.
+     */
     public void playMenuMusic() {
         stopAllMusic();
-        if(!isMusicMuted) {
+        if (!isMusicMuted) {
             MenuSong.setLooping(true);
             MenuSong.setVolume(0.1f);
             MenuSong.play();
         }
     }
 
-    /** Plays the lose music with the monkey laugh. */
+    /**
+     * Plays the lose music with the monkey laugh.
+     */
     public void playLoseMusicWithMonkey() {
         stopAllMusic();
-        if(!isMusicMuted) {
+        if (!isMusicMuted) {
             MonkeySound.play();
             MonkeySound.setOnCompletionListener(music -> {
                 LoseMusic.setLooping(true);
@@ -195,9 +209,11 @@ public class MazeRunnerGame extends Game {
     }
 
 
-    /** Plays the win music. */
+    /**
+     * Plays the win music.
+     */
     public void playWinMusic() {
-        if(!isMusicMuted) {
+        if (!isMusicMuted) {
             stopAllMusic();
             WinMusic.setLooping(true);
             WinMusic.setVolume(1f);
@@ -209,8 +225,8 @@ public class MazeRunnerGame extends Game {
     public void toggleMusic(Music music) {
         stopAllMusic();
         isMusicMuted = !isMusicMuted;
-        if(music == backgroundMusic) music.setVolume(0.1f);
-        if(!isMusicMuted) music.play();
+        if (music == backgroundMusic) music.setVolume(0.1f);
+        if (!isMusicMuted) music.play();
     }
 
     /**
@@ -222,13 +238,12 @@ public class MazeRunnerGame extends Game {
             gameScreen.dispose();
             gameScreen = null;
         }
-        sound.stopWalkingSound(); // Stop walking sound
+        sound.stopWalkingSound();
 
-        // Stop background music and play menu music
 
         backgroundMusic.stop();
         MenuSong.setLooping(true);
-        MenuSong.setVolume(0.1f); // Adjust the volume as needed
+        MenuSong.setVolume(0.1f);
         MenuSong.play();
         stopAllMusic();
         playMenuMusic();
@@ -245,13 +260,12 @@ public class MazeRunnerGame extends Game {
      * If you're playing for the first time, also show the instroduction screen
      */
     public void goToGame() {
-        if(Filename == null){
+        if (Filename == null) {
             Filename = "maps/Level-1.properties";
             this.setScreen(new Intro(this));
 
-        }
-        else{
-            this.setScreen(new GameScreen(this,Filename));
+        } else {
+            this.setScreen(new GameScreen(this, Filename));
         }
         if (menuScreen != null) {
             menuScreen.dispose();
@@ -264,9 +278,9 @@ public class MazeRunnerGame extends Game {
     }
 
 
-
     /**
      * Useful method for the LevelSelector. Loads a specific selected level.
+     *
      * @param levelFile level that will be loaded
      */
     public void goToLevel(String levelFile) {
@@ -280,7 +294,6 @@ public class MazeRunnerGame extends Game {
     }
 
 
-
     /**
      * Called when the game starts. Assures that the player is properly initialized at every new attempt
      */
@@ -292,7 +305,6 @@ public class MazeRunnerGame extends Game {
         testShadow.clearPlayerMovement();
         setScore(0);
     }
-
 
 
     /**
@@ -318,7 +330,7 @@ public class MazeRunnerGame extends Game {
             if (i == 0) offset = 0;
             else offset = 4;
             animatedTrapTextures.add(new TextureRegion(trapRegion, (i * 32) + offset, 0, 32, 32));
-            animatedGateTextures.add(new TextureRegion(jungleWalls, i * 22, 3*22, 22, 22));
+            animatedGateTextures.add(new TextureRegion(jungleWalls, i * 22, 3 * 22, 22, 22));
         }
         for (int i = 0; i < 10; i++) {
             animatedExplosionTextures.add(new TextureRegion(explosionRegion, i * 128, 0, 128, 80));
@@ -330,7 +342,7 @@ public class MazeRunnerGame extends Game {
 
     private void loadCollectibleTexture() {
         Texture timeTexture = new Texture("MazeElements/time.png");
-         timeRegion = new TextureRegion(timeTexture);
+        timeRegion = new TextureRegion(timeTexture);
 
         Texture flashTexture = new Texture("MazeElements/flash_powerup.png");
         infiniteFlash = new TextureRegion(flashTexture);
@@ -352,6 +364,7 @@ public class MazeRunnerGame extends Game {
 
     /**
      * Essential component for understanding the position of the free paths. Checks for every tile of the maze and, if no value exist for that tile, set it as a floor tile.
+     *
      * @param mazeLayout the mazemap, converted from the level.properties file using the LevelLoader class.
      */
 
@@ -372,7 +385,7 @@ public class MazeRunnerGame extends Game {
             for (int y = minY; y <= maxY; y++) {
                 Map.Entry<Integer, Integer> currentPoint = new AbstractMap.SimpleEntry<>(x, y);
 
-                if (!mazeLayout.containsKey(currentPoint) ) {
+                if (!mazeLayout.containsKey(currentPoint)) {
                     mazeLayout.put(currentPoint, 6);
                 }
             }
@@ -402,6 +415,17 @@ public class MazeRunnerGame extends Game {
             int column = position.getKey() * 64;
             int row = position.getValue() * 64;
 
+            /**
+             * <p>
+             * 0     | Wall
+             * 1     | Entry point
+             * 2     | Exit
+             * 3     | Trap (static obstacle)
+             * 4     | Enemy (dynamic obstacle)
+             * 5     | Key
+             * 6     | Chance for powerup
+             * </p>
+             */
             switch (value) {
                 case 0:
                     objects.add(new MazeObjects(column, row, wallRegion));
@@ -409,15 +433,15 @@ public class MazeRunnerGame extends Game {
                 case 1:
                     activePlayer.setPosition(column, row);
                     break;
-                case 2: // Exit
+                case 2:
                     animatedMazeObjs.add(new AnimatedMazeObj(column, row, closedGateRegion, doorAnimation));
                     objects.add(animatedMazeObjs.get(animatedMazeObjs.size - 1));
 
-                    // Correct exit position (ensure it's set after adding the exit object)
-                    exitPosition.set(column, row);  // Make sure this is correct
-                    exitBounds.set(exitPosition.x * 64, exitPosition.y * 64, 64, 64);  // Bounds for the exit area
+
+                    exitPosition.set(column, row);
+                    exitBounds.set(exitPosition.x * 64, exitPosition.y * 64, 64, 64);
                     break;
-                case 3: // Trap
+                case 3:
                     objects.add(new Trap(column, row, trapRegion, trapAnimation));
                     break;
                 case 4:
@@ -425,7 +449,7 @@ public class MazeRunnerGame extends Game {
                     break;
                 case 5:
                     keyItem.position.set(column, row);
-                    keyItem.setMazeRectangle(column,row);
+                    keyItem.setMazeRectangle(column, row);
                     break;
                 case 6:
                     generateNewPowerups(column, row, 95);
@@ -436,9 +460,9 @@ public class MazeRunnerGame extends Game {
 
     }
 
-    public void generateNewPowerups(int column, int row, int chance){
-        char randompower = powerUpList[MathUtils.random(powerUpList.length-1)];
-        if(MathUtils.random(100) > chance) {
+    public void generateNewPowerups(int column, int row, int chance) {
+        char randompower = powerUpList[MathUtils.random(powerUpList.length - 1)];
+        if (MathUtils.random(100) > chance) {
             switch (randompower) {
                 case 'f':
                     objects.add(new Collectables(column, row, infiniteFlash, 'f'));
@@ -465,6 +489,7 @@ public class MazeRunnerGame extends Game {
 
     /**
      * Checks if the hitbox of the player collides with a wall.
+     *
      * @return true if the collision occurs
      */
     public boolean collisionCheck(de.tum.cit.fop.maze.Behaviour.Character character, Rectangle wall) {
@@ -472,20 +497,18 @@ public class MazeRunnerGame extends Game {
     }
 
 
-
-
     /**
      * Applies the collisioncheck to every character of the maze, checking if it has any collision with the objects of the maze.
      * Depending on the type of object it collides with, a different action is performed:
      * Wall: stop the character from moving in that direction, Trap: activate the trap, PowerUP: activate the powerup (exclusive to player)
      */
-    public void allCollisionCheck (){
+    public void allCollisionCheck() {
         for (de.tum.cit.fop.maze.Behaviour.Character character : characters) {
             boolean check = true;
             for (MazeObjects object : objects) {
                 if ((collisionCheck(character, object.getMazeRectangle()))) {
                     if (character instanceof Player) {
-                        if(object instanceof Trap) {
+                        if (object instanceof Trap) {
                             Trap trap = (Trap) object;
 
                             /** Only activate the trap if it is not already triggered **/
@@ -500,10 +523,8 @@ public class MazeRunnerGame extends Game {
                         } else if (object instanceof Collectables) {
                             ((Collectables) object).activatePowerup(this);
                         } else check = false;
-                    }
-
-                    else{
-                        if(!((object instanceof Trap) || (object instanceof Collectables))) check = false;
+                    } else {
+                        if (!((object instanceof Trap) || (object instanceof Collectables))) check = false;
                     }
                 }
             }
@@ -520,14 +541,14 @@ public class MazeRunnerGame extends Game {
      * @param delta determines which animation sprite will be rendered
      */
     public void renderAllElements(SpriteBatch batch, float delta) {
-        for(MazeObjects object : objects){
-            if(object instanceof Trap) ((Trap) object).trigger(delta);
+        for (MazeObjects object : objects) {
+            if (object instanceof Trap) ((Trap) object).trigger(delta);
             object.render(batch);
         }
-            for (Character character : characters) {
-                character.move(delta);
-                character.render(spriteBatch,delta);
-            }
+        for (Character character : characters) {
+            character.move(delta);
+            character.render(spriteBatch, delta);
+        }
 
     }
 
@@ -537,7 +558,7 @@ public class MazeRunnerGame extends Game {
      */
     public void reduceHealth() {
 
-        if(!activePlayer.isInvincible())
+        if (!activePlayer.isInvincible())
             setHealth(gethealth() - 1);
         activePlayer.grantInvincibility();
 
@@ -564,7 +585,7 @@ public class MazeRunnerGame extends Game {
                 /** Player attacks enemy**/
                 if (collisionCheck(enemy, activePlayer.getAttackHitbox())) {
                     enemy.healthChange(-1);
-                    if(enemy.isDead()) {
+                    if (enemy.isDead()) {
                         addToScore(20);
                     }
                 }
@@ -578,18 +599,17 @@ public class MazeRunnerGame extends Game {
     }
 
 
-
-        /**
-         * Cleans up resources when the game is disposed.
-         * Useful for switching out levels
-         */
-        @Override
-        public void dispose () {
-            getScreen().hide();
-            getScreen().dispose();
-            spriteBatch.dispose();
-            skin.dispose();
-        }
+    /**
+     * Cleans up resources when the game is disposed.
+     * Useful for switching out levels
+     */
+    @Override
+    public void dispose() {
+        getScreen().hide();
+        getScreen().dispose();
+        spriteBatch.dispose();
+        skin.dispose();
+    }
 
 
     /**
@@ -597,9 +617,10 @@ public class MazeRunnerGame extends Game {
      */
 
 
-        public List<de.tum.cit.fop.maze.Behaviour.Character> getCharacters() {
-            return characters;
-        }
+    public List<de.tum.cit.fop.maze.Behaviour.Character> getCharacters() {
+        return characters;
+    }
+
     public GameScreen getGameScreen() {
         if (getScreen() instanceof GameScreen) {
             return (GameScreen) getScreen();
@@ -608,28 +629,27 @@ public class MazeRunnerGame extends Game {
     }
 
 
-
-    public Skin getSkin () {
-            return skin;
+    public Skin getSkin() {
+        return skin;
     }
 
-    public SpriteBatch getSpriteBatch () {
+    public SpriteBatch getSpriteBatch() {
         return spriteBatch;
     }
 
-    public Player getPlayer () {
+    public Player getPlayer() {
         return activePlayer;
     }
 
-    public void setMazeLayout (Map < Map.Entry < Integer, Integer >, Integer > mazeLayout){
+    public void setMazeLayout(Map<Map.Entry<Integer, Integer>, Integer> mazeLayout) {
         this.mazeLayout = mazeLayout;
     }
 
-    public TextureRegion getFloorRegion () {
+    public TextureRegion getFloorRegion() {
         return floorRegion;
     }
 
-    public Array<AnimatedMazeObj> getAnimatedMazeObjs(){
+    public Array<AnimatedMazeObj> getAnimatedMazeObjs() {
         return animatedMazeObjs;
     }
 
@@ -657,27 +677,32 @@ public class MazeRunnerGame extends Game {
         return isPaused;
     }
 
-    public void setPaused (boolean paused) {
-            isPaused = paused;
+    public void setPaused(boolean paused) {
+        isPaused = paused;
     }
 
     public Shadow getTestShadow() {
         return testShadow;
     }
-    public TextureRegion getInfiniteFlash(){
-            return infiniteFlash;
+
+    public TextureRegion getInfiniteFlash() {
+        return infiniteFlash;
     }
-    public Animation<TextureRegion> getExplosionAnimation(){
-            return explosionAnimation;
+
+    public Animation<TextureRegion> getExplosionAnimation() {
+        return explosionAnimation;
     }
-    public Collectables getKey(){
-            return keyItem;
+
+    public Collectables getKey() {
+        return keyItem;
     }
-    public float getGameTime(){
-            return gameTime;
+
+    public float getGameTime() {
+        return gameTime;
     }
-    public void setGameTime(float gameTime){
-            this.gameTime = gameTime;
+
+    public void setGameTime(float gameTime) {
+        this.gameTime = gameTime;
     }
 
     public int getScore() {
@@ -688,8 +713,8 @@ public class MazeRunnerGame extends Game {
         Score = score;
     }
 
-    public void addToScore(int score){
-            Score += score;
+    public void addToScore(int score) {
+        Score += score;
     }
 
     public Music getBackgroundMusic() {
@@ -701,7 +726,7 @@ public class MazeRunnerGame extends Game {
     }
 
     public SoundEffects getSoundEffects() {
-            return sound;
+        return sound;
     }
 
     public Map<Map.Entry<Integer, Integer>, Integer> getMazeLayout() {

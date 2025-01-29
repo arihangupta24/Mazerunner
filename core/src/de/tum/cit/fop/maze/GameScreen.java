@@ -33,11 +33,10 @@ import java.util.Map;
 
 /**
  * <p>
- *     This class {@link GameScreen} is used to implement the Rendering of all the elements in the game & GUI.
- *     This includes the rendering of Hearts, Key, Coins, diamond, time and many other Collectables.
+ * This class {@link GameScreen} is used to implement the Rendering of all the elements in the game & GUI.
+ * This includes the rendering of Hearts, Key, Coins, diamond, time and many other Collectables.
  *
  * </p>
- *
  */
 public class GameScreen implements Screen {
 
@@ -49,10 +48,10 @@ public class GameScreen implements Screen {
     private final OrthographicCamera camera;
     private final OrthographicCamera guiCamera;
     private CameraState cameraState = CameraState.FOLLOW_PLAYER;
-    private float cameraTransitionTimer = 0; // Timer for managing transitions
-    private static final float TRANSITION_DURATION = 2f; // Duration for transitions
-    private Vector2 targetPosition = new Vector2(); // Target for smooth transitions
-    private boolean transitionTriggered = false; // Ensures transition happens only once
+    private float cameraTransitionTimer = 0;
+    private static final float TRANSITION_DURATION = 2f;
+    private Vector2 targetPosition = new Vector2();
+    private boolean transitionTriggered = false;
     private int completeTimer = 0;
     private float cameraX;
     private float cameraY;
@@ -63,7 +62,6 @@ public class GameScreen implements Screen {
     private float scoreTimer = 0f;
     private float textTimer = 0f;
     private int timeSinceCollection;
-
 
 
     private final BitmapFont font;
@@ -128,6 +126,7 @@ public class GameScreen implements Screen {
      * Constructor to render the items on the maze.
      * Initializing the Camera States for Gui and Game separately.
      * Loading level data from file.
+     *
      * @param game
      * @param levelFile
      */
@@ -318,6 +317,7 @@ public class GameScreen implements Screen {
      * implements the key logic, some events after-key-collection and some collectables logic.
      * updating the camera positions.
      * doing some transitions like YouWin and YouLose.
+     *
      * @param delta The time in seconds since the last render.
      */
     @Override
@@ -391,11 +391,12 @@ public class GameScreen implements Screen {
 
         game.getSpriteBatch().begin();
 
-        game.getSpriteBatch().draw(game.getGameBackround(), -1000,-1000, 4274, 4356);
+        game.getSpriteBatch().draw(game.getGameBackround(), -1000, -1000, 4274, 4356);
 
 
         for (Map.Entry<Map.Entry<Integer, Integer>, Integer> entry : game.getMazeLayout().entrySet()) {
-            if (entry.getValue() == 6 ||entry.getValue() == 4||entry.getValue() == 5||entry.getValue() == 1||entry.getValue() == 2) { // 6 represents the floor
+            /** case 6 represents the floor */
+            if (entry.getValue() == 6 || entry.getValue() == 4 || entry.getValue() == 5 || entry.getValue() == 1 || entry.getValue() == 2) {
                 int x = entry.getKey().getKey() * 64;
                 int y = entry.getKey().getValue() * 64;
                 game.getSpriteBatch().draw(game.getFloorRegion(), x, y, 64, 64);
@@ -407,17 +408,16 @@ public class GameScreen implements Screen {
             game.allCollisionCheck();
             game.attackCheck();
             game.renderAllElements(game.getSpriteBatch(), delta);
-        }
-        else {
+        } else {
             game.getPlayer().stopMovement();
             game.renderAllElements(game.getSpriteBatch(), 0);
         }
 
-        if (game.getPlayer().isDead()){
+        if (game.getPlayer().isDead()) {
             game.getPlayer().stopMovement();
         }
 
-        if(keyCollected) {
+        if (keyCollected) {
             if (timeSinceCollection == 50) sound.playStoneDoorSound();
             if (timeSinceCollection > 50) {
                 for (AnimatedMazeObj animatedMazeObj : game.getAnimatedMazeObjs()) {
@@ -467,7 +467,6 @@ public class GameScreen implements Screen {
         }
 
 
-
         if (game.collisionCheck(game.getPlayer(), game.getKey().getMazeRectangle()) && !keyCollected) {
             keyCollected = true;
             sound.playKeySound();
@@ -495,14 +494,15 @@ public class GameScreen implements Screen {
 
     /**
      * loading every GUI element on the Game screen.
+     *
      * @param delta updates the time every single frame.
      */
-    public void loadGUI(float delta){
+    public void loadGUI(float delta) {
         game.getSpriteBatch().begin();
 
 
         scoreTimer += delta;
-        if (scoreTimer >= 10f){
+        if (scoreTimer >= 10f) {
             game.addToScore(10);
             scoreTimer = 0f;
             textTimer = 2f;
@@ -516,8 +516,7 @@ public class GameScreen implements Screen {
                 game.setGameTime(0);
                 timeUpCounter = 5f;
             }
-        }
-        else if (timeUp) {
+        } else if (timeUp) {
             timeUpCounter -= delta;
             if (timeUpCounter <= 0) {
                 showMainMenuButton = false;
@@ -526,8 +525,7 @@ public class GameScreen implements Screen {
 
         if (showMainMenuButton) {
             font.draw(game.getSpriteBatch(), "Time's Up!, lost 1 star!", Gdx.graphics.getWidth() / 2 - 100, Gdx.graphics.getHeight() / 2);
-        }
-        else {
+        } else {
             font.draw(game.getSpriteBatch(), "Time: " + (int) game.getGameTime(), 10, Gdx.graphics.getHeight() - 100);
         }
 
@@ -546,27 +544,22 @@ public class GameScreen implements Screen {
             game.getSpriteBatch().draw(halfHeartIcon, 140 + (fullHearts * 50), Gdx.graphics.getHeight() - 35, 30, 30);
         }
 
-        for (int i = fullHearts + halfHearts; i < 4; i++) {  // Max 3 hearts
+        for (int i = fullHearts + halfHearts; i < 4; i++) {
             game.getSpriteBatch().draw(emptyHeartIcon, 140 + (i * 50), Gdx.graphics.getHeight() - 35, 30, 30);
         }
 
 
         if (game.getPlayer().getSprintClock() >= 202) {
             game.getSpriteBatch().draw(game.getInfiniteFlash(), 130, Gdx.graphics.getHeight() - 220, 48, 48);
-        }
-        else if (game.getPlayer().getSprintClock() >= 160) {
+        } else if (game.getPlayer().getSprintClock() >= 160) {
             game.getSpriteBatch().draw(flash100Icon, 130, Gdx.graphics.getHeight() - 220, 48, 48);
-        }
-        else if (game.getPlayer().getSprintClock() > 120) {
+        } else if (game.getPlayer().getSprintClock() > 120) {
             game.getSpriteBatch().draw(flash75Icon, 130, Gdx.graphics.getHeight() - 220, 48, 48);
-        }
-        else if (game.getPlayer().getSprintClock() > 80) {
+        } else if (game.getPlayer().getSprintClock() > 80) {
             game.getSpriteBatch().draw(flash50Icon, 130, Gdx.graphics.getHeight() - 220, 48, 48);
-        }
-        else if (game.getPlayer().getSprintClock() > 40) {
+        } else if (game.getPlayer().getSprintClock() > 40) {
             game.getSpriteBatch().draw(flash25Icon, 130, Gdx.graphics.getHeight() - 220, 48, 48);
-        }
-        else {
+        } else {
             game.getSpriteBatch().draw(flash0Icon, 130, Gdx.graphics.getHeight() - 220, 48, 48);
         }
 
@@ -584,24 +577,21 @@ public class GameScreen implements Screen {
             }
         }
 
-        if(keyCollected) {
+        if (keyCollected) {
             timeSinceCollection++;
             if (timeSinceCollection < 150) {
                 cameraState = CameraState.SHOW_EXIT;
                 game.setPaused(true);
                 game.getPlayer().stopMovement();
                 eventPause = true;
-            }
-            else if (timeSinceCollection == 150) {
+            } else if (timeSinceCollection == 150) {
                 transitionTriggered = false;
-            }
-            else if(timeSinceCollection > 150 && timeSinceCollection < 300) {
+            } else if (timeSinceCollection > 150 && timeSinceCollection < 300) {
 
                 cameraState = CameraState.RETURN_TO_PLAYER;
                 font.draw(game.getSpriteBatch(), "NEW EVENT", Gdx.graphics.getWidth() / 2 - 100, Gdx.graphics.getHeight() / 2);
                 font.draw(game.getSpriteBatch(), currentEvent.EventInfo(), Gdx.graphics.getWidth() / 2 - 100, Gdx.graphics.getHeight() / 2 - 50);
-            }
-            else if (timeSinceCollection == 300){
+            } else if (timeSinceCollection == 300) {
                 cameraState = CameraState.FOLLOW_PLAYER;
                 game.setPaused(false);
                 game.getPlayer().startMovement();
@@ -609,12 +599,12 @@ public class GameScreen implements Screen {
             }
         }
 
-        if(game.isPaused() && !eventPause){
+        if (game.isPaused() && !eventPause) {
             font.draw(game.getSpriteBatch(), "Game Paused", Gdx.graphics.getWidth() / 2 - 100, Gdx.graphics.getHeight() / 2);
             font.draw(game.getSpriteBatch(), "Press ESC to Resume", Gdx.graphics.getWidth() / 2 - 100, Gdx.graphics.getHeight() / 2 - 50);
 
         }
-        if(completeTimer == 1) game.setPaused(true);
+        if (completeTimer == 1) game.setPaused(true);
 
         currentEvent.timerBomb(game);
 
@@ -643,10 +633,14 @@ public class GameScreen implements Screen {
             maxY = Math.max(maxY, y + 64);
         }
 
-        float halfViewportWidth = camera.viewportWidth / 5;
-        float halfViewportHeight = camera.viewportHeight / 5;
+        float halfViewportWidth = camera.viewportWidth / 4;
+        float halfViewportHeight = camera.viewportHeight / 4;
+        if (game.getFilename().equals("maps/Level-1.properties")) {
+            halfViewportWidth = camera.viewportWidth / 7;
+            halfViewportHeight = camera.viewportHeight / 7;
+        }
 
-        if (game.getFilename().equals("maps/Level-1.properties")){
+        if (game.getFilename().equals("maps/Level-1.properties")) {
             halfViewportWidth = camera.viewportWidth / 7;
             halfViewportHeight = camera.viewportHeight / 7;
         }
@@ -656,10 +650,8 @@ public class GameScreen implements Screen {
                 float playerX = game.getPlayer().getX();
                 float playerY = game.getPlayer().getY();
 
-                if((MathUtils.clamp(playerX, minX + halfViewportWidth, maxX - halfViewportWidth) > 0) && (MathUtils.clamp(playerY, minY + halfViewportHeight, maxY - halfViewportHeight) > 0)) {
-                    cameraX = MathUtils.clamp(playerX, minX + halfViewportWidth, maxX - halfViewportWidth);
-                    cameraY = MathUtils.clamp(playerY, minY + halfViewportHeight, maxY - halfViewportHeight);
-                }
+                cameraX = MathUtils.clamp(playerX, minX + halfViewportWidth, maxX - halfViewportWidth);
+                cameraY = MathUtils.clamp(playerY, minY + halfViewportHeight, maxY - halfViewportHeight);
 
                 camera.position.set(cameraX, cameraY, 0);
                 camera.update();
@@ -720,7 +712,6 @@ public class GameScreen implements Screen {
     }
 
 
-
     @Override
     public void resize(int width, int height) {
         camera.setToOrtho(false);
@@ -738,7 +729,7 @@ public class GameScreen implements Screen {
 
     @Override
     public void show() {
-        if(!game.isMusicMuted()) game.playGameMusic();
+        if (!game.isMusicMuted()) game.playGameMusic();
     }
 
     @Override
@@ -758,6 +749,7 @@ public class GameScreen implements Screen {
 
     /**
      * text to mute and unmute the music.
+     *
      * @return text.
      */
     private String getMusicButtonText() {

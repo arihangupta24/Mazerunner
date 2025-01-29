@@ -7,7 +7,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 
 /**
- * MazeObject is the basis for every *static* object of the maze.
+ * <h>MazeObject: the basis for every *static* object of the maze.</h>
  * Each tile has its own texture and hitbox, which can be used to handle their interactions with the characters
  */
 
@@ -19,14 +19,14 @@ public class MazeObjects {
 
 
     /**
-     *
      * Given the x and y position, the position Vector and hitbox Rectangle are handled accordingly
+     *
      * @param textureregion the region used for rendering the Object.
      */
     public MazeObjects(int x, int y, TextureRegion textureregion) {
         mazeTexture = textureregion;
-        mazeRectangle = new Rectangle(x,y,64,64);
-        position = new Vector2(x,y);
+        mazeRectangle = new Rectangle(x, y, 64, 64);
+        position = new Vector2(x, y);
     }
 
     public void render(SpriteBatch batch) {
@@ -38,11 +38,13 @@ public class MazeObjects {
 
         return mazeRectangle;
     }
-    public void setMazeRectangle(int x, int y){
+
+    public void setMazeRectangle(int x, int y) {
 
         mazeRectangle.setPosition(x, y);
     }
-    public void deactivateHitbox(){
+
+    public void deactivateHitbox() {
         this.mazeRectangle.setPosition(1000, 1000);
     }
 }

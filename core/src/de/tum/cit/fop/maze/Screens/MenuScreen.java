@@ -92,7 +92,7 @@ public class MenuScreen implements Screen {
         TextButton goToGameButton = new TextButton("Start Game", game.getSkin());
         table.add(goToGameButton)
                 .width(300)
-                .padBottom(10)  // Padding between buttons
+                .padBottom(10)
                 .row();
 
         goToGameButton.addListener(new ChangeListener() {
@@ -116,6 +116,7 @@ public class MenuScreen implements Screen {
             public void changed(ChangeEvent event, Actor actor) {
                 sound.playClicking(); // Play clicking sound
                 game.setScreen(new LevelSelector(game)); // Switch to Level Selector Screen
+                game.playMenuMusic();
             }
         });
 

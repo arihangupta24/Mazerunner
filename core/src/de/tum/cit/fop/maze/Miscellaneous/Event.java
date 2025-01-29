@@ -45,15 +45,6 @@ public class Event {
     }
 
     /**
-     * Draws event-related information to the screen.
-     *
-     * @param info The event information to display.
-     */
-    public void drawEventInfo(String info) {
-        // Implementation for displaying event info can be added here.
-    }
-
-    /**
      * Provides a description of the current event.
      *
      * @return A string describing the active event.

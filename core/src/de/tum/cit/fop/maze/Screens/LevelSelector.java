@@ -44,6 +44,7 @@ public class LevelSelector implements Screen {
         this.batch = game.getSpriteBatch();
         sound = new SoundEffects();
 
+
         // Load the level selector image
         levelSelectorImage = new Texture(Gdx.files.internal("Screens/bg.png"));
         backgroundTexture = new Texture(Gdx.files.internal("Screens/menu_background.png")); // Background image

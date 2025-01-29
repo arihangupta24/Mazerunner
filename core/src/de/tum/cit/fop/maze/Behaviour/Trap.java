@@ -14,13 +14,13 @@ import de.tum.cit.fop.maze.MazeRunnerGame;
 public class Trap extends AnimatedMazeObj {
     private Rectangle attackRectangle;
     private boolean isTriggered;
-    private float triggerClock; // Timer for triggering behavior
-    private static final float HITBOX_DELAY = 0.3f; // Delay before hitbox activates
-    private static final float RESET_TIME = 1.1f;  // Total time before trap resets
+    private float triggerClock;
+    private static final float HITBOX_DELAY = 0.3f;
+    private static final float RESET_TIME = 1.1f;
 
     public Trap(int x, int y, TextureRegion region, Animation<TextureRegion> trapAnimation) {
         super(x, y, region, trapAnimation);
-        mazeTexture = trapAnimation.getKeyFrame(0, false); // Set initial idle frame
+        mazeTexture = trapAnimation.getKeyFrame(0, false);
         this.attackRectangle = new Rectangle(x, y, 0, 0);
         isTriggered = false;
         triggerClock = 0;
@@ -34,7 +34,7 @@ public class Trap extends AnimatedMazeObj {
         if (!isTriggered) {
             game.getSoundEffects().playTrapSound();
             isTriggered = true;
-            triggerClock = 0; // Reset the clock
+            triggerClock = 0;
 
         }
     }
@@ -52,16 +52,16 @@ public class Trap extends AnimatedMazeObj {
 
 
             if (triggerClock >= HITBOX_DELAY && triggerClock < RESET_TIME) {
-                // Show active animation during the hitbox phase
+                /** Show active animation during the hitbox phase */
 
                 mazeTexture = OptionalAnimation.getKeyFrame(triggerClock - HITBOX_DELAY, true);
-                attackRectangle.setSize(64, 64); // Activate hitbox
+                attackRectangle.setSize(64, 64);
             } else if (triggerClock >= RESET_TIME) {
-                // Reset the trap after the active phase
+                /** Reset the trap after the active phase */
                 isTriggered = false;
                 triggerClock = 0;
-                mazeTexture = OptionalAnimation.getKeyFrame(0, false); // Reset to idle
-                attackRectangle.setSize(0, 0); // Deactivate hitbox
+                mazeTexture = OptionalAnimation.getKeyFrame(0, false);
+                attackRectangle.setSize(0, 0);
             }
         }
     }

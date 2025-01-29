@@ -108,6 +108,7 @@ public class Player extends Character {
 
     /**
      * Handles player movement and direction.
+     *
      * @param delta The time delta for smooth movement.
      */
     @Override
@@ -140,6 +141,7 @@ public class Player extends Character {
 
     /**
      * Handles sprinting mechanics.
+     *
      * @return True if the player is sprinting, otherwise false.
      */
     public boolean sprint() {
@@ -188,6 +190,7 @@ public class Player extends Character {
 
     /**
      * Checks if the player is attempting to attack.
+     *
      * @return True if the attack is triggered, otherwise false.
      */
     private boolean attackCheck() {
@@ -208,7 +211,7 @@ public class Player extends Character {
     /**
      * Handles the attack logic and hitbox positioning based on the direction.
      */
-    public void attack() {
+    public void attack(float delta) {
         if (attackClock == 0) animationTimer = 0;
 
         switch (currentDirection) {
@@ -233,28 +236,29 @@ public class Player extends Character {
                 attackHitbox.setPosition(getX() + 32, getY() + 16);
                 break;
         }
-        animationTimer += Gdx.graphics.getDeltaTime();
+        animationTimer += delta;
     }
 
     /**
      * Renders the player, handling both idle and attack animations.
+     *
      * @param spriteBatch The {@link SpriteBatch} used for rendering.
      * @param delta       The time delta for smooth rendering.
      */
     @Override
     public void render(SpriteBatch spriteBatch, float delta) {
         if (currentDirection == 'i') currentDirection = prevDirection;
-        if(delta > 0) attackCheck();
+        if (delta > 0) attackCheck();
 
         int width;
         int height;
 
         if (isAttacking) {
-            attack();
+            attack(delta);
             width = 96;
             height = 128;
             if (currentAnimation.isAnimationFinished(delta)) {
-                attack();
+                attack(delta);
                 isAttacking = false;
             }
         } else {
@@ -290,6 +294,7 @@ public class Player extends Character {
 
     /**
      * Sets the sprint clock to a specific value.
+     *
      * @param sprintClock The new value for the sprint clock.
      */
     public void setSprintClock(int sprintClock) {
@@ -298,6 +303,7 @@ public class Player extends Character {
 
     /**
      * Enables or disables player movement.
+     *
      * @param move True to enable movement, false to disable it.
      */
     public void setCanMove(boolean move) {

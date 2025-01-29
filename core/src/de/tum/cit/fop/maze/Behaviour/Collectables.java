@@ -69,10 +69,10 @@ public class Collectables extends MazeObjects {
      * @param powerChar     The character representing the type of power-up.
      */
     public Collectables(int x, int y, TextureRegion textureRegion, char powerChar) {
-        super(x, y, textureRegion);  // Call parent constructor
+        super(x, y, textureRegion);
         this.isCollected = false;
         currentPowerUp = powerChar;
-        if(currentPowerUp == 'c' || currentPowerUp == 's') customsize = 28;
+        if (currentPowerUp == 'c' || currentPowerUp == 's') customsize = 28;
     }
 
 
@@ -82,8 +82,8 @@ public class Collectables extends MazeObjects {
      * @param game The current instance of the {@code MazeRunnerGame}.
      */
     public void activatePowerup(MazeRunnerGame game) {
-        if(!isCollected){
-            switch (currentPowerUp){
+        if (!isCollected) {
+            switch (currentPowerUp) {
                 case 'f':
                     game.getPlayer().setSprintClock(600);
                     game.getSoundEffects().playPowerUp();
