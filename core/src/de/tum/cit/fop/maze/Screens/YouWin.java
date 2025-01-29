@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
@@ -51,22 +52,24 @@ public class YouWin implements Screen {
     private Texture determineWinImage() {
         boolean completedOnTime = game.getGameScreen().isCompletedOnTime();
         boolean killedAllEnemies = game.getGameScreen().areAllEnemiesDefeated();
+        boolean gotScore = (game.getScore() > 500);
 
-        if (completedOnTime && killedAllEnemies) {
-            return new Texture(Gdx.files.internal("YouWin/YOUWIN2.png"));
-        } else if (completedOnTime || killedAllEnemies) {
-            return new Texture(Gdx.files.internal("YouWin/YOUWIN1.png"));
+        if (completedOnTime && killedAllEnemies && gotScore) {
+            return new Texture(Gdx.files.internal("Screens/YouWin/YOUWIN3.png"));
+        }
+        else if(completedOnTime && killedAllEnemies || completedOnTime && gotScore || gotScore && killedAllEnemies){
+            return new Texture(Gdx.files.internal("Screens/YouWin/YOUWIN2.png"));
+        }
+        else if (completedOnTime || killedAllEnemies || gotScore) {
+            return new Texture(Gdx.files.internal("Screens/YouWin/YOUWIN1.png"));
         } else {
-            return new Texture(Gdx.files.internal("YouWin/YOUWIN0.png"));
+            return new Texture(Gdx.files.internal("Screens/YouWin/YOUWIN0.png"));
         }
     }
 
 
-    /**
-     * Sets up the character walking animation.
-     */
     private void setupCharacterAnimation() {
-        characterTexture = new Texture(Gdx.files.internal("John.png"));
+        characterTexture = new Texture(Gdx.files.internal("MazeElements/player.png"));
         Array<TextureRegion> walkFrames = new Array<>();
 
         // Assuming the sprite sheet has 4 frames of animation
@@ -82,16 +85,27 @@ public class YouWin implements Screen {
      * Sets up the UI with "Next Level" and "Main Menu" buttons.
      */
     private void setupUI() {
-        Table table = new Table();
-        table.setFillParent(true);
-        table.bottom().padBottom(50); // Position the table at the bottom with padding
+        Table rootTable = new Table();
+        rootTable.setFillParent(true);
+        rootTable.bottom();
+
+        // Add the score label to the top half of the screen
+        Label scoreLabel = new Label("Score: " + game.getScore(), skin, "title");
+        rootTable.add(scoreLabel)
+                .expandX()       // Center horizontally
+                .padTop(Gdx.graphics.getHeight()/2 -50)     // Add padding from the top of the screen
+                .top();          // Align to the top
+        rootTable.row();          // Move to the next row for the buttons
+
+        // Create a row for the buttons
+        Table buttonTable = new Table();
+        buttonTable.bottom().padBottom(50); // Align buttons to the bottom with padding
 
         // "Next Level" button
         TextButton nextLevelButton = new TextButton("Next Level", skin);
         nextLevelButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                // Extract current level number and increment it
                 String currentFilename = game.getFilename();
                 if (currentFilename != null && currentFilename.matches(".*Level-(\\d+)\\.properties")) {
                     int currentLevel = Integer.parseInt(currentFilename.replaceAll(".*Level-(\\d+)\\.properties", "$1"));
@@ -99,12 +113,10 @@ public class YouWin implements Screen {
                     String nextFilename = "maps/Level-" + nextLevel + ".properties";
                     sound.playClicking();
 
-                    // Reset game state and load the next level
                     resetGameState();
                     game.setFilename(nextFilename);
                     game.goToLevel(nextFilename);
                 } else {
-                    // Default fallback if filename format is invalid
                     resetGameState();
                     game.setFilename("maps/Level-1.properties");
                     game.goToGame();
@@ -117,19 +129,22 @@ public class YouWin implements Screen {
         mainMenuButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-
                 sound.playClicking();
-                game.goToMenu(); // Navigate to main menu
+                game.goToMenu();
             }
         });
 
+        // Add buttons side by side
+        buttonTable.add(nextLevelButton).width(200).padRight(20);
+        buttonTable.add(mainMenuButton).width(200);
 
-        // Add buttons to the table side by side
-        table.add(nextLevelButton).width(200).padRight(20);
-        table.add(mainMenuButton).width(200);
+        // Add buttonTable to the rootTable
+        rootTable.add(buttonTable).expand().bottom().padBottom(50);
 
-        stage.addActor(table);
+        // Add rootTable to the stage
+        stage.addActor(rootTable);
     }
+
 
     /**
      * Resets the game state to its initial values.
@@ -149,6 +164,7 @@ public class YouWin implements Screen {
     public void render(float delta) {
 
         Gdx.gl.glClearColor(0, 0, 0, 1);
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
         animationTime += delta; // Update animation time

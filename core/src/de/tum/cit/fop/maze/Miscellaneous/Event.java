@@ -30,6 +30,7 @@ public class Event {
     private Shadow eventShadow;
     private float bombTimer;
     private float rainTimer;
+    private boolean bombed;
     /**
      * Constructor for the Event class.
      * Initializes the event list, selects a random event, and sets default timers.
@@ -37,10 +38,10 @@ public class Event {
     public Event() {
         eventClock = 0;
         currentEvent = eventList[MathUtils.random(eventList.length - 1)];
-        currentEvent = 't';
         eventShadow = new Shadow(0, 0);
-        bombTimer = 30f;
+        bombTimer = 60f;
         rainTimer = 5f;
+        bombed = false;
     }
 
     /**
@@ -61,13 +62,13 @@ public class Event {
         String info;
         switch (currentEvent) {
             case 's':
-                info = "SHADOW: You can't escape from your shadow!";
+                info = "GHOST: Don't look back!";
                 break;
             case 'b':
-                info = "BANANA FRENZY: The monkeys ate delicious bananas, they are much stronger now!";
+                info = "BANANA FRENZY: strong monkeys!";
                 break;
             case 't':
-                info = "BOMB: A bomb has been set off. Get out, before it's too late!";
+                info = "BOMB: Get out of here!";
                 break;
             case 'r':
                 info = "POWERUP RAIN: It's raining powerups! Hallelujah!";
@@ -178,13 +179,15 @@ public class Event {
      * @param delta The time elapsed since the last frame.
      */
     public void timerEvent(MazeRunnerGame game, float delta) {
-        if (bombTimer == 0f) {
-            game.getSoundEffects().playExplosionSound();
-        }
+
 
         if (!game.isPaused()) bombTimer -= delta;
 
         if (bombTimer <= 0) {
+            if(!bombed) {
+                bombed = true;
+                game.getSoundEffects().playExplosionSound();
+            }
             game.getSpriteBatch().draw(game.getExplosionAnimation().getKeyFrame(-bombTimer), 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         }
 
@@ -197,7 +200,7 @@ public class Event {
      * @param game The MazeRunnerGame instance used for rendering.
      */
     public void timerBomb(MazeRunnerGame game) {
-        if (bombTimer < 30f && bombTimer > 0) {
+        if (bombTimer < 60f && bombTimer > 0) {
             game.getSkin().getFont("font").draw(
                     game.getSpriteBatch(),
                     "TIME LEFT: " + String.format("%.1f", bombTimer),

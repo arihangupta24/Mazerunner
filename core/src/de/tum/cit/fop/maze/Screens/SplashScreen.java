@@ -30,7 +30,7 @@ public class SplashScreen implements Screen {
     @Override
     public void show() {
         batch = new SpriteBatch();
-        splashTexture = new Texture(Gdx.files.internal("monkey.jpg")); // Ensure the path is correct
+        splashTexture = new Texture(Gdx.files.internal("Screens/splashscreen.png")); // Ensure the path is correct
         viewport = new FitViewport(800, 600); // Set a virtual width and height
         viewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
 

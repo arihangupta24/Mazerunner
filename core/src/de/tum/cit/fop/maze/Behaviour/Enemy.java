@@ -9,7 +9,7 @@ import com.badlogic.gdx.math.Vector2;
  * It moves around the maze randomly or by chasing the player
  * when they are within a certain range.
  *
- * @author
+ * @author Ansar Ahmad
  * <p>This class extends the {@link Character} class, inheriting
  * animation and movement-related features, while adding specific behavior
  * for enemy interactions.
@@ -29,7 +29,7 @@ public class Enemy extends Character {
      * @param startY The starting y-coordinate of the enemy.
      */
     public Enemy(Player player, int startX, int startY) {
-        super(startX, startY, "Monkey_Enemy.png", 165, 160, 2, 4);
+        super(startX, startY, "MazeElements/Monkey_Enemy.png", 165, 160, 2, 4);
         this.player = player;
         loadWalkAnimations();
         moveTimer = 0;

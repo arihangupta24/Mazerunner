@@ -16,7 +16,7 @@ import de.tum.cit.fop.maze.Miscellaneous.SoundEffects;
  * <p>
  *     This class handles position, movement, animations, health, and other core attributes of characters in the game.
  * </p>
- * @author
+ * @author Luca Aquilaní
  * @since Version 1.0
  */
 public class Character {

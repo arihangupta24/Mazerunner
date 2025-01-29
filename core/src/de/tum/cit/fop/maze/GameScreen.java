@@ -31,6 +31,9 @@ import de.tum.cit.fop.maze.Screens.YouWin;
 
 import java.util.Map;
 
+/**
+ *
+ */
 public class GameScreen implements Screen {
 
     private final MazeRunnerGame game;
@@ -44,6 +47,7 @@ public class GameScreen implements Screen {
     private boolean transitionTriggered = false; // Ensures transition happens only once
     private boolean hasShownExit = false; // Tracks whether the exit has been showcased
     private int completeTimer = 0;
+    private boolean bugfix = false;
 
     private float scoreTimer = 0f;
     private float textTimer = 0f;
@@ -78,7 +82,6 @@ public class GameScreen implements Screen {
     private TextureRegion flash50Icon;
     private TextureRegion flash25Icon;
     private TextureRegion flash0Icon;
-    private TextureRegion infiniteFlash;
     private Stage pauseStage; // Stage for managing pause menu UI
     private boolean pauseInitialized = false; // Ensure pause UI is only initialized once
 
@@ -102,6 +105,8 @@ public class GameScreen implements Screen {
     private TextureRegion fullHeartIcon;
     private TextureRegion halfHeartIcon;
     private TextureRegion emptyHeartIcon;
+    private float cameraX;
+    private float cameraY;
 
 
     public GameScreen(MazeRunnerGame game, String levelFile) {
@@ -133,56 +138,58 @@ public class GameScreen implements Screen {
 
 
         //rendering the time item on maze
-        Texture timeTexture = new Texture("time.png");
+        Texture timeTexture = new Texture("MazeElements/time.png");
         TextureRegion timeRegion = new TextureRegion(timeTexture);
         timeItem = new Collectables(128, 640, timeRegion, true);
         timeCollected = false;
 
 
         //rendering the key on maze
-        Texture keyTexture = new Texture("key.png");
+        Texture keyTexture = new Texture("MazeElements/key.png");
         TextureRegion keyRegion = new TextureRegion(keyTexture);
 
         keyCollected = false;
         soundEffects = new SoundEffects();
 
         // Initialize the flash textures in the constructor
-        Texture flash100Texture = new Texture("flash_100%.png");
+        Texture flash100Texture = new Texture("MazeElements/UI/flash_100%.png");
         flash100Icon = new TextureRegion(flash100Texture);
 
-        Texture flash75Texture = new Texture("flash_75%.png");
+        Texture flash75Texture = new Texture("MazeElements/UI/flash_75%.png");
         flash75Icon = new TextureRegion(flash75Texture);
 
-        Texture flash50Texture = new Texture("flash_50%.png");
+        Texture flash50Texture = new Texture("MazeElements/UI/flash_50%.png");
         flash50Icon = new TextureRegion(flash50Texture);
 
-        Texture flash25Texture = new Texture("flash_25%.png");
+        Texture flash25Texture = new Texture("MazeElements/UI/flash_25%.png");
         flash25Icon = new TextureRegion(flash25Texture);
 
-        Texture flash0Texture = new Texture("flash_0%.png");
+        Texture flash0Texture = new Texture("MazeElements/UI/flash_0%.png");
         flash0Icon = new TextureRegion(flash0Texture);
 
         game.setHealth(4); // 2 half-hearts = 1 full heart (adjust according to your health system)
 
         // Initialize full heart texture
-        Texture fullHeartTexture = new Texture("heart_full.png");
+        Texture fullHeartTexture = new Texture("MazeElements/UI/heart_full.png");
         fullHeartIcon = new TextureRegion(fullHeartTexture);
 
         // Initialize half heart texture
-        Texture halfHeartTexture = new Texture("heart_half.png");
+        Texture halfHeartTexture = new Texture("MazeElements/UI/heart_half.png");
         halfHeartIcon = new TextureRegion(halfHeartTexture);
 
         // Initialize empty heart texture
-        Texture emptyHeartTexture = new Texture("heart_empty.png");
+        Texture emptyHeartTexture = new Texture("MazeElements/UI/heart_empty.png");
         emptyHeartIcon = new TextureRegion(emptyHeartTexture);
 
 
         //rendering key icon on the Bar below
-        Texture keyIconTexture = new Texture("key.png");
+        Texture keyIconTexture = new Texture("MazeElements/key.png");
         keyIcon = new TextureRegion(keyIconTexture);
-        Texture keyIconBef = new Texture("key_bef.png");
+        Texture keyIconBef = new Texture("MazeElements/key_bef.png");
         keyBef = new TextureRegion(keyIconBef);
 
+        game.setPaused(false);
+        game.getPlayer().setCanMove(true);
     }
 
     /**
@@ -198,6 +205,7 @@ public class GameScreen implements Screen {
         }
         return true; // All enemies are defeated.
     }
+
 
     public void reset() {
         // Reset player state
@@ -274,6 +282,16 @@ public class GameScreen implements Screen {
             }
         });
 
+        // "Mute Music" button
+        TextButton muteButton = new TextButton(getMusicButtonText(), game.getSkin());
+        muteButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                game.toggleMusic(game.getBackgroundMusic());
+                muteButton.setText(getMusicButtonText());
+            }
+        });
+
         // Main Menu Button
         TextButton mainMenuButton = new TextButton("Main Menu", game.getSkin());
         mainMenuButton.addListener(new ChangeListener() {
@@ -294,9 +312,10 @@ public class GameScreen implements Screen {
         });
 
         // Add buttons to the table
-        table.add(resumeButton).width(200).padBottom(20).row();
-        table.add(mainMenuButton).width(200).padBottom(20).row();
-        table.add(quitButton).width(200).padBottom(20);
+        table.add(resumeButton).width(250).padBottom(20).row();
+        table.add(muteButton).width(250).padBottom(20).row();
+        table.add(mainMenuButton).width(250).padBottom(20).row();
+        table.add(quitButton).width(250).padBottom(20);
 
         pauseStage.addActor(table);
         pauseInitialized = true;
@@ -399,7 +418,7 @@ public class GameScreen implements Screen {
 
 
         if (!game.isPaused()) {
-            game.allCollisionCheck(delta);
+            game.allCollisionCheck();
             game.attackCheck();
             game.renderAllElements(game.getSpriteBatch(), delta);
         }
@@ -633,8 +652,10 @@ public class GameScreen implements Screen {
                 float playerY = game.getPlayer().getY();
 
                 // Clamp camera to stay inside the map bounds
-                float cameraX = MathUtils.clamp(playerX, minX + halfViewportWidth, maxX - halfViewportWidth);
-                float cameraY = MathUtils.clamp(playerY, minY + halfViewportHeight, maxY - halfViewportHeight);
+                if((MathUtils.clamp(playerX, minX + halfViewportWidth, maxX - halfViewportWidth) > 0) && (MathUtils.clamp(playerY, minY + halfViewportHeight, maxY - halfViewportHeight) > 0)) {
+                    cameraX = MathUtils.clamp(playerX, minX + halfViewportWidth, maxX - halfViewportWidth);
+                    cameraY = MathUtils.clamp(playerY, minY + halfViewportHeight, maxY - halfViewportHeight);
+                }
 
                 // Update camera position
                 camera.position.set(cameraX, cameraY, 0);
@@ -723,7 +744,7 @@ public class GameScreen implements Screen {
 
     @Override
     public void show() {
-        game.playGameMusic(); // Play game music
+        if(!game.isMusicMuted()) game.playGameMusic(); // Play game music
     }
 
     @Override
@@ -745,6 +766,10 @@ public class GameScreen implements Screen {
 
     public void setTextTimer(float textTimer) {
         this.textTimer = textTimer;
+    }
+
+    private String getMusicButtonText() {
+        return game.isMusicMuted() ? "Unmute Music" : "Mute Music";
     }
 }
 

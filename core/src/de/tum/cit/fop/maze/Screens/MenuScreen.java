@@ -18,9 +18,16 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import de.tum.cit.fop.maze.MazeRunnerGame;
 import de.tum.cit.fop.maze.Miscellaneous.SoundEffects;
 
+
+/**
+ * The Menuscreen handles the behaviour of the game's main menu
+ *
+ * @author Arihan Gupta
+ */
 public class MenuScreen implements Screen {
     private final Stage stage;
     private final MazeRunnerGame game;
+    private final Texture titleSheet;
 
     private Texture backgroundTexture;
     private Texture treeTexture; // Tree texture
@@ -41,6 +48,10 @@ public class MenuScreen implements Screen {
     private float characterX; // Character's x position during transition
     private float transitionSpeed; // Speed of the character's horizontal movement
     private final float transitionDuration = 2.5f; // Total transition time in seconds
+
+    /**
+     * The constructor initializes all necessary components that will be needed to properly render the menu
+     */
     public MenuScreen(MazeRunnerGame game) {
         this.game = game;
 
@@ -49,10 +60,11 @@ public class MenuScreen implements Screen {
 
         scale = Gdx.graphics.getHeight() / 1080f;
 
-        // Load textures
-        backgroundTexture = new Texture(Gdx.files.internal("menu_background.png")); // Background image
-        treeTexture = new Texture(Gdx.files.internal("Tree1.png")); // Tree image
-        characterSheet = new Texture(Gdx.files.internal("John.png")); // Character sprite sheet
+
+        backgroundTexture = new Texture(Gdx.files.internal("Screens/menu_background.png")); // Background image
+        treeTexture = new Texture(Gdx.files.internal("Screens/Tree1.png")); // Tree image
+        characterSheet = new Texture(Gdx.files.internal("MazeElements/player.png")); // Character sprite sheet
+        titleSheet = new Texture(Gdx.files.internal("Screens/title.png"));
         sound = new SoundEffects(); // Initialize sound effects
 
         // Create the walking animation
@@ -61,15 +73,20 @@ public class MenuScreen implements Screen {
         // Set up UI elements
         Table table = new Table();
         table.setFillParent(true);
-        table.top(); // Align the table content to the top of the screen
+        table.top().padTop(titleSheet.getHeight());
         stage.addActor(table);
 
         // Title Label
-        Label titleLabel = new Label("Maze of the Jungle Temple", game.getSkin(), "title");
+        Label titleLabel = new Label("and the mysterious", game.getSkin(), "bold");
         table.add(titleLabel)
-                .padTop(100)  // Add padding from the top of the screen to move the title upwards
-                .padBottom(100) // Padding between the title and the first button
-                .expandX()     // Center horizontally
+                .padTop(50)
+                .expandX()
+                .row();
+
+        Label subtitleLabel = new Label("MONKEY TEMPLE", game.getSkin(), "title");
+        table.add(subtitleLabel)
+                .padBottom(20)
+                .expandX()
                 .row();
 
         // "Go to Game" button
@@ -109,7 +126,7 @@ public class MenuScreen implements Screen {
         muteButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                game.toggleMusic();
+                game.toggleMusic(game.getMenuMusic());
                 muteButton.setText(getMusicButtonText());
             }
         });
@@ -134,7 +151,7 @@ public class MenuScreen implements Screen {
         return game.isMusicMuted() ? "Unmute Music" : "Mute Music";
     }
 
-/**
+    /**
      * Draws the scrolling background by rendering it twice side by side.
      */
     private void drawScrollingBackground(SpriteBatch batch) {
@@ -163,6 +180,11 @@ public class MenuScreen implements Screen {
         animationTime = 0f; // Initialize the animation time
     }
 
+    /**
+     * Defines the funcitonality of the scrolling backround.
+     *
+     * @param delta time elapsed. Used for understanding when and where the next image should be rendered
+     */
     // Moves Background
     public void BackgroundLooping(float delta) {
         backgroundOffsetX -= 100 * delta; // Adjust speed by changing 100
@@ -172,6 +194,9 @@ public class MenuScreen implements Screen {
     }
 
 
+    /**
+     * Calls all the button and backround renders
+     */
     @Override
     public void render(float delta) {
         if (isTransitioningToGame) {
@@ -226,39 +251,44 @@ public class MenuScreen implements Screen {
     }
 
 
+    /**
+     * Renders all the necessary components
+     *
+     * @param delta
+     */
     public void renderMenu(float delta) {
-        // Update stationary time
         stationaryTime += delta;
 
-        // Update rotation angles only after 2 seconds
+        /** Update rotation angles only after 2 seconds **/
         if (stationaryTime > 1.1f && 5 > stationaryTime) {
             leftTreeAngle += 20 * delta; // Rotate left tree anticlockwise
             rightTreeAngle -= 18 * delta; // Rotate right tree clockwise
         }
 
-        // Update animation time
         animationTime += delta;
 
-        // Update background offset for scrolling
         BackgroundLooping(delta);
 
-        // Clear the screen
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-        // Draw background
         batch.begin();
         drawScrollingBackground(batch);
 
-        // Draw the walking character animation
+        batch.draw(titleSheet, Gdx.graphics.getWidth() / 2 - titleSheet.getWidth() / 2, Gdx.graphics.getHeight() - titleSheet.getHeight() - 20);
+
+
+        /** Draws the walking character animation **/
         TextureRegion currentFrame = characterAnimation.getKeyFrame(animationTime); // Get current animation frame
         float x = (Gdx.graphics.getWidth() - currentFrame.getRegionWidth() * 8) / 2; // Center horizontally (scaled 4x)
         float y = Gdx.graphics.getHeight() / 9.4f; // Position in the bottom half
-        batch.draw(currentFrame, x, y, currentFrame.getRegionWidth() * 8*scale, currentFrame.getRegionHeight() * 8*scale); // Scale 4x
+        batch.draw(currentFrame, x, y, currentFrame.getRegionWidth() * 8 * scale, currentFrame.getRegionHeight() * 8 * scale); // Scale 4x
 
         // Draw stationary or rotating trees
-        drawTree(batch, treeTexture, 0, -Gdx.graphics.getHeight(), leftTreeAngle -1, true); // Left tree
-        drawTree(batch, treeTexture, Gdx.graphics.getWidth()*0.5f, -Gdx.graphics.getHeight(), rightTreeAngle+1, false); // Right tree (mirrored)
+        drawTree(batch, treeTexture, 0, -Gdx.graphics.getHeight(), leftTreeAngle - 1, true); // Left tree
+        drawTree(batch, treeTexture, Gdx.graphics.getWidth() * 0.5f, -Gdx.graphics.getHeight(), rightTreeAngle + 1, false); // Right tree (mirrored)
+
+
         batch.end();
 
         // Draw stage (UI elements)
@@ -267,7 +297,7 @@ public class MenuScreen implements Screen {
     }
 
     /**
-     * Draws a rotating tree on the screen.
+     * Draws a rotating tree on the screen. For the opening of the game
      *
      * @param batch   The SpriteBatch to render the tree.
      * @param texture The texture of the tree.
@@ -281,7 +311,7 @@ public class MenuScreen implements Screen {
         float screenHeight = Gdx.graphics.getHeight();
 
         // Calculate the scaling factor based on the screen height
-         // Assuming 1080p is the baseline for scaling
+        // Assuming 1080p is the baseline for scaling
 
         float treeWidth = texture.getWidth();
         float treeHeight = texture.getHeight();
@@ -292,8 +322,8 @@ public class MenuScreen implements Screen {
                 y - (treeHeight * scale) / 2, // Center the tree vertically
                 (treeWidth * scale) / 2,      // Origin x for rotation
                 (treeHeight * scale) / 2,     // Origin y for rotation
-                treeWidth * scale*8,            // Scaled width
-                treeHeight * scale*8,           // Scaled height
+                treeWidth * scale * 8,            // Scaled width
+                treeHeight * scale * 8,           // Scaled height
                 1.0f,                         // Scale x (already applied to width/height)
                 1.0f,                         // Scale y (already applied to width/height)
                 angle,                        // Rotation angle
@@ -326,10 +356,12 @@ public class MenuScreen implements Screen {
     }
 
     @Override
-    public void pause() {}
+    public void pause() {
+    }
 
     @Override
-    public void resume() {}
+    public void resume() {
+    }
 
     @Override
     public void hide() {

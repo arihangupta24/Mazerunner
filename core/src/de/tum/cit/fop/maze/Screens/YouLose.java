@@ -47,7 +47,7 @@ public class YouLose implements Screen {
         Gdx.input.setInputProcessor(stage);
 
         // Load the "You Lose" image
-        this.loseImage = new Texture(Gdx.files.internal("YOULOSE.png"));
+        this.loseImage = new Texture(Gdx.files.internal("Screens/YOULOSE.png"));
 
         // Initialize and load the monkey flipping animation
         this.flipFramesTextures = new Array<>();
@@ -123,7 +123,7 @@ public class YouLose implements Screen {
 
         // Load each frame of the monkey flipping animation
         for (int i = 1; i <= 20; i++) { // Assuming 20 frames
-            Texture frameTexture = new Texture(Gdx.files.internal("Monkeyflip/MonkiFlip" + i + ".png"));
+            Texture frameTexture = new Texture(Gdx.files.internal("Screens/Monkeyflip/MonkiFlip" + i + ".png"));
             flipFramesTextures.add(frameTexture); // Keep track of textures for disposal
             flipFrames.add(new TextureRegion(frameTexture));
         }

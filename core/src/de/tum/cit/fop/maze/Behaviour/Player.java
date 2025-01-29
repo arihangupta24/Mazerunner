@@ -70,7 +70,7 @@ public class Player extends Character {
      * Sets up the position, texture, hitbox, animations, and default stats.
      */
     public Player() {
-        super(1000, 120, "player.png", 32, 19, 6, 4);
+        super(1000, 120, "MazeElements/player.png", 32, 19, 6, 4);
         attackHitbox = new Rectangle(0, 0, 64, 64);
         lives = 6;
         sprintClock = 120;
@@ -78,6 +78,7 @@ public class Player extends Character {
         this.initialLives = 6;
         sound = new SoundEffects();
         sprintdelay = 0;
+        prevDirection = 'd';
     }
 
     /**
@@ -266,7 +267,7 @@ public class Player extends Character {
     @Override
     public void render(SpriteBatch spriteBatch, float delta) {
         if (currentDirection == 'i') currentDirection = prevDirection;
-        attackCheck();
+        if(delta > 0) attackCheck();
 
         int width;
         int height;

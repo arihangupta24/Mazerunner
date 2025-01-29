@@ -11,7 +11,7 @@ public class Shadow extends Character {
     private float timeAccumulator = 0; // Accumulates delta time to control movement delay
 
     public Shadow(int startX, int startY) {
-        super(startX, startY, "shadow.png", 32, 19, 6, 4);
+        super(startX, startY, "MazeElements/shadow.png", 32, 19, 6, 4);
     }
 
     /**

@@ -14,6 +14,12 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import de.tum.cit.fop.maze.MazeRunnerGame;
 import de.tum.cit.fop.maze.Miscellaneous.SoundEffects;
 
+/**
+ * If you got bored of completing a level and wanna already move on to the next one, the LevelSelector screen lets you do just that.
+ * You can choose any of our levels and experiment with them.
+ *
+ * @author Arihan Gupta
+ */
 public class LevelSelector implements Screen {
 
     private final MazeRunnerGame game;
@@ -39,8 +45,8 @@ public class LevelSelector implements Screen {
         sound = new SoundEffects();
 
         // Load the level selector image
-        levelSelectorImage = new Texture(Gdx.files.internal("bg.png"));
-        backgroundTexture = new Texture(Gdx.files.internal("menu_background.png")); // Background image
+        levelSelectorImage = new Texture(Gdx.files.internal("Screens/bg.png"));
+        backgroundTexture = new Texture(Gdx.files.internal("Screens/menu_background.png")); // Background image
 
         // Set the desired width and height for the image
         imageWidth = Gdx.graphics.getWidth() * 0.48f;  // 70% of the screen width
@@ -60,33 +66,33 @@ public class LevelSelector implements Screen {
     /**
      * Creates the table for level selection buttons.
      */
-    // LevelSelector.java
-    // LevelSelector.java
     private void createButtonTable() {
         buttonTable = new Table();
-        buttonTable.setFillParent(true); // Table takes up the entire stage
-        buttonTable.setVisible(false);  // Initially hidden
+        buttonTable.setFillParent(true);
+        buttonTable.setVisible(false);
 
         // Create level buttons
-        for (int i = 1; i <= 5; i++) { // Example: 5 levels
-            final int level = i; // Capture the level number for the listener
+        for (int i = 1; i <= 5; i++) {
+            final int level = i;
             TextButton levelButton = new TextButton("Level " + i, game.getSkin());
+            /** for each button, construct the appropriate filepath **/
             levelButton.addListener(new ChangeListener() {
                 @Override
                 public void changed(ChangeEvent event, Actor actor) {
-                    String levelFile = "maps/Level-" + level + ".properties"; // Construct the file path
+                    String levelFile = "maps/Level-" + level + ".properties";
                     sound.playClicking();
                     game.goToLevel(levelFile);
-                    dispose();// Trigger the level transition and reset logic
+                    dispose();
                 }
             });
-            buttonTable.add(levelButton).pad(10).width(250).height(50); // Add the button with padding
-            buttonTable.row(); // Move to the next row for the next button
+            buttonTable.add(levelButton).pad(10).width(250).height(50);
+            buttonTable.row();
         }
 
         // Add the table to the stage
         stage.addActor(buttonTable);
     }
+
 
 
 
