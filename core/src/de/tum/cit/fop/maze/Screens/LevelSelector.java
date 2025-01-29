@@ -72,7 +72,7 @@ public class LevelSelector implements Screen {
         buttonTable.setVisible(false);
 
         // Create level buttons
-        for (int i = 1; i <= 5; i++) {
+        for (int i = 1; i <= 4; i++) {
             final int level = i;
             TextButton levelButton = new TextButton("Level " + i, game.getSkin());
             /** for each button, construct the appropriate filepath **/

@@ -32,10 +32,18 @@ import de.tum.cit.fop.maze.Screens.YouWin;
 import java.util.Map;
 
 /**
+ * <p>
+ *     This class {@link GameScreen} is used to implement the Rendering of all the elements in the game & GUI.
+ *     This includes the rendering of Hearts, Key, Coins, diamond, time and many other Collectables.
+ *
+ * </p>
  *
  */
 public class GameScreen implements Screen {
 
+    /**
+     * All for the Camera Adjustment.
+     */
     private final MazeRunnerGame game;
     private Event currentEvent;
     private final OrthographicCamera camera;
@@ -45,74 +53,84 @@ public class GameScreen implements Screen {
     private static final float TRANSITION_DURATION = 2f; // Duration for transitions
     private Vector2 targetPosition = new Vector2(); // Target for smooth transitions
     private boolean transitionTriggered = false; // Ensures transition happens only once
-    private boolean hasShownExit = false; // Tracks whether the exit has been showcased
     private int completeTimer = 0;
-    private boolean bugfix = false;
+    private float cameraX;
+    private float cameraY;
 
+    /**
+     * Calculate score depending on time
+     */
     private float scoreTimer = 0f;
     private float textTimer = 0f;
+    private int timeSinceCollection;
+
 
 
     private final BitmapFont font;
     private final Rectangle hitboxTest;
-    private boolean Won = false;
-    private boolean Lost = false;
+
     private Map<Map.Entry<Integer, Integer>, Integer> levelData;
 
-    private Collectables lifeItem; // Declare the life item
-    private Collectables flashItem; // Declare the flash item
-    private Collectables timeItem; // Declare the time item
-    private boolean timeCollected; // Track if the time has been collected
-    private boolean keyCollected;  // Track if the key has been collected
-    private boolean lifeCollected = false; // Track if the life has been collected
-    private boolean flashCollected = false;
+    private Collectables timeItem;
+
+    /**
+     * Booleans to check if the items collected or not.
+     */
+    private boolean Won = false;
+    private boolean Lost = false;
+    private boolean timeCollected;
+    private boolean keyCollected;
     private SoundEffects sound;
 
-    private int keys = 0;  // Persistent key count
-    private int lives = 2; // Persistent life count
+    private int keys = 0;
     private SoundEffects soundEffects;
 
+    /**
+     * to do Pause/resume in the game
+     */
+    private Stage pauseStage;
+    private boolean pauseInitialized = false;
+
+    /**
+     * Textures of the Collectables
+     */
     private TextureRegion keyIcon;
     private TextureRegion keyBef;
-
-
 
     private TextureRegion flash100Icon;
     private TextureRegion flash75Icon;
     private TextureRegion flash50Icon;
     private TextureRegion flash25Icon;
     private TextureRegion flash0Icon;
-    private Stage pauseStage; // Stage for managing pause menu UI
-    private boolean pauseInitialized = false; // Ensure pause UI is only initialized once
 
     private Texture arrowTexture;
     private TextureRegion arrowIcon;
 
-//    private Vector2 exitPosition = new Vector2(); // Declare exit position
-
-
-
-    // Timer for level completion
-
-    private boolean timeUp = false; // Flag to control message display
-    private float timeUpCounter = 0f; // Timer for showing the message
-    private boolean showMainMenuButton = false; // Flag to control the button visibility
-    private boolean eventPause = false;
-
-    //max health of player
-    public static int maxHealth = 100;
-    private Minimap minimap;
-
-    // Add these variables at the top of your class
-    private int timeSinceCollection;
-
-    //    private int health = 4; // 2 full hearts (4 half-heart units)
     private TextureRegion fullHeartIcon;
     private TextureRegion halfHeartIcon;
     private TextureRegion emptyHeartIcon;
-    private float cameraX;
-    private float cameraY;
 
+
+    /**
+     * Time for the completion of the level.
+     */
+    private boolean timeUp = false;
+    private float timeUpCounter = 0f;
+    private boolean showMainMenuButton = false;
+    private boolean eventPause = false;
+
+    /**
+     * Object of class {@link Minimap}
+     */
+    private Minimap minimap;
+
+    /**
+     * Constructor to render the items on the maze.
+     * Initializing the Camera States for Gui and Game separately.
+     * Loading level data from file.
+     * @param game
+     * @param levelFile
+     */
 
     public GameScreen(MazeRunnerGame game, String levelFile) {
         this.game = game;
@@ -125,7 +143,6 @@ public class GameScreen implements Screen {
         camera.zoom = 0.5f;
 
 
-        // Get the font from the game's skin
         font = game.getSkin().getFont("font");
         hitboxTest = new Rectangle(300, 100, 64, 64);
         game.setPaused(false);
@@ -134,32 +151,25 @@ public class GameScreen implements Screen {
 
 
         currentEvent = new Event();
-        // Load level data
-        levelData = LevelLoader.loadLevel(levelFile); // Load level from the file
+        levelData = LevelLoader.loadLevel(levelFile);
         game.setMazeLayout(levelData);
         game.loadAllMazeElements();
 
         minimap = new Minimap(game.getMazeLayout(), camera);
 
 
-        //rendering the time item on maze
         Texture timeTexture = new Texture("MazeElements/time.png");
         TextureRegion timeRegion = new TextureRegion(timeTexture);
         timeItem = new Collectables(128, 640, timeRegion, true);
         timeCollected = false;
 
-        arrowTexture = new Texture("arrow.png"); // Load the arrow texture
-        arrowIcon = new TextureRegion(arrowTexture); // Wrap it in a TextureRegion
+        arrowTexture = new Texture("arrow.png");
+        arrowIcon = new TextureRegion(arrowTexture);
 
-
-        //rendering the key on maze
-        Texture keyTexture = new Texture("MazeElements/key.png");
-        TextureRegion keyRegion = new TextureRegion(keyTexture);
 
         keyCollected = false;
         soundEffects = new SoundEffects();
 
-        // Initialize the flash textures in the constructor
         Texture flash100Texture = new Texture("MazeElements/UI/flash_100%.png");
         flash100Icon = new TextureRegion(flash100Texture);
 
@@ -175,22 +185,21 @@ public class GameScreen implements Screen {
         Texture flash0Texture = new Texture("MazeElements/UI/flash_0%.png");
         flash0Icon = new TextureRegion(flash0Texture);
 
-        game.setHealth(4); // 2 half-hearts = 1 full heart (adjust according to your health system)
+        /**
+         * 2 half-hearts = 1 full heart (adjust according to your health system)
+         */
+        game.setHealth(4);
 
-        // Initialize full heart texture
         Texture fullHeartTexture = new Texture("MazeElements/UI/heart_full.png");
         fullHeartIcon = new TextureRegion(fullHeartTexture);
 
-        // Initialize half heart texture
         Texture halfHeartTexture = new Texture("MazeElements/UI/heart_half.png");
         halfHeartIcon = new TextureRegion(halfHeartTexture);
 
-        // Initialize empty heart texture
         Texture emptyHeartTexture = new Texture("MazeElements/UI/heart_empty.png");
         emptyHeartIcon = new TextureRegion(emptyHeartTexture);
 
 
-        //rendering key icon on the Bar below
         Texture keyIconTexture = new Texture("MazeElements/key.png");
         keyIcon = new TextureRegion(keyIconTexture);
         Texture keyIconBef = new Texture("MazeElements/key_bef.png");
@@ -203,74 +212,52 @@ public class GameScreen implements Screen {
     /**
      * Checks if all enemies in the level have been defeated.
      *
-     * @return true if all enemies are defeated, false otherwise.
+     * @return true if all enemies are defeated, otherwise false.
      */
     public boolean areAllEnemiesDefeated() {
         for (Character character : game.getCharacters()) {
             if (character instanceof Enemy && !character.isDead()) {
-                return false; // Return false if any enemy is alive.
+                return false;
             }
         }
-        return true; // All enemies are defeated.
+        return true;
     }
 
-
-    public void reset() {
-        // Reset player state
-        game.getPlayer().setLives(6); // Reset lives to initial value
-        game.getPlayer().setPosition(0, 0); // Reset player position to the starting point
-        game.getPlayer().setIFrames(0); // Clear invincibility frames
-        game.getPlayer().stopMovement(); // Ensure player is stationary
-
-
-
-        // Reset timers and level variables
-        game.setGameTime(100f); // Reset timer to 2 minutes
-        timeUp = false;
-        timeUpCounter = 0f;
-        showMainMenuButton = false;
-        currentEvent = new Event();
-
-
-        // Reload level data
-        levelData = LevelLoader.loadLevel(game.getFilename()); // Reload level from file
-        game.setMazeLayout(levelData);
-        game.loadAllMazeElements(); // Reload all game elements (e.g., enemies, traps, collectibles)
-
-        // Reinitialize key and life items
-
-
-    }
-
+    /**
+     * this function is used for the Pause Menu
+     * blurring the background
+     */
     private void drawDimOverlay() {
         game.getSpriteBatch().setProjectionMatrix(guiCamera.combined);
         game.getSpriteBatch().begin();
 
-        // Set a semi-transparent black color
-        game.getSpriteBatch().setColor(0, 0, 0, 0.5f); // RGBA (50% transparency)
+        game.getSpriteBatch().setColor(0, 0, 0, 0.5f);
 
-        // Draw a rectangle over the entire screen
-        game.getSpriteBatch().draw(game.getSkin().getRegion("white"), // Use a plain white texture from the skin
+        game.getSpriteBatch().draw(game.getSkin().getRegion("white"),
                 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
 
-        // Reset the color to avoid affecting other renders
         game.getSpriteBatch().setColor(1, 1, 1, 1);
 
         game.getSpriteBatch().end();
     }
 
 
-
-
     /**
      * Checks if the level was completed on time.
      *
-     * @return true if the level was completed within the time limit, false otherwise.
+     * @return true if the level was completed within the time limit, otherwise false.
      */
     public boolean isCompletedOnTime() {
-        return game.getGameTime() > 0; // Level completed with time remaining.
+        return game.getGameTime() > 0;
     }
 
+    /**
+     * initializing pause menu.
+     * setting resume button.
+     * setting mute music button
+     * setting main menu button.
+     * setting quit button.
+     */
     private void initializePauseMenu() {
         pauseStage = new Stage(new ScreenViewport(), game.getSpriteBatch());
         Gdx.input.setInputProcessor(pauseStage);
@@ -279,18 +266,16 @@ public class GameScreen implements Screen {
         table.setFillParent(true);
         table.center();
 
-        // Resume Button
         TextButton resumeButton = new TextButton("Resume", game.getSkin());
         resumeButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 game.setPaused(false);
                 game.getPlayer().setCanMove(true);
-                Gdx.input.setInputProcessor(null); // Return input to game logic
+                Gdx.input.setInputProcessor(null);
             }
         });
 
-        // "Mute Music" button
         TextButton muteButton = new TextButton(getMusicButtonText(), game.getSkin());
         muteButton.addListener(new ChangeListener() {
             @Override
@@ -300,26 +285,23 @@ public class GameScreen implements Screen {
             }
         });
 
-        // Main Menu Button
         TextButton mainMenuButton = new TextButton("Main Menu", game.getSkin());
         mainMenuButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 game.setPaused(false);
-                game.setScreen(new MenuScreen(game)); // Navigate to the main menu
+                game.setScreen(new MenuScreen(game));
             }
         });
 
-        // Quit Button
         TextButton quitButton = new TextButton("Quit", game.getSkin());
         quitButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                Gdx.app.exit(); // Exit the application
+                Gdx.app.exit();
             }
         });
 
-        // Add buttons to the table
         table.add(resumeButton).width(250).padBottom(20).row();
         table.add(muteButton).width(250).padBottom(20).row();
         table.add(mainMenuButton).width(250).padBottom(20).row();
@@ -330,30 +312,36 @@ public class GameScreen implements Screen {
     }
 
 
+    /**
+     * Calls all the render Methods of other classes.
+     * implementing the logic behind pressing of some keys.
+     * implements the key logic, some events after-key-collection and some collectables logic.
+     * updating the camera positions.
+     * doing some transitions like YouWin and YouLose.
+     * @param delta The time in seconds since the last render.
+     */
     @Override
     public void render(float delta) {
+
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             game.setPaused(!game.isPaused());
             game.getPlayer().setCanMove(!game.isPaused());
 
-            // Initialize pause menu if not already done
             if (game.isPaused() && !eventPause) {
                 if (!pauseInitialized) {
-                    initializePauseMenu(); // Initialize pause menu only once
+                    initializePauseMenu();
                 }
-                Gdx.input.setInputProcessor(pauseStage); // Set input processor for the pause menu
+                Gdx.input.setInputProcessor(pauseStage);
             } else {
-                Gdx.input.setInputProcessor(null); // Reset input processor for game logic
+                Gdx.input.setInputProcessor(null);
             }
         }
 
 
-        // Check if the player has won
-
         if (keyCollected) {
             for (Map.Entry<Map.Entry<Integer, Integer>, Integer> entry : game.getMazeLayout().entrySet()) {
-                if (entry.getValue() == 2) { // Exit tile
+                if (entry.getValue() == 2) {
                     int exitX = entry.getKey().getKey() * 64;
                     int exitY = entry.getKey().getValue() * 64;
                     targetPosition.set(exitX, exitY);
@@ -361,7 +349,7 @@ public class GameScreen implements Screen {
                     Rectangle exitRectangle = new Rectangle(exitX, exitY, 64, 64);
                     if (game.collisionCheck(game.getPlayer(), exitRectangle)) {
                         game.getPlayer().setCanMove(false);
-                        game.setScreen(new YouWin(game)); // Transition to YouWin screen
+                        game.setScreen(new YouWin(game));
                         Won = true;
                     }
                 }
@@ -369,23 +357,19 @@ public class GameScreen implements Screen {
         }
 
 
-        if (game.getPlayer().isDead()) { // Check if the player has no lives left
-            game.setScreen(new YouLose(game));  // Transition to the "You Lose" screen
+        if (game.getPlayer().isDead()) {
+            game.setScreen(new YouLose(game));
             sound.stopWalkingSound();
             Lost = true;
-            return; // Stop further rendering of the game screen
+            return;
         }
 
         ScreenUtils.clear(0, 0, 0, 1);
 
-        // Update camera position
-        float playerX = game.getPlayer().getX();
-        float playerY = game.getPlayer().getY();
-
         int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE;
         int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE;
 
-        // Calculate the bounding box from the maze layout
+
         for (Map.Entry<Map.Entry<Integer, Integer>, Integer> entry : game.getMazeLayout().entrySet()) {
             int x = entry.getKey().getKey() * 64;
             int y = entry.getKey().getValue() * 64;
@@ -396,17 +380,11 @@ public class GameScreen implements Screen {
         }
 
         if (Gdx.input.isKeyPressed(Input.Keys.Z)) {
-            camera.zoom = Math.max(0.5f, camera.zoom - 0.02f); // Zoom in
+            camera.zoom = Math.max(0.5f, camera.zoom - 0.02f);
         }
         if (Gdx.input.isKeyPressed(Input.Keys.X)) {
-            camera.zoom = Math.min(2.0f, camera.zoom + 0.02f); // Zoom out
+            camera.zoom = Math.min(2.0f, camera.zoom + 0.02f);
         }
-
-        // Ensure the camera is updated after zoom changes
-
-        // Clamp the camera position within the bounds
-        float cameraX = Math.max(minX+64 + Gdx.graphics.getWidth() / 2, Math.min(playerX, maxX-64 - Gdx.graphics.getWidth() / 2));
-        float cameraY = Math.max(minY+64 + Gdx.graphics.getHeight() / 2, Math.min(playerY, maxY-64 - Gdx.graphics.getHeight() / 2));
 
 
         game.getSpriteBatch().setProjectionMatrix(camera.combined);
@@ -450,43 +428,38 @@ public class GameScreen implements Screen {
             if (timeSinceCollection > 300) currentEvent.eventHandler(game, delta);
 
             if (keyCollected) {
-                // Find the exit position
                 for (Map.Entry<Map.Entry<Integer, Integer>, Integer> entry : game.getMazeLayout().entrySet()) {
-                    if (entry.getValue() == 2) { // Exit tile
-                        float exitCenterX = entry.getKey().getKey() * 64 + 32;  // Center of exit tile
-                        float exitCenterY = entry.getKey().getValue() * 64 + 32; // Center of exit tile
+                    if (entry.getValue() == 2) {
+                        float exitCenterX = entry.getKey().getKey() * 64 + 32;
+                        float exitCenterY = entry.getKey().getValue() * 64 + 32;
 
-                        // Get player's center position
+
                         float playerPosX = game.getPlayer().getX() + game.getPlayer().getWidth() / 2;
-                        float playerPosY = game.getPlayer().getY() + game.getPlayer().getHeight() / 2 + 100; // Move arrow above head
+                        float playerPosY = game.getPlayer().getY() + game.getPlayer().getHeight() / 2 + 100;
 
-                        // Direction vector
+
                         float dx = exitCenterX - playerPosX;
                         float dy = exitCenterY - playerPosY;
 
-                        // Compute angle for rotation
+
                         float angle = (float) Math.atan2(dy, dx) * MathUtils.radiansToDegrees;
 
-                        // Adjust rotation to align with the arrow orientation
                         angle -= 90;
 
-                        // Draw the arrow
                         game.getSpriteBatch().draw(
                                 arrowIcon,
-                                playerPosX - 24, playerPosY,  // Position the arrow
-                                24, 24,  // Origin for rotation (center of arrow)
-                                48, 48,  // Arrow size
-                                1f, 1f,  // Scale
-                                angle  // Rotate the arrow towards the exit
+                                playerPosX - 24, playerPosY,
+                                24, 24,
+                                48, 48,
+                                1f, 1f,
+                                angle
                         );
 
-                        break; // Exit loop after finding the exit
+                        break;
                     }
                 }
             }
         }
-
-        //game.hitboxTesting(game.getSpriteBatch()); // activate if you want to test out hitboxes
 
 
         if (!keyCollected) {
@@ -505,26 +478,29 @@ public class GameScreen implements Screen {
         updateCamera(delta);
         game.getSpriteBatch().end();
 
-        // If paused, draw dim overlay and pause menu
         if (game.isPaused() && !eventPause) {
-            drawDimOverlay(); // Draw a semi-transparent dim overlay
-            pauseStage.act(delta); // Update the pause stage (UI logic)
-            pauseStage.draw();     // Render the pause stage
-            return;                // Skip further game rendering when paused
+            drawDimOverlay();
+            pauseStage.act(delta);
+            pauseStage.draw();
+            return;
         }
 
-        // Render the minimap
         minimap.render(game.getPlayer().getX(), game.getPlayer().getY());
 
         game.getSpriteBatch().setProjectionMatrix(guiCamera.combined);
 
 
-        //******************Start GUI***************
+        loadGUI(delta);
+    }
 
+    /**
+     * loading every GUI element on the Game screen.
+     * @param delta updates the time every single frame.
+     */
+    public void loadGUI(float delta){
         game.getSpriteBatch().begin();
 
 
-        // add 10 to score every 10 sec of game play
         scoreTimer += delta;
         if (scoreTimer >= 10f){
             game.addToScore(10);
@@ -532,26 +508,13 @@ public class GameScreen implements Screen {
             textTimer = 2f;
         }
 
-        //displaying the text on screen for 2 sec
-        if (textTimer>=0f){
-            textTimer -= delta;
-            font.draw(game.getSpriteBatch(), "+10", Gdx.graphics.getWidth() / 2 - 100, Gdx.graphics.getHeight() / 2);
-        }
-
-//        if (game.collisionCheck(game.getPlayer(), game.getTime().getMazeRectangle())) {
-//            textTimer = 2f;
-//            textTimer -= delta;
-//            font.draw(game.getSpriteBatch(), "+10s", Gdx.graphics.getWidth() / 2 - 100, Gdx.graphics.getHeight() / 2);
-//        }
-
-        //  Total time to complete the Level
         if (!timeUp && !game.isPaused()) {
             game.setGameTime(game.getGameTime() - delta);
 
             if (game.getGameTime() <= 0) {
                 timeUp = true;
-                game.setGameTime(0); // Prevent negative time display
-                timeUpCounter = 5f; // Start the 5-second counter
+                game.setGameTime(0);
+                timeUpCounter = 5f;
             }
         }
         else if (timeUp) {
@@ -561,41 +524,32 @@ public class GameScreen implements Screen {
             }
         }
 
-        // Display the "Time Up" message if time has run out
         if (showMainMenuButton) {
             font.draw(game.getSpriteBatch(), "Time's Up!, lost 1 star!", Gdx.graphics.getWidth() / 2 - 100, Gdx.graphics.getHeight() / 2);
         }
         else {
-            // Display remaining time
             font.draw(game.getSpriteBatch(), "Time: " + (int) game.getGameTime(), 10, Gdx.graphics.getHeight() - 100);
         }
 
-        // Render Score
         font.draw(game.getSpriteBatch(), "Score: " + game.getScore(), 10, Gdx.graphics.getHeight() - 140);
 
-        // Render health as full, half, and empty hearts
         font.draw(game.getSpriteBatch(), "Health: ", 10, Gdx.graphics.getHeight() - 10);
 
-        int fullHearts = game.gethealth() / 2;  // Number of full hearts
-        int halfHearts = game.gethealth() % 2;  // Half a heart if the remainder is 1
+        int fullHearts = game.gethealth() / 2;
+        int halfHearts = game.gethealth() % 2;
 
-        // Render full hearts
         for (int i = 0; i < fullHearts; i++) {
             game.getSpriteBatch().draw(fullHeartIcon, 140 + (i * 50), Gdx.graphics.getHeight() - 35, 30, 30);
         }
 
-        // Render half heart if health is odd
         if (halfHearts == 1) {
             game.getSpriteBatch().draw(halfHeartIcon, 140 + (fullHearts * 50), Gdx.graphics.getHeight() - 35, 30, 30);
         }
 
-        // Render empty hearts
-        for (int i = fullHearts + halfHearts; i < 3; i++) {  // Max 3 hearts
+        for (int i = fullHearts + halfHearts; i < 4; i++) {  // Max 3 hearts
             game.getSpriteBatch().draw(emptyHeartIcon, 140 + (i * 50), Gdx.graphics.getHeight() - 35, 30, 30);
         }
 
-
-        // Display the remaining sprint time using flash images
 
         if (game.getPlayer().getSprintClock() >= 202) {
             game.getSpriteBatch().draw(game.getInfiniteFlash(), 130, Gdx.graphics.getHeight() - 220, 48, 48);
@@ -617,10 +571,8 @@ public class GameScreen implements Screen {
         }
 
 
-        // Add text "Sprint "
         font.draw(game.getSpriteBatch(), "Sprint:", 10, Gdx.graphics.getHeight() - 180);
 
-        // Render the key count text
         keys = keyCollected ? 1 : 0;
 
         font.draw(game.getSpriteBatch(), "Key:", 10, Gdx.graphics.getHeight() - 55);
@@ -639,9 +591,11 @@ public class GameScreen implements Screen {
                 game.setPaused(true);
                 game.getPlayer().stopMovement();
                 eventPause = true;
-            } else if (timeSinceCollection == 150) {
+            }
+            else if (timeSinceCollection == 150) {
                 transitionTriggered = false;
-            } else if(timeSinceCollection > 150 && timeSinceCollection < 300) {
+            }
+            else if(timeSinceCollection > 150 && timeSinceCollection < 300) {
 
                 cameraState = CameraState.RETURN_TO_PLAYER;
                 font.draw(game.getSpriteBatch(), "NEW EVENT", Gdx.graphics.getWidth() / 2 - 100, Gdx.graphics.getHeight() / 2);
@@ -662,23 +616,21 @@ public class GameScreen implements Screen {
         }
         if(completeTimer == 1) game.setPaused(true);
 
-        // Switch back to the game world rendering matrix
-
         currentEvent.timerBomb(game);
 
         game.getSpriteBatch().end();
     }
 
-    public boolean Won(){
-        return Won;
-    }
 
-    public boolean Lost(){
-        return Lost;
-    }
+    /**
+     * Updating the camera so that it follows player.
+     * moving camera after collecting the key.
+     *
+     * @param delta updates the time every single frame.
+     */
 
     private void updateCamera(float delta) {
-        // Calculate map bounds (bounding box)
+
         int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE;
         int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE;
 
@@ -694,32 +646,32 @@ public class GameScreen implements Screen {
         float halfViewportWidth = camera.viewportWidth / 5;
         float halfViewportHeight = camera.viewportHeight / 5;
 
+        if (game.getFilename().equals("maps/Level-1.properties")){
+            halfViewportWidth = camera.viewportWidth / 7;
+            halfViewportHeight = camera.viewportHeight / 7;
+        }
+
         switch (cameraState) {
             case FOLLOW_PLAYER:
-                // Get player position
                 float playerX = game.getPlayer().getX();
                 float playerY = game.getPlayer().getY();
 
-                // Clamp camera to stay inside the map bounds
                 if((MathUtils.clamp(playerX, minX + halfViewportWidth, maxX - halfViewportWidth) > 0) && (MathUtils.clamp(playerY, minY + halfViewportHeight, maxY - halfViewportHeight) > 0)) {
                     cameraX = MathUtils.clamp(playerX, minX + halfViewportWidth, maxX - halfViewportWidth);
                     cameraY = MathUtils.clamp(playerY, minY + halfViewportHeight, maxY - halfViewportHeight);
                 }
 
-                // Update camera position
                 camera.position.set(cameraX, cameraY, 0);
                 camera.update();
                 break;
 
             case SHOW_EXIT:
                 if (!transitionTriggered) {
-                    // Set up the transition to the exit
-                    cameraTransitionTimer = 0; // Reset the timer
+                    cameraTransitionTimer = 0;
                     transitionTriggered = true;
 
-                    // Find the exit position
                     for (Map.Entry<Map.Entry<Integer, Integer>, Integer> entry : game.getMazeLayout().entrySet()) {
-                        if (entry.getValue() == 2) { // 2 represents the exit tile
+                        if (entry.getValue() == 2) {
                             int exitX = entry.getKey().getKey() * 64;
                             int exitY = entry.getKey().getValue() * 64;
                             targetPosition.set(exitX, exitY);
@@ -728,7 +680,6 @@ public class GameScreen implements Screen {
                     }
                 }
 
-                // Smoothly move the camera to the exit
                 cameraTransitionTimer += delta;
                 float progressToExit = MathUtils.clamp(cameraTransitionTimer / TRANSITION_DURATION, 0, 1);
 
@@ -737,21 +688,18 @@ public class GameScreen implements Screen {
 
                 camera.update();
 
-                // Transition complete
                 if (progressToExit >= 1f) {
                     cameraState = CameraState.RETURN_TO_PLAYER;
-                    transitionTriggered = false; // Prepare for the next transition
+                    transitionTriggered = false;
                 }
                 break;
 
             case RETURN_TO_PLAYER:
                 if (!transitionTriggered) {
-                    // Set up the transition back to the player
                     cameraTransitionTimer = 0;
                     transitionTriggered = true;
                 }
 
-                // Smoothly move the camera back to the player
                 cameraTransitionTimer += delta;
                 float progressToPlayer = MathUtils.clamp(cameraTransitionTimer / TRANSITION_DURATION, 0, 1);
 
@@ -763,7 +711,6 @@ public class GameScreen implements Screen {
 
                 camera.update();
 
-                // Transition complete
                 if (progressToPlayer >= 1f) {
                     cameraState = CameraState.FOLLOW_PLAYER;
                     transitionTriggered = false;
@@ -776,11 +723,9 @@ public class GameScreen implements Screen {
 
     @Override
     public void resize(int width, int height) {
-
         camera.setToOrtho(false);
         guiCamera.setToOrtho(false, width, height);
-        minimap.resize(null); // No viewport needed unless explicitly managed
-
+        minimap.resize(null);
     }
 
     @Override
@@ -793,38 +738,37 @@ public class GameScreen implements Screen {
 
     @Override
     public void show() {
-        if(!game.isMusicMuted()) game.playGameMusic(); // Play game music
+        if(!game.isMusicMuted()) game.playGameMusic();
     }
 
     @Override
     public void hide() {
-        game.stopAllMusic(); // Stop music when leaving the screen
+        game.stopAllMusic();
     }
 
+    /**
+     * to eliminate the screen.
+     */
     @Override
     public void dispose() {
-
         camera.setToOrtho(false);
         minimap.dispose();
-
     }
 
-    public float getTextTimer() {
-        return textTimer;
-    }
 
-    public void setTextTimer(float textTimer) {
-        this.textTimer = textTimer;
-    }
-
+    /**
+     * text to mute and unmute the music.
+     * @return text.
+     */
     private String getMusicButtonText() {
         return game.isMusicMuted() ? "Unmute Music" : "Mute Music";
     }
 }
 
 
-
-
+/**
+ * enumeration fo rthe camera states, after key collection.
+ */
 enum CameraState {
     FOLLOW_PLAYER,
     SHOW_EXIT,

@@ -15,7 +15,7 @@ import de.tum.cit.fop.maze.Miscellaneous.SoundEffects;
  * It handles movement, sprinting, attacking, animations, and sound effects.
  * This class extends the {@link Character} class, inheriting its core functionalities.
  *
- * @author
+ * @author Ansar Ahmad
  */
 
 public class Player extends Character {
@@ -60,10 +60,6 @@ public class Player extends Character {
      */
     private SoundEffects sound;
 
-    /**
-     * Flags to control player behavior.
-     */
-    private boolean idle = false;
 
     /**
      * Constructor to initialize the player.
@@ -72,21 +68,12 @@ public class Player extends Character {
     public Player() {
         super(1000, 120, "MazeElements/player.png", 32, 19, 6, 4);
         attackHitbox = new Rectangle(0, 0, 64, 64);
-        lives = 6;
         sprintClock = 120;
         this.lives = initialLives;
         this.initialLives = 6;
         sound = new SoundEffects();
         sprintdelay = 0;
         prevDirection = 'd';
-    }
-
-    /**
-     * Updates the player's total lives by the specified amount.
-     * @param amount The amount to add to the player's total lives.
-     */
-    public void totalLives(int amount) {
-        this.lives += amount;
     }
 
     /**
@@ -97,20 +84,10 @@ public class Player extends Character {
     }
 
     /**
-     * Resets the player's position, lives, and state.
-     */
-    public void reset() {
-        this.hitbox.setPosition(position.x, position.y);
-        this.lives = 6;
-        this.currentDirection = 'i';
-    }
-
-    /**
      * Loads attack animations for all four directions.
      */
     public void loadAttackAnimations() {
         int attackWidth = animWidth + 12;
-        int attackHeight = animHeight + 3;
         Array<TextureRegion> upaFrames = new Array<>();
         Array<TextureRegion> downaFrames = new Array<>();
         Array<TextureRegion> leftaFrames = new Array<>();
@@ -298,14 +275,6 @@ public class Player extends Character {
     }
 
     /**
-     * Sets whether the player is currently moving.
-     * @param canMove True if the player can move, otherwise false.
-     */
-    public void isMoving(boolean canMove) {
-        this.isMoving = canMove;
-    }
-
-    /**
      * @return True if the player is currently invincible, otherwise false.
      */
     public boolean isInvincible() {
@@ -343,11 +312,11 @@ public class Player extends Character {
     }
 
     public float getWidth() {
-        return 64f; // Or sprite.getWidth() if using a Sprite
+        return 64f;
     }
 
     public float getHeight() {
-        return 64f; // Or sprite.getHeight() if using a Sprite
+        return 64f;
     }
 
 }

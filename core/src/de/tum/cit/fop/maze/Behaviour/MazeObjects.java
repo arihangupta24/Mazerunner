@@ -16,7 +16,6 @@ public class MazeObjects {
     protected Animation<TextureRegion> OptionalAnimation;
     protected TextureRegion mazeTexture;
     protected Rectangle mazeRectangle;
-    protected boolean ignore;
 
 
     /**
@@ -35,11 +34,6 @@ public class MazeObjects {
     }
 
 
-    public TextureRegion getMazeTexture() {
-
-        return mazeTexture;
-    }
-
     public Rectangle getMazeRectangle() {
 
         return mazeRectangle;
@@ -51,7 +45,5 @@ public class MazeObjects {
     public void deactivateHitbox(){
         this.mazeRectangle.setPosition(1000, 1000);
     }
-
-
 }
 

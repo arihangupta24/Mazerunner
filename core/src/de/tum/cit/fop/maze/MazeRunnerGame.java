@@ -441,22 +441,22 @@ public class MazeRunnerGame extends Game {
         if(MathUtils.random(100) > chance) {
             switch (randompower) {
                 case 'f':
-                    objects.add(new Collectables(column, row, infiniteFlash, 'f', false, false));
+                    objects.add(new Collectables(column, row, infiniteFlash, 'f'));
                     break;
                 case 'h':
-                    objects.add(new Collectables(column, row, fullhearts, 'h', false, false));
+                    objects.add(new Collectables(column, row, fullhearts, 'h'));
                     break;
                 case 't':
-                    objects.add(new Collectables(column, row, timeRegion, 't', false, false));
+                    objects.add(new Collectables(column, row, timeRegion, 't'));
                     break;
                 case 's':
-                    objects.add(new Collectables(column, row, scItem2, 's', false, false));
+                    objects.add(new Collectables(column, row, scItem2, 's'));
                     break;
                 case 'c':
-                    objects.add(new Collectables(column, row, scItem3, 'c', false, false));
+                    objects.add(new Collectables(column, row, scItem3, 'c'));
                     break;
                 case 'd':
-                    objects.add(new Collectables(column, row, scItem1, 'd', false, false));
+                    objects.add(new Collectables(column, row, scItem1, 'd'));
                     break;
             }
         }

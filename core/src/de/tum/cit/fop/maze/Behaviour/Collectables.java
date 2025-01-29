@@ -10,7 +10,7 @@ import de.tum.cit.fop.maze.MazeRunnerGame;
  * These items can provide various power-ups, such as increasing the player's health,
  * adding time, boosting score, or enabling special abilities like sprinting.
  *
- * @author
+ * @author Ansar Ahmad
  * <p>
  * Each collectible has properties such as its position, type, and whether it has
  * already been collected by the player or not. It also contains logic for rendering the
@@ -25,15 +25,6 @@ public class Collectables extends MazeObjects {
      */
     private boolean isCollected;
 
-    /**
-     * indicates whether the collectable is a Key.
-     */
-    private boolean isKey;
-
-    /**
-     * indicates whether the collectable is a Life/Heart.
-     */
-    private boolean isLife;
 
     /**
      * character representation of current power-up type.
@@ -49,10 +40,6 @@ public class Collectables extends MazeObjects {
      */
     private char currentPowerUp;
 
-    /**
-     * Timer used for sprint power-ups.(???)
-     */
-    private float sprintTimer;
 
     /**
      * the default size of collectables, when rendered.
@@ -70,7 +57,7 @@ public class Collectables extends MazeObjects {
      * @param isKey         {@code true} if the collectible is a key; {@code false} otherwise.
      */
     public Collectables(int x, int y, TextureRegion textureRegion, boolean isKey) {
-        this(x, y, textureRegion, 'k', isKey, false);
+        this(x, y, textureRegion, 'k');
     }
 
     /**
@@ -80,16 +67,11 @@ public class Collectables extends MazeObjects {
      * @param y             The y-coordinate of the collectible's position.
      * @param textureRegion The texture region representing the collectible's image.
      * @param powerChar     The character representing the type of power-up.
-     * @param isKey         {@code true} if the collectible is a key; {@code false} otherwise.
-     * @param isLife        {@code true} if the collectible is life/Heart; {@code false} otherwise.
      */
-    public Collectables(int x, int y, TextureRegion textureRegion, char powerChar, boolean isKey, boolean isLife) {
+    public Collectables(int x, int y, TextureRegion textureRegion, char powerChar) {
         super(x, y, textureRegion);  // Call parent constructor
         this.isCollected = false;
-        this.isKey = isKey;
-        this.isLife = isLife;
         currentPowerUp = powerChar;
-        sprintTimer = 0f;
         if(currentPowerUp == 'c' || currentPowerUp == 's') customsize = 28;
     }
 
@@ -135,16 +117,6 @@ public class Collectables extends MazeObjects {
         }
     }
 
-
-    /**
-     * Checks whether the collectible is a key.
-     *
-     * @return {@code true} if the collectible is a key; {@code false} otherwise.
-     */
-    public boolean isKey() {
-        return isKey;
-    }
-
     /**
      * Renders the collectible item if it has not been collected.
      *
@@ -152,39 +124,8 @@ public class Collectables extends MazeObjects {
      */
     @Override
     public void render(SpriteBatch batch) {
-        if (!isCollected) {  // Only render if the item is not collected
+        if (!isCollected) {
             batch.draw(mazeTexture, position.x, position.y, customsize, customsize);
-        }
-    }
-
-    /**
-     * Checks whether the collectible has been collected.
-     *
-     * @return {@code true} if the collectible has been collected; {@code false} otherwise.
-     */
-    public boolean isCollected() {
-        return isCollected;
-    }
-
-
-    /**
-     * Checks whether the collectible gives life/Heart to the player.
-     *
-     * @return {@code true} if the collectible gives life; {@code false} otherwise.
-     */
-    public boolean isLife() {
-        return isLife;
-    }
-
-
-    /**
-     * Boosts the player's speed when the collectible is collected.
-     *
-     * @param player The player to boost.
-     */
-    public void boostPlayer(Player player) {
-        if (this.isCollected) {
-            player.setSpeed(384);
         }
     }
 

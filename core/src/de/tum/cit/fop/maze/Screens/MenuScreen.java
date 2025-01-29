@@ -42,7 +42,6 @@ public class MenuScreen implements Screen {
     private float backgroundOffsetX = 0f; // Offset for scrolling background
 
     private float stationaryTime = 0f; // Timer for keeping the trees stationary
-    private boolean isMusicMuted = false; // State for music mute/unmute
     private SoundEffects sound;
     private boolean isTransitioningToGame = false; // Transition state
     private float characterX; // Character's x position during transition
@@ -122,7 +121,11 @@ public class MenuScreen implements Screen {
 
         // "Mute Music" button
         TextButton muteButton = new TextButton(getMusicButtonText(), game.getSkin());
-        table.add(muteButton).padBottom(10).row();
+        table.add(muteButton)
+                .width(300)
+                .padBottom(10)
+                .row();
+
         muteButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {

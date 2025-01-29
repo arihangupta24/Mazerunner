@@ -12,11 +12,10 @@ import de.tum.cit.fop.maze.Miscellaneous.SoundEffects;
 
 /**
  * Generic class used for representing all characters, whether it is the player or the enemies, in the Maze Runner game.
- *
  * <p>
  *     This class handles position, movement, animations, health, and other core attributes of characters in the game.
  * </p>
- * @author Luca Aquilaní
+ * @author Luca Aquilaní and Ansar Ahmad
  * @since Version 1.0
  */
 public class Character {
@@ -46,7 +45,6 @@ public class Character {
     protected Animation<TextureRegion> moveRightAnimation;
     protected Animation[] idleAnimations;
     protected Animation<TextureRegion> currentAnimation;
-    protected Animation<TextureRegion> nextAnimation;
     protected int attackClock;
     protected Texture charsheet;
     protected SoundEffects sound;
@@ -66,17 +64,15 @@ public class Character {
      */
     public Character(int startX, int startY, String sheetfile, int animHeight, int animWidth, int lives, int animFrames) {
 
-        //Character behaviour variables
         this.position = new Vector2(startX, startY);
         this.nextPosition = new Vector2();
         this.hitbox = new Rectangle(startX+50, startY+30, 32, 32);
-        this.speed = 3*64;// Default walking speed
+        this.speed = 3*64;
         this.lives = lives;
         currentDirection = 'i';
 
         sound = new SoundEffects();
 
-        //Character animation relevant stuff
         this.charsheet = new Texture(Gdx.files.internal(sheetfile));
         this.animHeight = animHeight;
         this.animWidth = animWidth;
@@ -94,7 +90,6 @@ public class Character {
      * @param deltaTime The time elapsed since the last frame, in seconds.
      */
     public void update(float deltaTime) {
-        // Update animation timer
         animationTimer += deltaTime;
     }
 
@@ -148,19 +143,19 @@ public class Character {
 
             if (direction == 'u') {
                 deltaY += speed * delta;
-                currentAnimation = moveUpAnimation; // upward animation
+                currentAnimation = moveUpAnimation;
                 prevDirection = direction;
             } else if (direction == 'd') {
                 deltaY -= speed * delta;
-                currentAnimation = moveDownAnimation; // downward animation
+                currentAnimation = moveDownAnimation;
                 prevDirection = direction;
             } else if (direction == 'l') {
                 deltaX -= speed * delta;
-                currentAnimation = moveLeftAnimation; // leftward animation
+                currentAnimation = moveLeftAnimation;
                 prevDirection = direction;
             } else if (direction == 'r') {
                 deltaX += speed * delta;
-                currentAnimation = moveRightAnimation; // rightward animation
+                currentAnimation = moveRightAnimation;
                 prevDirection = direction;
             }
             else{
@@ -179,7 +174,7 @@ public class Character {
                 }
 
         }
-        // Update the character's position
+
         nextPosition.add(deltaX, deltaY);
 
          hitbox.setPosition(position.x+nextPosition.x+10, position.y+nextPosition.y+30);
@@ -195,7 +190,7 @@ public class Character {
         if (success) {
             position.add(nextPosition);
         }
-        // Always update the hitbox position based on the current position
+
         hitbox.setPosition(position.x + 10, position.y + 30);
         nextPosition.setZero();
     }
@@ -290,15 +285,6 @@ public class Character {
     }
 
     /**
-     * Gets the speed of the character.
-     *
-     * @return The current speed value.
-     */
-    public int getSpeed() {
-        return speed;
-    }
-
-    /**
      * Sets the number of lives for the character.
      *
      * @param lives The new number of lives to set.
@@ -316,14 +302,6 @@ public class Character {
         return position;
     }
 
-    /**
-     * Gets the next position of the character before confirming movement.
-     *
-     * @return A Vector2 object representing the character's next position.
-     */
-    public Vector2 getNextPosition() {
-        return nextPosition;
-    }
 
     /**
      * Gets the hitbox of the character for collision detection.
@@ -334,26 +312,6 @@ public class Character {
         return hitbox;
     }
 
-    /**
-     * Gets the remaining invincibility frames (iFrames) for the character.
-     *
-     * @return The current count of iFrames.
-     */
-    public int getiFrames() {
-        return iFrames;
-    }
-
-    /**
-     * Gets the current animation of the character, updating the animation state.
-     *
-     * @param delta The time elapsed since the last frame.
-     * @return The current Animation<TextureRegion> object.
-     */
-    public Animation<TextureRegion> getCurrentAnimation(float delta) {
-        Animation<TextureRegion> tempAnimation = currentAnimation;
-        update(delta);
-        return currentAnimation;
-    }
 
     /**
      * Sets the speed of the character.
