@@ -332,12 +332,22 @@ public class MazeRunnerGame extends Game {
                 case 1: // Entry Point
                     activePlayer.setPosition(column, row);
                     break;
+//                case 2: // Exit
+//                    animatedMazeObjs.add(new AnimatedMazeObj(column, row, closedGateRegion, doorAnimation));
+//                    objects.add(animatedMazeObjs.get(animatedMazeObjs.size - 1));
+//                    exitPosition.set(column, row);
+//                    exitBounds.set(exitPosition.x, exitPosition.y, 64, 64);
+//                    break;
                 case 2: // Exit
                     animatedMazeObjs.add(new AnimatedMazeObj(column, row, closedGateRegion, doorAnimation));
                     objects.add(animatedMazeObjs.get(animatedMazeObjs.size - 1));
-                    exitPosition.set(column, row);
-                    exitBounds.set(exitPosition.x, exitPosition.y, 64, 64);
+
+                    // Correct exit position (ensure it's set after adding the exit object)
+                    exitPosition.set(column, row);  // Make sure this is correct
+                    exitBounds.set(exitPosition.x * 64, exitPosition.y * 64, 64, 64);  // Bounds for the exit area
                     break;
+
+
                 case 3: // Trap
                     objects.add(new Trap(column, row, trapRegion, trapAnimation));
                     break;
