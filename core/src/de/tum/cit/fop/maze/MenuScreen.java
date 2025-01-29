@@ -17,6 +17,13 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
+/**
+ * The MenuScreen class represents the main menu of the Maze Runner game.
+ * It provides buttons for starting the game, selecting levels, muting/unmuting music, and exiting the application.
+ *
+ * @author Arihan Gupta
+ */
+
 public class MenuScreen implements Screen {
     private final Stage stage;
     private final MazeRunnerGame game;

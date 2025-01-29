@@ -12,6 +12,18 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
+/**
+ * The {@code LevelSelector} class represents the level selection screen in the game.
+ * It displays an animated background and buttons to select different levels.
+ *
+ * <p>When the screen is loaded, an animation reveals a background image, and then
+ * buttons for selecting levels appear. Clicking a button transitions the player
+ * to the chosen level.</p>
+ *
+ * @author Arihan Gupta
+ * @version 1.0
+ */
+
 public class LevelSelector implements Screen {
 
     private final MazeRunnerGame game;
@@ -29,7 +41,9 @@ public class LevelSelector implements Screen {
     private float imageHeight;          // Resized height of the image
 
     /**
-     * Constructor for LevelSelectorScreen
+     * Constructs the level selector screen.
+     *
+     * @param game The instance of {@code MazeRunnerGame} managing the game state.
      */
     public LevelSelector(MazeRunnerGame game) {
         this.game = game;
@@ -56,7 +70,7 @@ public class LevelSelector implements Screen {
     }
 
     /**
-     * Creates the table for level selection buttons.
+     * Creates the table containing buttons for selecting levels.
      */
     // LevelSelector.java
     // LevelSelector.java
@@ -86,8 +100,11 @@ public class LevelSelector implements Screen {
         stage.addActor(buttonTable);
     }
 
-
-
+    /**
+     * Updates the background animation to create a scrolling effect.
+     *
+     * @param delta The time elapsed since the last frame.
+     */
 
     private void drawScrollingBackground(SpriteBatch batch) {
         float screenWidth = Gdx.graphics.getWidth();

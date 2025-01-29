@@ -5,13 +5,25 @@ import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+
+/**
+ * The YouWin screen is displayed when the player successfully completes a level.
+ * It shows a congratulatory message, an animated character, and buttons to
+ * proceed to the next level or return to the main menu.
+ *
+ * @author Arihan Gupta
+ */
+
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
@@ -30,6 +42,12 @@ public class YouWin implements Screen {
     private final float scaledWidth;
     private final float scaledHeight;
 
+    /**
+     * Constructs the YouWin screen.
+     *
+     * @param game The game instance.
+     */
+
     public YouWin(MazeRunnerGame game) {
         this.game = game;
         this.winImage = determineWinImage(); // "You Win" image
@@ -46,6 +64,13 @@ public class YouWin implements Screen {
         setupCharacterAnimation();
         setupUI();
     }
+
+    /**
+     * Determines the appropriate "You Win" image based on game conditions.
+     *
+     * @return The texture for the winning image.
+     */
+
     private Texture determineWinImage() {
         boolean completedOnTime = game.getGameScreen().isCompletedOnTime();
         boolean killedAllEnemies = game.getGameScreen().areAllEnemiesDefeated();
@@ -80,16 +105,26 @@ public class YouWin implements Screen {
      * Sets up the UI with "Next Level" and "Main Menu" buttons.
      */
     private void setupUI() {
-        Table table = new Table();
-        table.setFillParent(true);
-        table.bottom().padBottom(50); // Position the table at the bottom with padding
+        Table rootTable = new Table();
+        rootTable.setFillParent(true);
+
+        // Add the score label to the top half of the screen
+        Label scoreLabel = new Label("Score: " + game.getScore(), skin, "title");
+        rootTable.add(scoreLabel)
+                .expandX()       // Center horizontally
+                .padTop(120)     // Add padding from the top of the screen
+                .top();          // Align to the top
+        rootTable.row();          // Move to the next row for the buttons
+
+        // Create a row for the buttons
+        Table buttonTable = new Table();
+        buttonTable.bottom().padBottom(50); // Align buttons to the bottom with padding
 
         // "Next Level" button
         TextButton nextLevelButton = new TextButton("Next Level", skin);
         nextLevelButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                // Extract current level number and increment it
                 String currentFilename = game.getFilename();
                 if (currentFilename != null && currentFilename.matches(".*Level-(\\d+)\\.properties")) {
                     int currentLevel = Integer.parseInt(currentFilename.replaceAll(".*Level-(\\d+)\\.properties", "$1"));
@@ -97,12 +132,10 @@ public class YouWin implements Screen {
                     String nextFilename = "maps/Level-" + nextLevel + ".properties";
                     sound.playClicking();
 
-                    // Reset game state and load the next level
                     resetGameState();
                     game.setFilename(nextFilename);
                     game.goToLevel(nextFilename);
                 } else {
-                    // Default fallback if filename format is invalid
                     resetGameState();
                     game.setFilename("maps/Level-1.properties");
                     game.goToGame();
@@ -115,19 +148,22 @@ public class YouWin implements Screen {
         mainMenuButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-
                 sound.playClicking();
-                game.goToMenu(); // Navigate to main menu
+                game.goToMenu();
             }
         });
 
+        // Add buttons side by side
+        buttonTable.add(nextLevelButton).width(200).padRight(20);
+        buttonTable.add(mainMenuButton).width(200);
 
-        // Add buttons to the table side by side
-        table.add(nextLevelButton).width(200).padRight(20);
-        table.add(mainMenuButton).width(200);
+        // Add buttonTable to the rootTable
+        rootTable.add(buttonTable).expand().bottom().padBottom(50);
 
-        stage.addActor(table);
+        // Add rootTable to the stage
+        stage.addActor(rootTable);
     }
+
 
     /**
      * Resets the game state to its initial values.

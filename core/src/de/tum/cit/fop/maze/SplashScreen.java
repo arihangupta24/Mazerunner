@@ -9,6 +9,19 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 
+/**
+ * The {@code SplashScreen} class represents the game's introductory splash screen.
+ * It displays an image with a fade-in and fade-out effect before transitioning
+ * to the main menu.
+ *
+ * <p>The screen fades in, remains fully visible for a short duration, and then
+ * fades out before automatically switching to the menu. Pressing the space bar
+ * allows the player to skip the splash screen.</p>
+ *
+ * @author Arihan Gupta
+ * @version 1.0
+ */
+
 public class SplashScreen implements Screen {
     private final MazeRunnerGame game;
     private SpriteBatch batch;
@@ -16,11 +29,17 @@ public class SplashScreen implements Screen {
     private Viewport viewport;
     private float timer = 0f;
 
-    // Duration for fade-in, display, and fade-out
+    /** Duration for fade-in, display, and fade-out effects. */
     private static final float FADE_IN_DURATION = 1.5f;   // 1.5 seconds
     private static final float DISPLAY_DURATION = 1f;    // 1 second (fully visible)
     private static final float FADE_OUT_DURATION = 1.5f; // 1.5 seconds
     private static final float TOTAL_DURATION = FADE_IN_DURATION + DISPLAY_DURATION + FADE_OUT_DURATION;
+
+    /**
+     * Constructs a new {@code SplashScreen} instance.
+     *
+     * @param game The {@code MazeRunnerGame} instance managing the game state.
+     */
 
     public SplashScreen(MazeRunnerGame game) {
         this.game = game;
@@ -80,6 +99,13 @@ public class SplashScreen implements Screen {
             game.goToMenu();
         }
     }
+
+    /**
+     * Calculates the transparency value for fade-in and fade-out effects.
+     *
+     * @param time The elapsed time since the screen was shown.
+     * @return The alpha value (0.0 to 1.0) for rendering transparency.
+     */
 
     private float calculateAlpha(float time) {
         if (time <= FADE_IN_DURATION) {

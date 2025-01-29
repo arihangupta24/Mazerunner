@@ -12,13 +12,30 @@ import java.util.*;
  * @since 2.0
  */
 
+
+/**
+ * The {@code LevelLoader} class is responsible for loading a level from a properties file.
+ * It parses the file and converts it into a map representation where each tile in the maze is assigned a value.
+ *
+ * <p>The level file should be formatted with coordinates as keys (e.g., "x,y") and integer values
+ * representing different types of tiles.</p>
+ *
+ * @author Arihan Gupta
+ * @version 2.0
+ */
+
 public class LevelLoader {
     public static Map<Map.Entry<Integer,Integer>, Integer>
 
 
     /**
-     * @param filePath - filepath of the level.properties file
+     * Loads a level from a given file path and returns a map representation of the maze layout.
      *
+     * <p>The map's keys are {@code Map.Entry<Integer, Integer>} representing tile coordinates (x, y),
+     * and the values are integers representing the type of tile (e.g., wall, floor, trap, etc.).</p>
+     *
+     * @param filePath the file path of the level properties file.
+     * @return a {@code Map} where the keys are tile coordinates and the values represent tile types.
      */
     loadLevel(String filePath) {
         Map<Map.Entry<Integer,Integer>, Integer> levelData = new HashMap<>();

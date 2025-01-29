@@ -70,6 +70,7 @@ public class GameScreen implements Screen {
     private TextureRegion infiniteFlash;
     private Stage pauseStage; // Stage for managing pause menu UI
     private boolean pauseInitialized = false; // Ensure pause UI is only initialized once
+    private int score = 0;
 
 
 
@@ -374,6 +375,8 @@ public class GameScreen implements Screen {
         game.getSpriteBatch().setProjectionMatrix(camera.combined);
 
         game.getSpriteBatch().begin();
+
+
 
         game.getSpriteBatch().draw(game.getGameBackround(), -1000,-1000, 4274, 4356);
 
