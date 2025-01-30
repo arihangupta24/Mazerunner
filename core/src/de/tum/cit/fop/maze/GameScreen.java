@@ -517,9 +517,11 @@ public class GameScreen implements Screen {
                 timeUpCounter = 5f;
             }
         } else if (timeUp) {
+            if (game.getGameTime() > 0) timeUp = false;
             timeUpCounter -= delta;
             if (timeUpCounter <= 0) {
                 showMainMenuButton = false;
+
             }
         }
 

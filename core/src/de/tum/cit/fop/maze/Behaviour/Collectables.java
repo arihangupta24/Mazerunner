@@ -101,8 +101,11 @@ public class Collectables extends MazeObjects {
                     else isCollected = false;
                     break;
                 case 't':
-                    game.setGameTime(game.getGameTime() + 10);
-                    game.getSoundEffects().playPowerUp();
+                    if(!(game.getGameTime()<=0f)) {
+                        game.setGameTime(game.getGameTime() + 10);
+                        game.getSoundEffects().playPowerUp();
+                    }
+                    else isCollected = false;
 
                     break;
                 case 'd':

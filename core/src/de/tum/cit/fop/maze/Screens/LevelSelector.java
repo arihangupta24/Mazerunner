@@ -53,8 +53,8 @@ public class LevelSelector implements Screen {
         sound = new SoundEffects();
 
 
-        levelSelectorImage = new Texture(Gdx.files.internal("bg.png"));
-        backgroundTexture = new Texture(Gdx.files.internal("menu_background.png"));
+        levelSelectorImage = new Texture(Gdx.files.internal("Screens/bg.png"));
+        backgroundTexture = new Texture(Gdx.files.internal("Screens/menu_background.png"));
 
 
         imageWidth = Gdx.graphics.getWidth() * 0.48f;
