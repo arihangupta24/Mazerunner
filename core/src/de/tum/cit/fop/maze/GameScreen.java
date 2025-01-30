@@ -61,7 +61,6 @@ public class GameScreen implements Screen {
     private TextureRegion keyBef;
 
 
-
     private TextureRegion flash100Icon;
     private TextureRegion flash75Icon;
     private TextureRegion flash50Icon;
@@ -71,7 +70,6 @@ public class GameScreen implements Screen {
     private Stage pauseStage; // Stage for managing pause menu UI
     private boolean pauseInitialized = false; // Ensure pause UI is only initialized once
     private int score = 0;
-
 
 
     // Timer for level completion
@@ -197,7 +195,6 @@ public class GameScreen implements Screen {
         game.getPlayer().stopMovement(); // Ensure player is stationary
 
 
-
         // Reset timers and level variables
         game.setGameTime(100f); // Reset timer to 2 minutes
         timeUp = false;
@@ -232,8 +229,6 @@ public class GameScreen implements Screen {
 
         game.getSpriteBatch().end();
     }
-
-
 
 
     /**
@@ -368,8 +363,8 @@ public class GameScreen implements Screen {
         // Ensure the camera is updated after zoom changes
 
         // Clamp the camera position within the bounds
-        float cameraX = Math.max(minX+64 + Gdx.graphics.getWidth() / 2, Math.min(playerX, maxX-64 - Gdx.graphics.getWidth() / 2));
-        float cameraY = Math.max(minY+64 + Gdx.graphics.getHeight() / 2, Math.min(playerY, maxY-64 - Gdx.graphics.getHeight() / 2));
+        float cameraX = Math.max(minX + 64 + Gdx.graphics.getWidth() / 2, Math.min(playerX, maxX - 64 - Gdx.graphics.getWidth() / 2));
+        float cameraY = Math.max(minY + 64 + Gdx.graphics.getHeight() / 2, Math.min(playerY, maxY - 64 - Gdx.graphics.getHeight() / 2));
 
 
         game.getSpriteBatch().setProjectionMatrix(camera.combined);
@@ -377,12 +372,11 @@ public class GameScreen implements Screen {
         game.getSpriteBatch().begin();
 
 
-
-        game.getSpriteBatch().draw(game.getGameBackround(), -1000,-1000, 4274, 4356);
+        game.getSpriteBatch().draw(game.getGameBackround(), -1000, -1000, 4274, 4356);
 
 
         for (Map.Entry<Map.Entry<Integer, Integer>, Integer> entry : game.getMazeLayout().entrySet()) {
-            if (entry.getValue() == 6 ||entry.getValue() == 4||entry.getValue() == 5||entry.getValue() == 1||entry.getValue() == 2) { // 6 represents the floor
+            if (entry.getValue() == 6 || entry.getValue() == 4 || entry.getValue() == 5 || entry.getValue() == 1 || entry.getValue() == 2) { // 6 represents the floor
                 int x = entry.getKey().getKey() * 64;
                 int y = entry.getKey().getValue() * 64;
                 game.getSpriteBatch().draw(game.getFloorRegion(), x, y, 64, 64);
@@ -394,17 +388,16 @@ public class GameScreen implements Screen {
             game.allCollisionCheck(delta);
             game.attackCheck();
             game.renderAllElements(game.getSpriteBatch(), delta);
-        }
-        else {
+        } else {
             game.getPlayer().stopMovement();
             game.renderAllElements(game.getSpriteBatch(), 0);
         }
 
-        if (game.getPlayer().isDead()){
+        if (game.getPlayer().isDead()) {
             game.getPlayer().stopMovement();
         }
 
-        if(keyCollected) {
+        if (keyCollected) {
             if (timeSinceCollection == 50) sound.playStoneDoorSound();
             if (timeSinceCollection > 50) {
                 for (AnimatedMazeObj animatedMazeObj : game.getAnimatedMazeObjs()) {
@@ -412,7 +405,7 @@ public class GameScreen implements Screen {
                     animatedMazeObj.deactivateHitbox();
                 }
             }
-            if(timeSinceCollection > 300) currentEvent.eventHandler(game, delta);
+            if (timeSinceCollection > 300) currentEvent.eventHandler(game, delta);
         }
 
         //game.hitboxTesting(game.getSpriteBatch()); // activate if you want to test out hitboxes
@@ -421,7 +414,6 @@ public class GameScreen implements Screen {
         if (!keyCollected) {
             game.getKey().render(game.getSpriteBatch());
         }
-
 
 
         if (game.collisionCheck(game.getPlayer(), game.getKey().getMazeRectangle()) && !keyCollected) {
@@ -454,14 +446,14 @@ public class GameScreen implements Screen {
 
         // add 10 to score every 10 sec of game play
         scoreTimer += delta;
-        if (scoreTimer>=10f){
+        if (scoreTimer >= 10f) {
             game.addToScore(10);
             scoreTimer = 0f;
             textTimer = 2f;
         }
 
         //displaying the text on screen for 2 sec
-        if (textTimer>=0f){
+        if (textTimer >= 0f) {
             textTimer -= delta;
             font.draw(game.getSpriteBatch(), "+10", Gdx.graphics.getWidth() / 2 - 100, Gdx.graphics.getHeight() / 2);
         }
@@ -491,8 +483,7 @@ public class GameScreen implements Screen {
         // Display the "Time Up" message if time has run out
         if (showMainMenuButton) {
             font.draw(game.getSpriteBatch(), "Time's Up!, lost 1 star!", Gdx.graphics.getWidth() / 2 - 100, Gdx.graphics.getHeight() / 2);
-        }
-        else {
+        } else {
             // Display remaining time
             font.draw(game.getSpriteBatch(), "Time: " + (int) game.getGameTime(), 10, Gdx.graphics.getHeight() - 100);
         }
@@ -526,11 +517,9 @@ public class GameScreen implements Screen {
 
         if (game.getPlayer().getSprintClock() >= 202) {
             game.getSpriteBatch().draw(game.getInfiniteFlash(), 130, Gdx.graphics.getHeight() - 220, 48, 48);
-        }
-        else if (game.getPlayer().getSprintClock() >= 160) {
+        } else if (game.getPlayer().getSprintClock() >= 160) {
             game.getSpriteBatch().draw(flash100Icon, 130, Gdx.graphics.getHeight() - 220, 48, 48);
-        }
-        else if (game.getPlayer().getSprintClock() > 120) {
+        } else if (game.getPlayer().getSprintClock() > 120) {
             game.getSpriteBatch().draw(flash75Icon, 130, Gdx.graphics.getHeight() - 220, 48, 48);
         } else if (game.getPlayer().getSprintClock() > 80) {
             game.getSpriteBatch().draw(flash50Icon, 130, Gdx.graphics.getHeight() - 220, 48, 48);
@@ -556,7 +545,7 @@ public class GameScreen implements Screen {
             }
         }
 
-        if(keyCollected) {
+        if (keyCollected) {
             timeSinceCollection++;
             if (timeSinceCollection < 150) {
                 cameraState = CameraState.SHOW_EXIT;
@@ -565,13 +554,12 @@ public class GameScreen implements Screen {
                 eventPause = true;
             } else if (timeSinceCollection == 150) {
                 transitionTriggered = false;
-            } else if(timeSinceCollection > 150 && timeSinceCollection < 300) {
+            } else if (timeSinceCollection > 150 && timeSinceCollection < 300) {
 
                 cameraState = CameraState.RETURN_TO_PLAYER;
                 font.draw(game.getSpriteBatch(), "NEW EVENT", Gdx.graphics.getWidth() / 2 - 100, Gdx.graphics.getHeight() / 2);
                 font.draw(game.getSpriteBatch(), currentEvent.EventInfo(), Gdx.graphics.getWidth() / 2 - 100, Gdx.graphics.getHeight() / 2 - 50);
-            }
-            else if (timeSinceCollection == 300){
+            } else if (timeSinceCollection == 300) {
                 cameraState = CameraState.FOLLOW_PLAYER;
                 game.setPaused(false);
                 game.getPlayer().startMovement();
@@ -579,12 +567,12 @@ public class GameScreen implements Screen {
             }
         }
 
-        if(game.isPaused() && !eventPause){
+        if (game.isPaused() && !eventPause) {
             font.draw(game.getSpriteBatch(), "Game Paused", Gdx.graphics.getWidth() / 2 - 100, Gdx.graphics.getHeight() / 2);
             font.draw(game.getSpriteBatch(), "Press ESC to Resume", Gdx.graphics.getWidth() / 2 - 100, Gdx.graphics.getHeight() / 2 - 50);
 
         }
-        if(completeTimer == 1) game.setPaused(true);
+        if (completeTimer == 1) game.setPaused(true);
 
         // Switch back to the game world rendering matrix
 
@@ -593,11 +581,11 @@ public class GameScreen implements Screen {
         game.getSpriteBatch().end();
     }
 
-    public boolean Won(){
+    public boolean Won() {
         return Won;
     }
 
-    public boolean Lost(){
+    public boolean Lost() {
         return Lost;
     }
 
@@ -695,7 +683,6 @@ public class GameScreen implements Screen {
     }
 
 
-
     @Override
     public void resize(int width, int height) {
 
@@ -739,8 +726,6 @@ public class GameScreen implements Screen {
         this.textTimer = textTimer;
     }
 }
-
-
 
 
 enum CameraState {

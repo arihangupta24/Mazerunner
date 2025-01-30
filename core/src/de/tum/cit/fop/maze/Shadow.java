@@ -8,9 +8,9 @@ import java.util.LinkedList;
 import java.util.Queue;
 
 public class Shadow extends Character {
-    private static final float DELAY = 1.0f; // 1-second delay
+    private static final float DELAY = 1.0f;
     private final Queue<MovementRecord> movementQueue = new LinkedList<>();
-    private float timeAccumulator = 0; // Accumulates delta time to control movement delay
+    private float timeAccumulator = 0;
 
     public Shadow(int startX, int startY) {
         super(startX, startY, "shadow.png", 32, 19, 6, 4);
@@ -25,7 +25,7 @@ public class Shadow extends Character {
      */
     public void recordPlayerMovement(float playerX, float playerY, char playerDirection) {
         movementQueue.add(new MovementRecord(playerX, playerY, playerDirection));
-       // System.out.println("Recorded: X=" + playerX + ", Y=" + playerY + ", Direction=" + playerDirection);
+
     }
 
     /**
@@ -35,12 +35,12 @@ public class Shadow extends Character {
      */public void move(float delta) {
         timeAccumulator += delta;
 
-        // Execute movement if enough time has passed
+
         if (timeAccumulator >= 0f && !movementQueue.isEmpty()) {
             MovementRecord movement = movementQueue.poll();
             super.move(delta, currentDirection);
             super.moveSuccess(true);
-            timeAccumulator -= DELAY; // Reset accumulator for the next move
+            timeAccumulator -= DELAY;
 
         }
     }
@@ -48,16 +48,16 @@ public class Shadow extends Character {
     public void update(float delta) {
         timeAccumulator += delta;
 
-        // Only process movement when delay is met
+
         if (timeAccumulator >= DELAY && !movementQueue.isEmpty()) {
-            MovementRecord movement = movementQueue.poll(); // Dequeue the next movement
-           // System.out.println("Processing Movement: X=" + movement.x + ", Y=" + movement.y + ", Direction=" + movement.direction);
+            MovementRecord movement = movementQueue.poll();
 
-            this.position.set(movement.x, movement.y);// Update shadow's position
+
+            this.position.set(movement.x, movement.y);
             this.hitbox.setPosition(position.x, position.y);
-            this.currentDirection = movement.direction; // Update shadow's direction
+            this.currentDirection = movement.direction;
 
-            // Decrement accumulator by delay to allow consistent intervals
+
             timeAccumulator -= 0.035f;
         }
     }

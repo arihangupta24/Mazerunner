@@ -134,8 +134,8 @@ public class Player extends Character {
     @Override
     public void move(float delta) {
         if (isDead()) canMove = false;
-        char direction = 'i'; // Default to idle
-        isMoving = false; // Track if the player is moving
+        char direction = 'i';
+        isMoving = false;
 
         if (canMove) {
             if (Gdx.input.isKeyPressed(Input.Keys.UP) || Gdx.input.isKeyPressed(Input.Keys.W)) {

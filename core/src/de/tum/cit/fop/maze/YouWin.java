@@ -15,6 +15,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
 /**
  * The YouWin screen is displayed when the player successfully completes a level.
@@ -24,9 +26,6 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
  * @author Arihan Gupta
  */
 
-import com.badlogic.gdx.utils.Array;
-import com.badlogic.gdx.utils.viewport.ScreenViewport;
-
 public class YouWin implements Screen {
     private final MazeRunnerGame game;
     private final Texture winImage;
@@ -34,7 +33,7 @@ public class YouWin implements Screen {
     private final Skin skin;
     private SoundEffects sound;
 
-    // Animation-related fields
+    
     private Animation<TextureRegion> walkAnimation;
     private float animationTime;
     private Texture characterTexture;
@@ -50,16 +49,16 @@ public class YouWin implements Screen {
 
     public YouWin(MazeRunnerGame game) {
         this.game = game;
-        this.winImage = determineWinImage(); // "You Win" image
+        this.winImage = determineWinImage();
         this.stage = new Stage(new ScreenViewport(), game.getSpriteBatch());
-        this.skin = game.getSkin(); // Use the skin provided by the game
+        this.skin = game.getSkin();
 
         sound = new SoundEffects();
 
         Gdx.input.setInputProcessor(stage);
 
-        this.scaledWidth = Gdx.graphics.getWidth() * 0.45f; // 50% of the screen width
-        this.scaledHeight = scaledWidth * (winImage.getHeight() / (float) winImage.getWidth()); // Maintain aspect ratio
+        this.scaledWidth = Gdx.graphics.getWidth() * 0.45f;
+        this.scaledHeight = scaledWidth * (winImage.getHeight() / (float) winImage.getWidth());
 
         setupCharacterAnimation();
         setupUI();
@@ -92,7 +91,7 @@ public class YouWin implements Screen {
         characterTexture = new Texture(Gdx.files.internal("John.png"));
         Array<TextureRegion> walkFrames = new Array<>();
 
-        // Assuming the sprite sheet has 4 frames of animation
+
         for (int i = 0; i < 4; i++) {
             walkFrames.add(new TextureRegion(characterTexture, i * 19, 32, 19, 32));
         }
@@ -102,25 +101,27 @@ public class YouWin implements Screen {
     }
 
     /**
-     * Sets up the UI with "Next Level" and "Main Menu" buttons.
+     * Sets up the UI, including labels and buttons for navigation.
      */
     private void setupUI() {
         Table rootTable = new Table();
         rootTable.setFillParent(true);
 
-        // Add the score label to the top half of the screen
+
         Label scoreLabel = new Label("Score: " + game.getScore(), skin, "title");
         rootTable.add(scoreLabel)
-                .expandX()       // Center horizontally
-                .padTop(120)     // Add padding from the top of the screen
-                .top();          // Align to the top
-        rootTable.row();          // Move to the next row for the buttons
+                .expandX()
+                .padTop(120)
+                .top();
+        rootTable.row();
 
-        // Create a row for the buttons
+
         Table buttonTable = new Table();
-        buttonTable.bottom().padBottom(50); // Align buttons to the bottom with padding
+        buttonTable.bottom().padBottom(50);
 
-        // "Next Level" button
+        /**
+         * Transitions the player to the next level.
+         */
         TextButton nextLevelButton = new TextButton("Next Level", skin);
         nextLevelButton.addListener(new ChangeListener() {
             @Override
@@ -143,7 +144,7 @@ public class YouWin implements Screen {
             }
         });
 
-        // "Main Menu" button
+
         TextButton mainMenuButton = new TextButton("Main Menu", skin);
         mainMenuButton.addListener(new ChangeListener() {
             @Override
@@ -153,29 +154,29 @@ public class YouWin implements Screen {
             }
         });
 
-        // Add buttons side by side
+
         buttonTable.add(nextLevelButton).width(200).padRight(20);
         buttonTable.add(mainMenuButton).width(200);
 
-        // Add buttonTable to the rootTable
+
         rootTable.add(buttonTable).expand().bottom().padBottom(50);
 
-        // Add rootTable to the stage
+
         stage.addActor(rootTable);
     }
 
 
     /**
-     * Resets the game state to its initial values.
+     * Resets the game state before proceeding to the next level.
      */
     private void resetGameState() {
-        // Reset player state
+
         game.getPlayer().setLives(6);
         game.getPlayer().setPosition(0, 0);
         game.getPlayer().setIFrames(0);
         game.getPlayer().startMovement();
 
-        // Clear and reload game elements
+
         game.loadAllMazeElements();
     }
 
@@ -185,19 +186,19 @@ public class YouWin implements Screen {
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-        animationTime += delta; // Update animation time
+        animationTime += delta;
         game.getSpriteBatch().begin();
 
-        // Draw the "You Win" image
+
         game.getSpriteBatch().draw(
                 winImage,
-                (Gdx.graphics.getWidth() - scaledWidth) / 2,  // Center horizontally using scaledWidth
-                (Gdx.graphics.getHeight() - scaledHeight) / 2, // Center vertically using scaledHeight
-                scaledWidth,                                  // Scaled width
-                scaledHeight                                  // Scaled height
+                (Gdx.graphics.getWidth() - scaledWidth) / 2,
+                (Gdx.graphics.getHeight() - scaledHeight) / 2,
+                scaledWidth,
+                scaledHeight
         );
 
-        // Draw the character animation
+
         TextureRegion currentFrame = walkAnimation.getKeyFrame(animationTime);
         float characterWidth = Gdx.graphics.getWidth() * 0.1f;
         float characterHeight = characterWidth * (currentFrame.getRegionHeight() / (float) currentFrame.getRegionWidth());
@@ -207,7 +208,7 @@ public class YouWin implements Screen {
 
         game.getSpriteBatch().end();
 
-        // Draw the UI
+
         stage.act(delta);
         stage.draw();
     }
@@ -218,14 +219,16 @@ public class YouWin implements Screen {
     }
 
     @Override
-    public void pause() {}
+    public void pause() {
+    }
 
     @Override
-    public void resume() {}
+    public void resume() {
+    }
 
     @Override
     public void show() {
-        game.playWinMusic(); // Play win music
+        game.playWinMusic();
     }
 
     @Override

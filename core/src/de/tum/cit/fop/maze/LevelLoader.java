@@ -6,12 +6,6 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
 import java.util.*;
 
-/**
- * Given the properties of a map, the Levelloader class outputs a Matrix, where every box has a defined value.
- * @author Arihan Gupta
- * @since 2.0
- */
-
 
 /**
  * The {@code LevelLoader} class is responsible for loading a level from a properties file.

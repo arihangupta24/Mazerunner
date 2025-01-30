@@ -16,12 +16,12 @@ public class SoundEffects {
     private final Sound trapSound;
     private final Sound keySound;
     private GameScreen gameScreen;
-    private boolean isWalkingPlaying = false; // Track if walking sound is playing
+    private boolean isWalkingPlaying = false;
 
 
 
     public SoundEffects() {
-        // Load all sound effects
+
         walkingSound = Gdx.audio.newSound(Gdx.files.internal("SoundEffects/Walk.mp3"));
         clickingSound = Gdx.audio.newSound(Gdx.files.internal("SoundEffects/click.mp3"));
         hittingSound = Gdx.audio.newSound(Gdx.files.internal("SoundEffects/Wip.mp3"));
@@ -43,7 +43,7 @@ public class SoundEffects {
 
     public void Walking() {
         if (!isWalkingPlaying) {
-            walkingSound.loop(0.3f); // Use loop for continuous sound
+            walkingSound.loop(0.3f);
             isWalkingPlaying = true;
         }
     }
@@ -59,7 +59,7 @@ public class SoundEffects {
      */
     public void handleHittingSound() {
 
-            hittingSound.play(); // Play hitting sound
+            hittingSound.play();
 
     }
 

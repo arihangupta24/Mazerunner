@@ -18,10 +18,18 @@ import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
 /**
- * The MenuScreen class represents the main menu of the Maze Runner game.
- * It provides buttons for starting the game, selecting levels, muting/unmuting music, and exiting the application.
- *
- * @author Arihan Gupta
+ * Main Menu Screen for Maze Runner Game
+ * <p>
+ * This screen acts as the central hub of the game, allowing players to:
+ * - Start a new game
+ * - Access the level selector
+ * - Toggle background music on/off
+ * - Exit the game
+ * <p>
+ * The screen features a background animation, interactive buttons,
+ * and a character animation for added visual appeal.
+ * <p>
+ * Author: Arihan Gupta
  */
 
 public class MenuScreen implements Screen {
@@ -29,24 +37,21 @@ public class MenuScreen implements Screen {
     private final MazeRunnerGame game;
 
     private Texture backgroundTexture;
-    private Texture treeTexture; // Tree texture
-    private Texture characterSheet; // Character sprite sheet
-    private Animation<TextureRegion> characterAnimation; // Walking animation
-    private float animationTime; // Time tracker for the animation
+    private Texture treeTexture;
+    private Texture characterSheet;
+    private Animation<TextureRegion> characterAnimation;
+    private float animationTime;
     private SpriteBatch batch;
     private float scale;
 
-    private float leftTreeAngle = 0f;  // Rotation angle for the left tree
-    private float rightTreeAngle = 0f; // Rotation angle for the right tree
-    private float backgroundOffsetX = 0f; // Offset for scrolling background
+    private float leftTreeAngle = 0f;
+    private float rightTreeAngle = 0f;
+    private float backgroundOffsetX = 0f;
 
-    private float stationaryTime = 0f; // Timer for keeping the trees stationary
-    private boolean isMusicMuted = false; // State for music mute/unmute
+    private float stationaryTime = 0f;
+    private boolean isMusicMuted = false;
     private SoundEffects sound;
-    private boolean isTransitioningToGame = false; // Transition state
-    private float characterX; // Character's x position during transition
-    private float transitionSpeed; // Speed of the character's horizontal movement
-    private final float transitionDuration = 2.5f; // Total transition time in seconds
+
     public MenuScreen(MazeRunnerGame game) {
         this.game = game;
 
@@ -55,61 +60,67 @@ public class MenuScreen implements Screen {
 
         scale = Gdx.graphics.getHeight() / 1080f;
 
-        // Load textures
-        backgroundTexture = new Texture(Gdx.files.internal("menu_background.png")); // Background image
-        treeTexture = new Texture(Gdx.files.internal("Tree1.png")); // Tree image
-        characterSheet = new Texture(Gdx.files.internal("John.png")); // Character sprite sheet
-        sound = new SoundEffects(); // Initialize sound effects
+        backgroundTexture = new Texture(Gdx.files.internal("menu_background.png"));
+        treeTexture = new Texture(Gdx.files.internal("Tree1.png"));
+        characterSheet = new Texture(Gdx.files.internal("John.png"));
+        sound = new SoundEffects();
 
-        // Create the walking animation
+
         createCharacterAnimation();
+        setupUI();
 
-        // Set up UI elements
+        batch = game.getSpriteBatch();
+    }
+
+    /**
+     * Sets up the user interface, including buttons for navigating the game.
+     */
+
+    private void setupUI() {
+
         Table table = new Table();
         table.setFillParent(true);
-        table.top(); // Align the table content to the top of the screen
+        table.top();
         stage.addActor(table);
 
-        // Title Label
         Label titleLabel = new Label("Maze of the Jungle Temple", game.getSkin(), "title");
         table.add(titleLabel)
-                .padTop(100)  // Add padding from the top of the screen to move the title upwards
-                .padBottom(100) // Padding between the title and the first button
-                .expandX()     // Center horizontally
+                .padTop(100)
+                .padBottom(100)
+                .expandX()
                 .row();
 
-        // "Go to Game" button
+
         TextButton goToGameButton = new TextButton("Start Game", game.getSkin());
         table.add(goToGameButton)
                 .width(300)
-                .padBottom(10)  // Padding between buttons
+                .padBottom(10)
                 .row();
 
         goToGameButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                sound.playClicking(); // Play clicking sound
-                startTransitionToGame(); // Start the transition
+                sound.playClicking();
                 game.goToGame();
             }
         });
 
-        // "Level Selector" button
+
         TextButton levelSelectorButton = new TextButton("Level Selector", game.getSkin());
         table.add(levelSelectorButton)
                 .width(300)
-                .padBottom(10)  // Padding between buttons
+                .padBottom(10)
                 .row();
 
         levelSelectorButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                sound.playClicking(); // Play clicking sound
-                game.setScreen(new LevelSelector(game)); // Switch to Level Selector Screen
+                sound.playClicking();
+                game.setScreen(new LevelSelector(game));
             }
         });
 
-        // "Mute Music" button
+
         TextButton muteButton = new TextButton(getMusicButtonText(), game.getSkin());
         table.add(muteButton).padBottom(10).row();
         muteButton.addListener(new ChangeListener() {
@@ -120,27 +131,29 @@ public class MenuScreen implements Screen {
             }
         });
 
-        // "Quit" button
+
         TextButton quitButton = new TextButton("Quit", game.getSkin());
         table.add(quitButton)
-                .width(300)  // Match other button widths
+                .width(300)
                 .row();
 
         quitButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                Gdx.app.exit(); // Exit the application
+                Gdx.app.exit();
             }
         });
-
-        batch = game.getSpriteBatch(); // Use the game's sprite batch
     }
+
+    /**
+     * Returns the appropriate label for the mute/unmute music button.
+     */
 
     private String getMusicButtonText() {
         return game.isMusicMuted() ? "Unmute Music" : "Mute Music";
     }
 
-/**
+    /**
      * Draws the scrolling background by rendering it twice side by side.
      */
     private void drawScrollingBackground(SpriteBatch batch) {
@@ -148,7 +161,7 @@ public class MenuScreen implements Screen {
         float screenHeight = Gdx.graphics.getHeight();
         float textureWidth = backgroundTexture.getWidth();
 
-        // Draw the background twice (side by side) to create the looping effect
+
         batch.draw(backgroundTexture, backgroundOffsetX, 0, textureWidth, screenHeight);
         batch.draw(backgroundTexture, backgroundOffsetX + textureWidth, 0, textureWidth, screenHeight);
     }
@@ -159,118 +172,66 @@ public class MenuScreen implements Screen {
     private void createCharacterAnimation() {
         Array<TextureRegion> walkFrames = new Array<>();
 
-        // Extract frames from the bottom row of the sprite sheet
-        for (int i = 0; i < 4; i++) { // Assuming 4 frames on the bottom row
-            walkFrames.add(new TextureRegion(characterSheet, i * 19, 32, 19, 32)); // Each frame is 19x32
+
+        for (int i = 0; i < 4; i++) {
+            walkFrames.add(new TextureRegion(characterSheet, i * 19, 32, 19, 32));
         }
 
-        // Create the animation with 0.15s per frame
+
         characterAnimation = new Animation<>(0.15f, walkFrames, Animation.PlayMode.LOOP);
-        animationTime = 0f; // Initialize the animation time
+        animationTime = 0f;
     }
 
-    // Moves Background
+
     public void BackgroundLooping(float delta) {
-        backgroundOffsetX -= 100 * delta; // Adjust speed by changing 100
+        backgroundOffsetX -= 100 * delta;
         if (backgroundOffsetX <= -backgroundTexture.getWidth()) {
-            backgroundOffsetX += backgroundTexture.getWidth(); // Reset offset when texture loops
+            backgroundOffsetX += backgroundTexture.getWidth();
         }
     }
 
 
     @Override
     public void render(float delta) {
-        if (isTransitioningToGame) {
-            renderTransition(delta); // Render the transition scene
-        } else {
-            renderMenu(delta); // Render the main menu
-        }
-    }
 
-    /**
-     * Renders the transition scene with only the walking player and a stationary background.
-     */
-    private void renderTransition(float delta) {
-        // Clear the screen
-        Gdx.gl.glClearColor(0, 0, 0, 1);
-        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-
-        batch.begin();
-
-        // Draw stationary background
-        drawScrollingBackground(batch);
-
-        // Move the character to the right
-        characterX += transitionSpeed * delta; // Move based on calculated speed
-
-        // Draw the walking character animation
-        TextureRegion currentFrame = characterAnimation.getKeyFrame(animationTime);
-        float y = Gdx.graphics.getHeight() / 9.4f; // Same vertical position as before
-        batch.draw(currentFrame, characterX, y, currentFrame.getRegionWidth() * 8 * scale, currentFrame.getRegionHeight() * 8 * scale);
-
-        batch.end();
-
-        // Check if the character has reached the edge of the screen
-        if (characterX > Gdx.graphics.getWidth()) {
-            game.goToGame(); // Switch to the game screen
-        }
-    }
-
-    /**
-     * Triggered when the "Go to Game" button is pressed.
-     * Hides the UI and starts the transition scene.
-     */
-    private void startTransitionToGame() {
-        isTransitioningToGame = true; // Start the transition
-        characterX = -characterSheet.getWidth() * 8; // Start character off-screen
-
-        // Calculate the speed to ensure the transition lasts the specified duration
-        float screenWidth = Gdx.graphics.getWidth();
-        transitionSpeed = screenWidth / transitionDuration; // Pixels per second
-
-        stage.clear(); // Remove all UI elements
-    }
-
-
-    public void renderMenu(float delta) {
-        // Update stationary time
         stationaryTime += delta;
 
-        // Update rotation angles only after 2 seconds
+
         if (stationaryTime > 1.1f && 5 > stationaryTime) {
-            leftTreeAngle += 20 * delta; // Rotate left tree anticlockwise
-            rightTreeAngle -= 18 * delta; // Rotate right tree clockwise
+            leftTreeAngle += 20 * delta;
+            rightTreeAngle -= 18 * delta;
         }
 
-        // Update animation time
+
         animationTime += delta;
 
-        // Update background offset for scrolling
+
         BackgroundLooping(delta);
 
-        // Clear the screen
+
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-        // Draw background
+
         batch.begin();
         drawScrollingBackground(batch);
 
-        // Draw the walking character animation
-        TextureRegion currentFrame = characterAnimation.getKeyFrame(animationTime); // Get current animation frame
-        float x = (Gdx.graphics.getWidth() - currentFrame.getRegionWidth() * 8) / 2; // Center horizontally (scaled 4x)
-        float y = Gdx.graphics.getHeight() / 9.4f; // Position in the bottom half
-        batch.draw(currentFrame, x, y, currentFrame.getRegionWidth() * 8*scale, currentFrame.getRegionHeight() * 8*scale); // Scale 4x
 
-        // Draw stationary or rotating trees
-        drawTree(batch, treeTexture, 0, -Gdx.graphics.getHeight(), leftTreeAngle -1, true); // Left tree
-        drawTree(batch, treeTexture, Gdx.graphics.getWidth()*0.5f, -Gdx.graphics.getHeight(), rightTreeAngle+1, false); // Right tree (mirrored)
+        TextureRegion currentFrame = characterAnimation.getKeyFrame(animationTime);
+        float x = (Gdx.graphics.getWidth() - currentFrame.getRegionWidth() * 8) / 2;
+        float y = Gdx.graphics.getHeight() / 9.4f;
+        batch.draw(currentFrame, x, y, currentFrame.getRegionWidth() * 8 * scale, currentFrame.getRegionHeight() * 8 * scale);
+
+
+        drawTree(batch, treeTexture, 0, -Gdx.graphics.getHeight(), leftTreeAngle - 1, true);
+        drawTree(batch, treeTexture, Gdx.graphics.getWidth() * 0.5f, -Gdx.graphics.getHeight(), rightTreeAngle + 1, false);
         batch.end();
 
-        // Draw stage (UI elements)
+
         stage.act(delta);
         stage.draw();
     }
+
 
     /**
      * Draws a rotating tree on the screen.
@@ -286,29 +247,27 @@ public class MenuScreen implements Screen {
         float screenWidth = Gdx.graphics.getWidth();
         float screenHeight = Gdx.graphics.getHeight();
 
-        // Calculate the scaling factor based on the screen height
-         // Assuming 1080p is the baseline for scaling
 
         float treeWidth = texture.getWidth();
         float treeHeight = texture.getHeight();
 
         batch.draw(
                 texture,
-                x - (treeWidth * scale) / 2,  // Center the tree horizontally
-                y - (treeHeight * scale) / 2, // Center the tree vertically
-                (treeWidth * scale) / 2,      // Origin x for rotation
-                (treeHeight * scale) / 2,     // Origin y for rotation
-                treeWidth * scale*8,            // Scaled width
-                treeHeight * scale*8,           // Scaled height
-                1.0f,                         // Scale x (already applied to width/height)
-                1.0f,                         // Scale y (already applied to width/height)
-                angle,                        // Rotation angle
-                0,                            // Source x
-                0,                            // Source y
-                texture.getWidth(),           // Source width
-                texture.getHeight(),          // Source height
-                flipX,                        // Flip x (mirror horizontally)
-                false                         // Flip y
+                x - (treeWidth * scale) / 2,
+                y - (treeHeight * scale) / 2,
+                (treeWidth * scale) / 2,
+                (treeHeight * scale) / 2,
+                treeWidth * scale * 8,
+                treeHeight * scale * 8,
+                1.0f,
+                1.0f,
+                angle,
+                0,
+                0,
+                texture.getWidth(),
+                texture.getHeight(),
+                flipX,
+                false
         );
     }
 
@@ -328,17 +287,19 @@ public class MenuScreen implements Screen {
 
     @Override
     public void show() {
-        game.playMenuMusic(); // Play menu music
+        game.playMenuMusic();
     }
 
     @Override
-    public void pause() {}
+    public void pause() {
+    }
 
     @Override
-    public void resume() {}
+    public void resume() {
+    }
 
     @Override
     public void hide() {
-        game.stopAllMusic(); // Stop music when leaving the screen
+        game.stopAllMusic();
     }
 }

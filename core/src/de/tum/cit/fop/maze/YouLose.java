@@ -16,111 +16,136 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
+/**
+ * YouLose Screen for Maze Runner Game
+ *
+ * This screen is displayed when the player loses the game.
+ * It features a "Game Over" message, a monkey flipping animation,
+ * and options to retry the level or return to the main menu.
+ *
+ * Features:
+ * - "You Lose" image that animates into position.
+ * - Monkey flipping animation after the message is displayed.
+ * - Buttons to retry the level or return to the main menu.
+ *
+ * Author: Arihan Gupta
+ */
+
 public class YouLose implements Screen {
 
     private final MazeRunnerGame game;
     private final SpriteBatch batch;
     private final Texture loseImage;
     private final Stage stage;
-    private final Skin skin; // Added Skin instance
+    private final Skin skin;
 
-    private Animation<TextureRegion> flipAnimation; // Monkey flipping animation
-    private float animationTime; // Animation timer
+    private Animation<TextureRegion> flipAnimation;
+    private float animationTime;
 
-    private float imageY;                  // Current y position of the first image
-    private boolean firstImageCentered;    // Flag to check if the first image has centered
+    private float imageY;
+    private boolean firstImageCentered;
 
     private final float scaledWidth;
     private final float scaledHeight;
 
-    private final Array<Texture> flipFramesTextures; // To keep track of textures for disposal
+    private final Array<Texture> flipFramesTextures;
+
+    /**
+     * Constructor for YouLose screen.
+     *
+     * @param game The main game instance.
+     */
 
     public YouLose(MazeRunnerGame game) {
         this.game = game;
         this.batch = game.getSpriteBatch();
         this.stage = new Stage(new ScreenViewport(), game.getSpriteBatch());
-        this.skin = game.getSkin(); // Initialize the Skin from the game
+        this.skin = game.getSkin();
 
         Gdx.input.setInputProcessor(stage);
 
-        // Load the "You Lose" image
         this.loseImage = new Texture(Gdx.files.internal("YOULOSE.png"));
 
-        // Initialize and load the monkey flipping animation
+
         this.flipFramesTextures = new Array<>();
         createMonkeyFlippingAnimation();
 
-        // Scale the "You Lose" image
-        this.scaledWidth = Gdx.graphics.getWidth() * 0.5f; // 50% of the screen width
-        this.scaledHeight = scaledWidth * (loseImage.getHeight() / (float) loseImage.getWidth()); // Maintain aspect ratio
 
-        // Start the first image off-screen
+        this.scaledWidth = Gdx.graphics.getWidth() * 0.5f;
+        this.scaledHeight = scaledWidth * (loseImage.getHeight() / (float) loseImage.getWidth());
+
+
         this.imageY = -scaledHeight;
         this.firstImageCentered = false;
 
-        // Initialize the animation timer
+
         this.animationTime = 0f;
 
-        setupUI(); // Set up the buttons
+        setupUI();
     }
+
+    /**
+     * Sets up the UI elements including buttons to retry or return to the main menu.
+     */
 
     private void setupUI() {
         Table table = new Table();
         table.setFillParent(true);
-        table.bottom().padBottom(50); // Position the table at the bottom
+        table.bottom().padBottom(50);
 
-        // "Retry" button
         TextButton retryButton = new TextButton("Retry", skin);
         retryButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                // Reset player state
+
                 game.resetPlayerState();
 
-                // Reset level and collectibles
+
                 String currentFilename = game.getFilename();
                 if (currentFilename == null) {
                     currentFilename = "maps/Level-1.properties";
                     game.setFilename(currentFilename);
                 }
 
-                game.setMazeLayout(LevelLoader.loadLevel(currentFilename)); // Reload level layout
-                game.loadAllMazeElements(); // Reload enemies, traps, and collectibles
+                game.setMazeLayout(LevelLoader.loadLevel(currentFilename));
+                game.loadAllMazeElements();
 
-                // Transition back to GameScreen
+
                 game.setScreen(new GameScreen(game, currentFilename));
             }
         });
 
-        // "Main Menu" button
+
         TextButton mainMenuButton = new TextButton("Main Menu", skin);
         mainMenuButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                game.goToMenu(); // Navigate to the main menu
+                game.goToMenu();
             }
         });
 
-        // Add buttons to the table side by side
+
         table.add(retryButton).width(200).padRight(20);
         table.add(mainMenuButton).width(200);
 
-        // Add the table to the stage
+
         stage.addActor(table);
     }
-
+    /**
+     * Loads and creates the monkey flipping animation.
+     */
 
     private void createMonkeyFlippingAnimation() {
         Array<TextureRegion> flipFrames = new Array<>();
 
-        // Load each frame of the monkey flipping animation
-        for (int i = 1; i <= 20; i++) { // Assuming 20 frames
+
+        for (int i = 1; i <= 20; i++) {
             Texture frameTexture = new Texture(Gdx.files.internal("Monkeyflip/MonkiFlip" + i + ".png"));
-            flipFramesTextures.add(frameTexture); // Keep track of textures for disposal
+            flipFramesTextures.add(frameTexture);
             flipFrames.add(new TextureRegion(frameTexture));
         }
 
-        // Create the animation with 0.1s per frame
+
         flipAnimation = new Animation<>(0.1f, flipFrames, Animation.PlayMode.LOOP);
     }
 
@@ -131,43 +156,43 @@ public class YouLose implements Screen {
 
         batch.begin();
 
-        // Animate the first image moving up
+
         if (!firstImageCentered) {
-            imageY += 700 * delta; // Adjust speed as needed
+            imageY += 700 * delta;
             if (imageY >= (Gdx.graphics.getHeight() - scaledHeight) / 2) {
-                imageY = (Gdx.graphics.getHeight() - scaledHeight) / 2; // Center the image
+                imageY = (Gdx.graphics.getHeight() - scaledHeight) / 2;
                 firstImageCentered = true;
             }
         }
 
-        // Draw the "You Lose" image
+
         batch.draw(
                 loseImage,
-                (Gdx.graphics.getWidth() - scaledWidth) / 2, // Center horizontally
-                imageY,                                     // Current vertical position
-                scaledWidth,                                // Scaled width
-                scaledHeight                                // Scaled height
+                (Gdx.graphics.getWidth() - scaledWidth) / 2,
+                imageY,
+                scaledWidth,
+                scaledHeight
         );
 
-        // If the first image is centered, draw the monkey flipping animation
-        if (firstImageCentered) {
-            animationTime += delta; // Update animation time
 
-            // Get the current frame of the animation
+        if (firstImageCentered) {
+            animationTime += delta;
+
+
             TextureRegion currentFrame = flipAnimation.getKeyFrame(animationTime);
 
-            // Center the animation in the middle of the screen
-            float monkeyWidth = Gdx.graphics.getWidth() * 0.3f; // 30% of the screen width
-            float monkeyHeight = monkeyWidth * (currentFrame.getRegionHeight() / (float) currentFrame.getRegionWidth()); // Maintain aspect ratio
-            float monkeyX = (Gdx.graphics.getWidth() - monkeyWidth) / 2; // Center horizontally
-            float monkeyY = (Gdx.graphics.getHeight() - monkeyHeight) / 1.7f; // Center vertically
+
+            float monkeyWidth = Gdx.graphics.getWidth() * 0.3f;
+            float monkeyHeight = monkeyWidth * (currentFrame.getRegionHeight() / (float) currentFrame.getRegionWidth());
+            float monkeyX = (Gdx.graphics.getWidth() - monkeyWidth) / 2;
+            float monkeyY = (Gdx.graphics.getHeight() - monkeyHeight) / 1.7f;
 
             batch.draw(currentFrame, monkeyX, monkeyY, monkeyWidth, monkeyHeight);
         }
 
         batch.end();
 
-        // Draw the UI
+
         stage.act(delta);
         stage.draw();
     }
@@ -179,14 +204,16 @@ public class YouLose implements Screen {
 
     @Override
     public void show() {
-        game.playLoseMusicWithMonkey(); // Play monkey sound and lose music
+        game.playLoseMusicWithMonkey();
     }
 
     @Override
-    public void pause() {}
+    public void pause() {
+    }
 
     @Override
-    public void resume() {}
+    public void resume() {
+    }
 
     @Override
     public void hide() {
@@ -195,10 +222,10 @@ public class YouLose implements Screen {
 
     @Override
     public void dispose() {
-        // Dispose of the "You Lose" image
+
         loseImage.dispose();
 
-        // Dispose of all textures used in the animation
+
         for (Texture frame : flipFramesTextures) {
             frame.dispose();
         }
