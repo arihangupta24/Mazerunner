@@ -50,6 +50,7 @@ public class Intro implements Screen {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 sound.playClicking();
+                table.clear();
                 game.goToGame();
             }
         });
