@@ -127,7 +127,7 @@ public class GameScreen implements Screen {
      * Initializing the Camera States for Gui and Game separately.
      * Loading level data from file.
      *
-     * @param game
+     * @param game Object of MazeRunnerGame
      * @param levelFile
      */
 
@@ -148,14 +148,12 @@ public class GameScreen implements Screen {
 
         sound = new SoundEffects();
 
-
         currentEvent = new Event();
         levelData = LevelLoader.loadLevel(levelFile);
         game.setMazeLayout(levelData);
         game.loadAllMazeElements();
 
         minimap = new Minimap(game.getMazeLayout(), camera);
-
 
         Texture timeTexture = new Texture("MazeElements/time.png");
         TextureRegion timeRegion = new TextureRegion(timeTexture);
@@ -391,7 +389,10 @@ public class GameScreen implements Screen {
 
         game.getSpriteBatch().begin();
 
-        game.getSpriteBatch().draw(game.getGameBackround(), -1000, -1000, 4274, 4356);
+        if(game.getFilename().equals("maps/Level-4.properties")){
+            game.getSpriteBatch().draw(game.getGameBackround(), -1000, -1000, 8549, 8617);
+        }
+        else game.getSpriteBatch().draw(game.getGameBackround(), -1000, -1000, 4274, 4356);
 
 
         for (Map.Entry<Map.Entry<Integer, Integer>, Integer> entry : game.getMazeLayout().entrySet()) {
@@ -544,7 +545,7 @@ public class GameScreen implements Screen {
             game.getSpriteBatch().draw(halfHeartIcon, 140 + (fullHearts * 50), Gdx.graphics.getHeight() - 35, 30, 30);
         }
 
-        for (int i = fullHearts + halfHearts; i < 4; i++) {
+        for (int i = fullHearts + halfHearts; i < 3; i++) {
             game.getSpriteBatch().draw(emptyHeartIcon, 140 + (i * 50), Gdx.graphics.getHeight() - 35, 30, 30);
         }
 

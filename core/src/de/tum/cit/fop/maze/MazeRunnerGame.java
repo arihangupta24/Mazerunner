@@ -404,7 +404,7 @@ public class MazeRunnerGame extends Game {
         characters.clear();
         animatedMazeObjs.clear();
         activePlayer.setLives(6);
-        gameTime = 90f;
+        gameTime = 120f;
 
         processQuadrilateralAndAddFloors(mazeLayout);
 

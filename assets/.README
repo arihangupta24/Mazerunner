@@ -11,6 +11,14 @@ Premise: Illinois John, a passionate adventurer and treasure enthusiast, hears r
 - Jungle/Temple Setting: A richly themed environment featuring ancient ruins and jungle aesthetics.
 - Treasure Collection: Each room contains a key that must be collected to unlock the door to the next room.
 
+## HOW TO RUN
+Step 1: Clone the GIT repository and open it on your IDE (preferably IntelliJ IDEA).
+Step 2 - resolve OS dependencies:
+ -Depending on your OS, you may have to change the Run configurations for the game to work. Press on run game --> edit configurations to check for yourself.
+        - If the field labeled "-cp" is empty, select the option "<projectname>.desktop.main".
+        - If you're using MacOS, you will need to add "-XstartOnFirstThread" in the "Program Arguments" field.
+Step 3: You can now press run to start the game. Have fun!
+
 ## HOW TO PLAY
 - Player Movement: Move in four directions (up, down, left, right) using either WASD or the arrow keys to explore the maze.
     - Sprint: you can use any of the SHIFT keys to sprint, but beware of your stamina. You can check you stamina bar on the top left.
@@ -22,7 +30,8 @@ Premise: Illinois John, a passionate adventurer and treasure enthusiast, hears r
 
 For more information on navigating the map layout, you will receive a beginner's guide the first time you start the game!
 
-## Additional Features
+
+## ADDITIONAL FEATURES
 
 - Combat System: Unlike a traditional Maze runner, our team has opted for a more Combat-heavy experience. Illinois John possesses a powerful Whip that he can use to Damage and defeat the enemy monkeys.
 
@@ -40,17 +49,18 @@ This addition makes the final part of the Escape much more intense and interesti
 - Monkey flip: When you lose, the monkey does a very sick flip!
 
 
-## Class Hierarchy
+## CLASS HIERARCHY
+
 The Classes are divided into different packages depending on their purpose for the game.
 
-- Behaviour 
- These classes handle how the different Elements behave and interact between eachother. 
+- Behaviour
+ These classes handle how the different Elements behave and interact between eachother.
 There are two starting classes:
  MazeObjects, which handles all the static elements of the maze. Its children are: AnimatedMazeObj, Traps and Collectables.
  Characters, which handles all dynamic elements that can move around the maze and interact with eachother and with the MazeObjects. Its Children are: Player, Enemy and Shadow.
 
 - Screens
-These classes handle the rendering of all of the Screens not directly related to the main gameScreen. 
+These classes handle the rendering of all of the Screens not directly related to the main gameScreen.
 This Package includes:
 MenuScreen
 SplashScreen
@@ -60,7 +70,7 @@ YouLose
 YouWin
 PauseScreen
 
-- Miscellanous
+- Miscellaneous
 Finally, here are other classes that we couldn't really fit into either category
 Event: Handles the behaviour of the random event after the key is collected.
 LevelLoader: transforms the values given in the level.properties file into a Map that can be used for the maze generation.

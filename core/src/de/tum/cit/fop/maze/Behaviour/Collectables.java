@@ -83,15 +83,22 @@ public class Collectables extends MazeObjects {
      */
     public void activatePowerup(MazeRunnerGame game) {
         if (!isCollected) {
+            isCollected = true;
             switch (currentPowerUp) {
                 case 'f':
                     game.getPlayer().setSprintClock(600);
                     game.getSoundEffects().playPowerUp();
                     break;
                 case 'h':
-                    game.setHealth(Math.min(6, game.gethealth()) + 2);
-                    game.getSoundEffects().playPowerUp();
-
+                    /**
+                     * check if the player got 3 full hearts, then skip the 4th one. otherwise add to the health.
+                     */
+                    int maxHealth = 6;
+                    if (game.gethealth() < maxHealth) {
+                        game.setHealth(Math.min(maxHealth, game.gethealth() + 2));
+                        game.getSoundEffects().playPowerUp();
+                    }
+                    else isCollected = false;
                     break;
                 case 't':
                     game.setGameTime(game.getGameTime() + 10);
@@ -113,7 +120,6 @@ public class Collectables extends MazeObjects {
                 default:
                     break;
             }
-            isCollected = true;
         }
     }
 
