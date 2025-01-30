@@ -30,7 +30,9 @@ public class SplashScreen implements Screen {
     private Viewport viewport;
     private float timer = 0f;
 
-    /** Duration for fade-in, display, and fade-out effects. */
+    /**
+     * Duration for fade-in, display, and fade-out effects.
+     */
     private static final float FADE_IN_DURATION = 1.5f;
     private static final float DISPLAY_DURATION = 1f;
     private static final float FADE_OUT_DURATION = 1.5f;
@@ -125,10 +127,12 @@ public class SplashScreen implements Screen {
     }
 
     @Override
-    public void pause() {}
+    public void pause() {
+    }
 
     @Override
-    public void resume() {}
+    public void resume() {
+    }
 
     @Override
     public void hide() {

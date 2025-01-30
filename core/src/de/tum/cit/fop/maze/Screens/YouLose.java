@@ -21,16 +21,16 @@ import de.tum.cit.fop.maze.MazeRunnerGame;
 
 /**
  * YouLose Screen for Maze Runner Game
- *
+ * <p>
  * This screen is displayed when the player loses the game.
  * It features a "Game Over" message, a monkey flipping animation,
  * and options to retry the level or return to the main menu.
- *
+ * <p>
  * Features:
  * - "You Lose" image that animates into position.
  * - Monkey flipping animation after the message is displayed.
  * - Buttons to retry the level or return to the main menu.
- *
+ * <p>
  * Author: Arihan Gupta
  */
 
@@ -67,7 +67,7 @@ public class YouLose implements Screen {
 
         Gdx.input.setInputProcessor(stage);
 
-        
+
         this.loseImage = new Texture(Gdx.files.internal("Screens/YOULOSE.png"));
 
 
@@ -139,6 +139,7 @@ public class YouLose implements Screen {
 
         stage.addActor(table);
     }
+
     /**
      * Loads and creates the monkey flipping animation.
      */

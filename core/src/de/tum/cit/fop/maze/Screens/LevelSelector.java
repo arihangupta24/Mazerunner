@@ -104,8 +104,6 @@ public class LevelSelector implements Screen {
     }
 
 
-
-
     private void drawScrollingBackground(SpriteBatch batch) {
         float screenWidth = Gdx.graphics.getWidth();
         float screenHeight = Gdx.graphics.getHeight();

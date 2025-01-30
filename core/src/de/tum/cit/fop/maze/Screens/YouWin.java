@@ -80,11 +80,9 @@ public class YouWin implements Screen {
 
         if (completedOnTime && killedAllEnemies && gotScore) {
             return new Texture(Gdx.files.internal("Screens/YouWin/YOUWIN3.png"));
-        }
-        else if(completedOnTime && killedAllEnemies || completedOnTime && gotScore || gotScore && killedAllEnemies){
+        } else if (completedOnTime && killedAllEnemies || completedOnTime && gotScore || gotScore && killedAllEnemies) {
             return new Texture(Gdx.files.internal("Screens/YouWin/YOUWIN2.png"));
-        }
-        else if (completedOnTime || killedAllEnemies || gotScore) {
+        } else if (completedOnTime || killedAllEnemies || gotScore) {
             return new Texture(Gdx.files.internal("Screens/YouWin/YOUWIN1.png"));
         } else {
             return new Texture(Gdx.files.internal("Screens/YouWin/YOUWIN0.png"));
@@ -120,12 +118,9 @@ public class YouWin implements Screen {
         Label scoreLabel = new Label("Score: " + game.getScore(), skin, "title");
         rootTable.add(scoreLabel)
                 .expandX()
-                .padTop(Gdx.graphics.getHeight()/2 -50)
+                .padTop(Gdx.graphics.getHeight() / 2 - 50)
                 .top();
         rootTable.row();
-
-        Table buttonTable = new Table();
-        buttonTable.bottom().padBottom(50);
 
         Table buttonTable = new Table();
         buttonTable.bottom().padBottom(50);
@@ -175,7 +170,6 @@ public class YouWin implements Screen {
 
         stage.addActor(rootTable);
     }
-
 
 
     /**

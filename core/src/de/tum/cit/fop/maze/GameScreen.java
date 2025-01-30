@@ -127,7 +127,7 @@ public class GameScreen implements Screen {
      * Initializing the Camera States for Gui and Game separately.
      * Loading level data from file.
      *
-     * @param game Object of MazeRunnerGame
+     * @param game      Object of MazeRunnerGame
      * @param levelFile
      */
 
@@ -389,10 +389,9 @@ public class GameScreen implements Screen {
 
         game.getSpriteBatch().begin();
 
-        if(game.getFilename().equals("maps/Level-4.properties")){
+        if (game.getFilename().equals("maps/Level-4.properties")) {
             game.getSpriteBatch().draw(game.getGameBackround(), -1000, -1000, 8549, 8617);
-        }
-        else game.getSpriteBatch().draw(game.getGameBackround(), -1000, -1000, 4274, 4356);
+        } else game.getSpriteBatch().draw(game.getGameBackround(), -1000, -1000, 4274, 4356);
 
 
         for (Map.Entry<Map.Entry<Integer, Integer>, Integer> entry : game.getMazeLayout().entrySet()) {

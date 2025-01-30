@@ -51,13 +51,9 @@ public class MenuScreen implements Screen {
     private float backgroundOffsetX = 0f;
 
     private float stationaryTime = 0f;
-    private boolean isMusicMuted = false;
-    private float stationaryTime = 0f; 
+
     private SoundEffects sound;
-    private boolean isTransitioningToGame = false;
-    private float characterX;
-    private float transitionSpeed;
-    private final float transitionDuration = 2.5f;
+
 
     /**
      * The constructor initializes all necessary components that will be needed to properly render the menu
@@ -71,11 +67,11 @@ public class MenuScreen implements Screen {
         scale = Gdx.graphics.getHeight() / 1080f;
 
 
-        backgroundTexture = new Texture(Gdx.files.internal("Screens/menu_background.png")); 
-        treeTexture = new Texture(Gdx.files.internal("Screens/Tree1.png")); 
-        characterSheet = new Texture(Gdx.files.internal("MazeElements/player.png")); 
+        backgroundTexture = new Texture(Gdx.files.internal("Screens/menu_background.png"));
+        treeTexture = new Texture(Gdx.files.internal("Screens/Tree1.png"));
+        characterSheet = new Texture(Gdx.files.internal("MazeElements/player.png"));
         titleSheet = new Texture(Gdx.files.internal("Screens/title.png"));
-        sound = new SoundEffects(); 
+        sound = new SoundEffects();
 
 
         createCharacterAnimation();
@@ -254,13 +250,6 @@ public class MenuScreen implements Screen {
         float y = Gdx.graphics.getHeight() / 9.4f;
         batch.draw(currentFrame, x, y, currentFrame.getRegionWidth() * 8 * scale, currentFrame.getRegionHeight() * 8 * scale);
         batch.draw(titleSheet, Gdx.graphics.getWidth() / 2 - titleSheet.getWidth() / 2, Gdx.graphics.getHeight() - titleSheet.getHeight() - 20);
-
-
-        /** Draws the walking character animation **/
-        TextureRegion currentFrame = characterAnimation.getKeyFrame(animationTime); // Get current animation frame
-        float x = (Gdx.graphics.getWidth() - currentFrame.getRegionWidth() * 8) / 2; // Center horizontally (scaled 4x)
-        float y = Gdx.graphics.getHeight() / 9.4f; // Position in the bottom half
-        batch.draw(currentFrame, x, y, currentFrame.getRegionWidth() * 8 * scale, currentFrame.getRegionHeight() * 8 * scale); // Scale 4x
 
 
         drawTree(batch, treeTexture, 0, -Gdx.graphics.getHeight(), leftTreeAngle - 1, true);
