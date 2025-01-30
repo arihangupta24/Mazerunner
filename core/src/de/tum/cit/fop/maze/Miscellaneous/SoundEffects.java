@@ -1,8 +1,8 @@
-package de.tum.cit.fop.maze;
+package de.tum.cit.fop.maze.Miscellaneous;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.audio.Sound;
+import de.tum.cit.fop.maze.GameScreen;
 
 public class SoundEffects {
     private final Sound walkingSound;

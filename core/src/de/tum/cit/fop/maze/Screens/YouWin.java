@@ -1,4 +1,4 @@
-package de.tum.cit.fop.maze;
+package de.tum.cit.fop.maze.Screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
@@ -11,12 +11,15 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import de.tum.cit.fop.maze.MazeRunnerGame;
+import de.tum.cit.fop.maze.Miscellaneous.SoundEffects;
 
 /**
  * The YouWin screen is displayed when the player successfully completes a level.
@@ -33,7 +36,7 @@ public class YouWin implements Screen {
     private final Skin skin;
     private SoundEffects sound;
 
-    
+
     private Animation<TextureRegion> walkAnimation;
     private float animationTime;
     private Texture characterTexture;
@@ -73,13 +76,18 @@ public class YouWin implements Screen {
     private Texture determineWinImage() {
         boolean completedOnTime = game.getGameScreen().isCompletedOnTime();
         boolean killedAllEnemies = game.getGameScreen().areAllEnemiesDefeated();
+        boolean gotScore = (game.getScore() > 500);
 
-        if (completedOnTime && killedAllEnemies) {
-            return new Texture(Gdx.files.internal("YouWin/YOUWIN2.png"));
-        } else if (completedOnTime || killedAllEnemies) {
-            return new Texture(Gdx.files.internal("YouWin/YOUWIN1.png"));
+        if (completedOnTime && killedAllEnemies && gotScore) {
+            return new Texture(Gdx.files.internal("Screens/YouWin/YOUWIN3.png"));
+        }
+        else if(completedOnTime && killedAllEnemies || completedOnTime && gotScore || gotScore && killedAllEnemies){
+            return new Texture(Gdx.files.internal("Screens/YouWin/YOUWIN2.png"));
+        }
+        else if (completedOnTime || killedAllEnemies || gotScore) {
+            return new Texture(Gdx.files.internal("Screens/YouWin/YOUWIN1.png"));
         } else {
-            return new Texture(Gdx.files.internal("YouWin/YOUWIN0.png"));
+            return new Texture(Gdx.files.internal("Screens/YouWin/YOUWIN0.png"));
         }
     }
 
@@ -88,7 +96,7 @@ public class YouWin implements Screen {
      * Sets up the character walking animation.
      */
     private void setupCharacterAnimation() {
-        characterTexture = new Texture(Gdx.files.internal("John.png"));
+        characterTexture = new Texture(Gdx.files.internal("MazeElements/player.png"));
         Array<TextureRegion> walkFrames = new Array<>();
 
 
@@ -106,15 +114,18 @@ public class YouWin implements Screen {
     private void setupUI() {
         Table rootTable = new Table();
         rootTable.setFillParent(true);
+        rootTable.bottom();
 
 
         Label scoreLabel = new Label("Score: " + game.getScore(), skin, "title");
         rootTable.add(scoreLabel)
                 .expandX()
-                .padTop(120)
+                .padTop(Gdx.graphics.getHeight()/2 -50)
                 .top();
         rootTable.row();
 
+        Table buttonTable = new Table();
+        buttonTable.bottom().padBottom(50);
 
         Table buttonTable = new Table();
         buttonTable.bottom().padBottom(50);
@@ -164,6 +175,7 @@ public class YouWin implements Screen {
 
         stage.addActor(rootTable);
     }
+
 
 
     /**

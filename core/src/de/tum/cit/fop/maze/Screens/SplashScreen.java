@@ -1,4 +1,4 @@
-package de.tum.cit.fop.maze;
+package de.tum.cit.fop.maze.Screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
+import de.tum.cit.fop.maze.MazeRunnerGame;
 
 /**
  * The {@code SplashScreen} class represents the game's introductory splash screen.
@@ -48,7 +49,7 @@ public class SplashScreen implements Screen {
     @Override
     public void show() {
         batch = new SpriteBatch();
-        splashTexture = new Texture(Gdx.files.internal("monkey.jpg"));
+        splashTexture = new Texture(Gdx.files.internal("Screens/splashscreen.png"));
         viewport = new FitViewport(800, 600);
         viewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
 

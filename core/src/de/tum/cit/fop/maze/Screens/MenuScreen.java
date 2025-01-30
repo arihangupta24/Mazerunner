@@ -1,8 +1,7 @@
-package de.tum.cit.fop.maze;
+package de.tum.cit.fop.maze.Screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
-import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
@@ -16,6 +15,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import de.tum.cit.fop.maze.MazeRunnerGame;
+import de.tum.cit.fop.maze.Miscellaneous.SoundEffects;
 
 /**
  * Main Menu Screen for Maze Runner Game
@@ -35,6 +36,7 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 public class MenuScreen implements Screen {
     private final Stage stage;
     private final MazeRunnerGame game;
+    private final Texture titleSheet;
 
     private Texture backgroundTexture;
     private Texture treeTexture;
@@ -50,8 +52,16 @@ public class MenuScreen implements Screen {
 
     private float stationaryTime = 0f;
     private boolean isMusicMuted = false;
+    private float stationaryTime = 0f; 
     private SoundEffects sound;
+    private boolean isTransitioningToGame = false;
+    private float characterX;
+    private float transitionSpeed;
+    private final float transitionDuration = 2.5f;
 
+    /**
+     * The constructor initializes all necessary components that will be needed to properly render the menu
+     */
     public MenuScreen(MazeRunnerGame game) {
         this.game = game;
 
@@ -60,10 +70,12 @@ public class MenuScreen implements Screen {
 
         scale = Gdx.graphics.getHeight() / 1080f;
 
-        backgroundTexture = new Texture(Gdx.files.internal("menu_background.png"));
-        treeTexture = new Texture(Gdx.files.internal("Tree1.png"));
-        characterSheet = new Texture(Gdx.files.internal("John.png"));
-        sound = new SoundEffects();
+
+        backgroundTexture = new Texture(Gdx.files.internal("Screens/menu_background.png")); 
+        treeTexture = new Texture(Gdx.files.internal("Screens/Tree1.png")); 
+        characterSheet = new Texture(Gdx.files.internal("MazeElements/player.png")); 
+        titleSheet = new Texture(Gdx.files.internal("Screens/title.png"));
+        sound = new SoundEffects(); 
 
 
         createCharacterAnimation();
@@ -80,13 +92,19 @@ public class MenuScreen implements Screen {
 
         Table table = new Table();
         table.setFillParent(true);
-        table.top();
+        table.top().padTop(titleSheet.getHeight());
         stage.addActor(table);
 
-        Label titleLabel = new Label("Maze of the Jungle Temple", game.getSkin(), "title");
+
+        Label titleLabel = new Label("and the mysterious", game.getSkin(), "bold");
         table.add(titleLabel)
-                .padTop(100)
-                .padBottom(100)
+                .padTop(50)
+                .expandX()
+                .row();
+
+        Label subtitleLabel = new Label("MONKEY TEMPLE", game.getSkin(), "title");
+        table.add(subtitleLabel)
+                .padBottom(20)
                 .expandX()
                 .row();
 
@@ -117,16 +135,21 @@ public class MenuScreen implements Screen {
             public void changed(ChangeEvent event, Actor actor) {
                 sound.playClicking();
                 game.setScreen(new LevelSelector(game));
+                game.playMenuMusic();
             }
         });
 
 
         TextButton muteButton = new TextButton(getMusicButtonText(), game.getSkin());
-        table.add(muteButton).padBottom(10).row();
+        table.add(muteButton)
+                .width(300)
+                .padBottom(10)
+                .row();
+
         muteButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                game.toggleMusic();
+                game.toggleMusic(game.getMenuMusic());
                 muteButton.setText(getMusicButtonText());
             }
         });
@@ -182,6 +205,11 @@ public class MenuScreen implements Screen {
         animationTime = 0f;
     }
 
+    /**
+     * Defines the funcitonality of the scrolling backround.
+     *
+     * @param delta time elapsed. Used for understanding when and where the next image should be rendered
+     */
 
     public void BackgroundLooping(float delta) {
         backgroundOffsetX -= 100 * delta;
@@ -191,12 +219,16 @@ public class MenuScreen implements Screen {
     }
 
 
+    /**
+     * Calls all the button and backround renders
+     */
     @Override
     public void render(float delta) {
 
         stationaryTime += delta;
 
 
+        /** Update rotation angles only after 2 seconds **/
         if (stationaryTime > 1.1f && 5 > stationaryTime) {
             leftTreeAngle += 20 * delta;
             rightTreeAngle -= 18 * delta;
@@ -221,6 +253,14 @@ public class MenuScreen implements Screen {
         float x = (Gdx.graphics.getWidth() - currentFrame.getRegionWidth() * 8) / 2;
         float y = Gdx.graphics.getHeight() / 9.4f;
         batch.draw(currentFrame, x, y, currentFrame.getRegionWidth() * 8 * scale, currentFrame.getRegionHeight() * 8 * scale);
+        batch.draw(titleSheet, Gdx.graphics.getWidth() / 2 - titleSheet.getWidth() / 2, Gdx.graphics.getHeight() - titleSheet.getHeight() - 20);
+
+
+        /** Draws the walking character animation **/
+        TextureRegion currentFrame = characterAnimation.getKeyFrame(animationTime); // Get current animation frame
+        float x = (Gdx.graphics.getWidth() - currentFrame.getRegionWidth() * 8) / 2; // Center horizontally (scaled 4x)
+        float y = Gdx.graphics.getHeight() / 9.4f; // Position in the bottom half
+        batch.draw(currentFrame, x, y, currentFrame.getRegionWidth() * 8 * scale, currentFrame.getRegionHeight() * 8 * scale); // Scale 4x
 
 
         drawTree(batch, treeTexture, 0, -Gdx.graphics.getHeight(), leftTreeAngle - 1, true);
@@ -234,7 +274,7 @@ public class MenuScreen implements Screen {
 
 
     /**
-     * Draws a rotating tree on the screen.
+     * Draws a rotating tree on the screen. For the opening of the game
      *
      * @param batch   The SpriteBatch to render the tree.
      * @param texture The texture of the tree.

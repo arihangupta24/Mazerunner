@@ -1,4 +1,4 @@
-package de.tum.cit.fop.maze;
+package de.tum.cit.fop.maze.Behaviour;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
+import de.tum.cit.fop.maze.Miscellaneous.SoundEffects;
 
 
 /**
@@ -14,7 +15,7 @@ import com.badlogic.gdx.utils.Array;
  * It handles movement, sprinting, attacking, animations, and sound effects.
  * This class extends the {@link Character} class, inheriting its core functionalities.
  *
- * @author
+ * @author Ansar Ahmad
  */
 
 public class Player extends Character {
@@ -59,32 +60,20 @@ public class Player extends Character {
      */
     private SoundEffects sound;
 
-    /**
-     * Flags to control player behavior.
-     */
-    private boolean idle = false;
 
     /**
      * Constructor to initialize the player.
      * Sets up the position, texture, hitbox, animations, and default stats.
      */
     public Player() {
-        super(1000, 120, "player.png", 32, 19, 6, 4);
+        super(1000, 120, "MazeElements/player.png", 32, 19, 6, 4);
         attackHitbox = new Rectangle(0, 0, 64, 64);
-        lives = 6;
         sprintClock = 120;
         this.lives = initialLives;
         this.initialLives = 6;
         sound = new SoundEffects();
         sprintdelay = 0;
-    }
-
-    /**
-     * Updates the player's total lives by the specified amount.
-     * @param amount The amount to add to the player's total lives.
-     */
-    public void totalLives(int amount) {
-        this.lives += amount;
+        prevDirection = 'd';
     }
 
     /**
@@ -95,20 +84,10 @@ public class Player extends Character {
     }
 
     /**
-     * Resets the player's position, lives, and state.
-     */
-    public void reset() {
-        this.hitbox.setPosition(position.x, position.y);
-        this.lives = 6;
-        this.currentDirection = 'i';
-    }
-
-    /**
      * Loads attack animations for all four directions.
      */
     public void loadAttackAnimations() {
         int attackWidth = animWidth + 12;
-        int attackHeight = animHeight + 3;
         Array<TextureRegion> upaFrames = new Array<>();
         Array<TextureRegion> downaFrames = new Array<>();
         Array<TextureRegion> leftaFrames = new Array<>();
@@ -129,6 +108,7 @@ public class Player extends Character {
 
     /**
      * Handles player movement and direction.
+     *
      * @param delta The time delta for smooth movement.
      */
     @Override
@@ -161,6 +141,7 @@ public class Player extends Character {
 
     /**
      * Handles sprinting mechanics.
+     *
      * @return True if the player is sprinting, otherwise false.
      */
     public boolean sprint() {
@@ -209,6 +190,7 @@ public class Player extends Character {
 
     /**
      * Checks if the player is attempting to attack.
+     *
      * @return True if the attack is triggered, otherwise false.
      */
     private boolean attackCheck() {
@@ -229,7 +211,7 @@ public class Player extends Character {
     /**
      * Handles the attack logic and hitbox positioning based on the direction.
      */
-    public void attack() {
+    public void attack(float delta) {
         if (attackClock == 0) animationTimer = 0;
 
         switch (currentDirection) {
@@ -254,28 +236,29 @@ public class Player extends Character {
                 attackHitbox.setPosition(getX() + 32, getY() + 16);
                 break;
         }
-        animationTimer += Gdx.graphics.getDeltaTime();
+        animationTimer += delta;
     }
 
     /**
      * Renders the player, handling both idle and attack animations.
+     *
      * @param spriteBatch The {@link SpriteBatch} used for rendering.
      * @param delta       The time delta for smooth rendering.
      */
     @Override
     public void render(SpriteBatch spriteBatch, float delta) {
         if (currentDirection == 'i') currentDirection = prevDirection;
-        attackCheck();
+        if (delta > 0) attackCheck();
 
         int width;
         int height;
 
         if (isAttacking) {
-            attack();
+            attack(delta);
             width = 96;
             height = 128;
             if (currentAnimation.isAnimationFinished(delta)) {
-                attack();
+                attack(delta);
                 isAttacking = false;
             }
         } else {
@@ -296,14 +279,6 @@ public class Player extends Character {
     }
 
     /**
-     * Sets whether the player is currently moving.
-     * @param canMove True if the player can move, otherwise false.
-     */
-    public void isMoving(boolean canMove) {
-        this.isMoving = canMove;
-    }
-
-    /**
      * @return True if the player is currently invincible, otherwise false.
      */
     public boolean isInvincible() {
@@ -319,6 +294,7 @@ public class Player extends Character {
 
     /**
      * Sets the sprint clock to a specific value.
+     *
      * @param sprintClock The new value for the sprint clock.
      */
     public void setSprintClock(int sprintClock) {
@@ -327,6 +303,7 @@ public class Player extends Character {
 
     /**
      * Enables or disables player movement.
+     *
      * @param move True to enable movement, false to disable it.
      */
     public void setCanMove(boolean move) {
@@ -339,4 +316,13 @@ public class Player extends Character {
     public boolean getCanMove() {
         return canMove;
     }
+
+    public float getWidth() {
+        return 64f;
+    }
+
+    public float getHeight() {
+        return 64f;
+    }
+
 }

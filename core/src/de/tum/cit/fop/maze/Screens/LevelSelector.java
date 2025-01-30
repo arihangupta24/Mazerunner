@@ -1,4 +1,4 @@
-package de.tum.cit.fop.maze;
+package de.tum.cit.fop.maze.Screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
@@ -11,6 +11,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import de.tum.cit.fop.maze.MazeRunnerGame;
+import de.tum.cit.fop.maze.Miscellaneous.SoundEffects;
 
 /**
  * The {@code LevelSelector} class represents the level selection screen in the game.
@@ -80,9 +82,10 @@ public class LevelSelector implements Screen {
         buttonTable.setVisible(false);
 
 
-        for (int i = 1; i <= 5; i++) {
+        for (int i = 1; i <= 4; i++) {
             final int level = i;
             TextButton levelButton = new TextButton("Level " + i, game.getSkin());
+            /** for each button, construct the appropriate filepath **/
             levelButton.addListener(new ChangeListener() {
                 @Override
                 public void changed(ChangeEvent event, Actor actor) {
@@ -99,6 +102,7 @@ public class LevelSelector implements Screen {
 
         stage.addActor(buttonTable);
     }
+
 
 
 

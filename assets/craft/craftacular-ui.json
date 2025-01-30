@@ -73,7 +73,6 @@ com.badlogic.gdx.scenes.scene2d.ui.Label$LabelStyle: {
 	}
 	bold: {
 		font: bold
-		background: underline
 	}
 	title: {
 		font: title

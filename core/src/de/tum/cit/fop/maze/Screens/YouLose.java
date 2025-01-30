@@ -1,4 +1,4 @@
-package de.tum.cit.fop.maze;
+package de.tum.cit.fop.maze.Screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
@@ -15,6 +15,9 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import de.tum.cit.fop.maze.GameScreen;
+import de.tum.cit.fop.maze.Miscellaneous.LevelLoader;
+import de.tum.cit.fop.maze.MazeRunnerGame;
 
 /**
  * YouLose Screen for Maze Runner Game
@@ -64,7 +67,8 @@ public class YouLose implements Screen {
 
         Gdx.input.setInputProcessor(stage);
 
-        this.loseImage = new Texture(Gdx.files.internal("YOULOSE.png"));
+        
+        this.loseImage = new Texture(Gdx.files.internal("Screens/YOULOSE.png"));
 
 
         this.flipFramesTextures = new Array<>();
@@ -112,6 +116,9 @@ public class YouLose implements Screen {
 
 
                 game.setScreen(new GameScreen(game, currentFilename));
+                table.clear();
+
+
             }
         });
 
@@ -121,6 +128,7 @@ public class YouLose implements Screen {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 game.goToMenu();
+                table.clear();
             }
         });
 
@@ -140,7 +148,7 @@ public class YouLose implements Screen {
 
 
         for (int i = 1; i <= 20; i++) {
-            Texture frameTexture = new Texture(Gdx.files.internal("Monkeyflip/MonkiFlip" + i + ".png"));
+            Texture frameTexture = new Texture(Gdx.files.internal("Screens/Monkeyflip/MonkiFlip" + i + ".png"));
             flipFramesTextures.add(frameTexture);
             flipFrames.add(new TextureRegion(frameTexture));
         }

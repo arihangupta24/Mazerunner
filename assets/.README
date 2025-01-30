@@ -1,0 +1,84 @@
+# Illinois John and the Mysterious Monkey Temple
+
+## General Idea
+Game Name: Illinois John and the Mysterious Monkey Temple  
+
+Premise: Illinois John, a passionate adventurer and treasure enthusiast, hears rumours of a mysterious jungle temple filled with monkeys that viciously guard its secrets. Driven by curiosity and the promise of treasure, he embarks on a journey to explore the ancient temple, facing traps, challenges, and the wrath of its monkey inhabitants.
+
+
+### Core Features
+- 2D Maze Gameplay: Navigate through maze-like levels filled with walls, traps, and pathways.
+- Jungle/Temple Setting: A richly themed environment featuring ancient ruins and jungle aesthetics.
+- Treasure Collection: Each room contains a key that must be collected to unlock the door to the next room.
+
+## HOW TO RUN
+Step 1: Clone the GIT repository and open it on your IDE (preferably IntelliJ IDEA).
+Step 2 - resolve OS dependencies:
+ -Depending on your OS, you may have to change the Run configurations for the game to work. Press on run game --> edit configurations to check for yourself.
+        - If the field labeled "-cp" is empty, select the option "<projectname>.desktop.main".
+        - If you're using MacOS, you will need to add "-XstartOnFirstThread" in the "Program Arguments" field.
+Step 3: You can now press run to start the game. Have fun!
+
+## HOW TO PLAY
+- Player Movement: Move in four directions (up, down, left, right) using either WASD or the arrow keys to explore the maze.
+    - Sprint: you can use any of the SHIFT keys to sprint, but beware of your stamina. You can check you stamina bar on the top left.
+- Combat: Players can attack enemies with animations and hitboxes to clear their path Use the Space bar or the left mouse click to use your whip.
+- Obstacles: Traps and enemy monkeys will try to stop you from escaping! that activate with delays or specific triggers.
+    - The traps will activate once you step on them, but if you're quick enough,   or specific triggers.
+    - monkeys: Dodge or defeat monkey enemies patrolling the maze. They can either be in a passive state (move randomly) or an aggressive state once they see you (following the Player)
+- Victory Conditions: Collect the key and escape the temple to win. Depending on the challenges completed, you can get up to 3 stars per Level completion.
+
+For more information on navigating the map layout, you will receive a beginner's guide the first time you start the game!
+
+
+## ADDITIONAL FEATURES
+
+- Combat System: Unlike a traditional Maze runner, our team has opted for a more Combat-heavy experience. Illinois John possesses a powerful Whip that he can use to Damage and defeat the enemy monkeys.
+
+- Events: After the key to the Exit door has been collected, one of many Events occurs to impede your Escape! The enemies might become stronger, a deadly bomb could start its Countdown, or a ghost might start haunting you throughout the maze! There is also a rare chance for a positive event to occur, which makes it rain powerups.
+This addition makes the final part of the Escape much more intense and interesting, while also making replayabilty much more bearable with a new Event every retry.
+
+- Star System: You can get up to 3 stars if you complete certain challenges in a Level. These challenges include: Reaching the Exit before a certain time limit, defeat all the monkeys in the Level, or reaching a high score (at least 500 Points).
+
+- MiniMap: Added a minimap on the top right corner that shows the maze's layout. The Players Location, Key Location and Exit door are highlighted with different colours.
+
+- Fully animated Main Menu: the main menu is fully customized to include a neat animation that shows Illinois John's venture in the jungle before arriving at the temple.
+
+- Splash screen: A splashscreen showing our Teams Name is displayed at the start of the game.
+
+- Monkey flip: When you lose, the monkey does a very sick flip!
+
+
+## CLASS HIERARCHY
+
+The Classes are divided into different packages depending on their purpose for the game.
+
+- Behaviour
+ These classes handle how the different Elements behave and interact between eachother.
+There are two starting classes:
+ MazeObjects, which handles all the static elements of the maze. Its children are: AnimatedMazeObj, Traps and Collectables.
+ Characters, which handles all dynamic elements that can move around the maze and interact with eachother and with the MazeObjects. Its Children are: Player, Enemy and Shadow.
+
+- Screens
+These classes handle the rendering of all of the Screens not directly related to the main gameScreen.
+This Package includes:
+MenuScreen
+SplashScreen
+SelectionScreen
+Intro
+YouLose
+YouWin
+PauseScreen
+
+- Miscellaneous
+Finally, here are other classes that we couldn't really fit into either category
+Event: Handles the behaviour of the random event after the key is collected.
+LevelLoader: transforms the values given in the level.properties file into a Map that can be used for the maze generation.
+Minimap: Loads and renders the minimap showcased in the game.
+Soundeffects: Soundeffect loader and handler.
+
+For more information regarding the codes structure, check out the UML.png file to see the UML diagram.
+
+
+
+Enjoy the adventure and watch out for the monkeys guarding the dungeon!
